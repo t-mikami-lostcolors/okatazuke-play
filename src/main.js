@@ -8,9 +8,13 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
+const VERSION = '0.3.0';
+// 高精細の画面でもくっきり描くため、内部の解像度を画面の細かさに合わせる（座標は W×H のまま）
+const DPR = Math.min(Math.max(1, Math.round(window.devicePixelRatio || 1)), 3);
 const $ = (id) => document.getElementById(id);
 let ART = {}; // 生成した画像の一覧（assets/art/art.json）。無いときは仮の絵で動く
 const hasArt = (k) => !!(k && ART[k]);
+const CAT_FACE = { walk: -1, stretch: -1 }; // 生成したミケの絵の向き（-1＝左向きの絵）
 function P(x, y, z) { return up(iso(x, y), z); }
 // タイル座標の箱を描く（f: 面ごとの明るさ {top, left(+y面), right(+x面)}）
 function boxZ(g, x0, y0, x1, y1, z, h, col, f = {}) {
@@ -28,6 +32,9 @@ class RoomScene extends Phaser.Scene {
   }
 
   create() {
+    this.cameras.main.setOrigin(0, 0).setZoom(DPR);
+    const addText = this.add.text.bind(this.add); // 文字も高精細で
+    this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
     this.stage = STAGES[0];
     window.__scene = this; // 動作確認用
     this.started = false;
@@ -39,7 +46,7 @@ class RoomScene extends Phaser.Scene {
     this.makeHud();
     this.setupDrag();
     $('loading').style.display = 'none';
-    this.showIntro();
+    Title.ready(this); // タイトル画面から始める
   }
 
   // ---------- 部屋 ----------
@@ -163,7 +170,9 @@ class RoomScene extends Phaser.Scene {
       const m = iso(f.x + f.w / 2, f.y + f.d / 2);
       g.fillStyle(0xf7f1e6).fillEllipse(m.x, m.y - f.h - 1, TW * 0.7, TH * 0.6);
     }
-    const c = this.add.container(0, 0, [g]).setDepth(C.y);
+    // 重なり順：家具の左右の角（B・D）の低いほう。これより手前の床にいるものは家具の前に描く
+    const DB = Math.max(B.y, D.y);
+    const c = this.add.container(0, 0, [g]).setDepth(DB);
     const extra = {};
     if (f.mode === 'books') {
       // 本棚の中：段ごとのレイヤーを重ね、開口部の形で切り抜く（本が棚からはみ出して見えないように）
@@ -176,7 +185,7 @@ class RoomScene extends Phaser.Scene {
         return bg;
       };
       const comps = [0, 1, 2].map(() => this.add.container(0, 0));
-      const inner = this.add.container(0, 0, [board(zb[0]), comps[0], board(zb[1]), comps[1], board(zb[2]), comps[2]]).setDepth(C.y + 0.4);
+      const inner = this.add.container(0, 0, [board(zb[0]), comps[0], board(zb[1]), comps[1], board(zb[2]), comps[2]]).setDepth(DB + 0.4);
       const mg = this.make.graphics({ add: false });
       mg.fillStyle(0xffffff).fillPoints([P(X, yA, 3), P(X, yB, 3), P(X, yB, f.h - 6), P(X, yA, f.h - 6)], true);
       inner.setMask(mg.createGeometryMask());
@@ -202,13 +211,13 @@ class RoomScene extends Phaser.Scene {
         const z0 = f.h * i / 3 + 4, z1 = f.h * (i + 1) / 3 - 4;
         const m = P(X, (y0 + y1) / 2, (z0 + z1) / 2);
         g.fillCircle(m.x, m.y, 2.5);
-        return { i, z0, z1, e: 0, contents: [], g: this.add.graphics().setDepth(C.y + 0.5 + (2 - i) * 0.01) };
+        return { i, z0, z1, e: 0, contents: [], g: this.add.graphics().setDepth(DB + 0.5 + (2 - i) * 0.01) };
       });
       extra.parts = extra.drawers.map((d) => d.g);
     }
     if (f.mode === 'pile') { // ふたのない箱：中をのぞける
       g.fillStyle(shade(f.color, 0.45)).fillPoints([P(f.x + 0.07, f.y + 0.07, f.h), P(f.x + f.w - 0.07, f.y + 0.07, f.h), P(f.x + f.w - 0.07, f.y + f.d - 0.07, f.h), P(f.x + 0.07, f.y + f.d - 0.07, f.h)], true);
-      const fg = this.add.graphics().setDepth(C.y + 3);
+      const fg = this.add.graphics().setDepth(DB + 3);
       fg.fillStyle(shade(f.color, 0.86)).fillPoints([D, C, up(C, f.h), up(D, f.h)], true);
       fg.fillStyle(shade(f.color, 0.72)).fillPoints([B, C, up(C, f.h), up(B, f.h)], true);
       fg.lineStyle(2.5, 0xffffff, 0.85).lineBetween(D.x, D.y - f.h * 0.55, C.x, C.y - f.h * 0.55).lineBetween(B.x, B.y - f.h * 0.55, C.x, C.y - f.h * 0.55);
@@ -275,7 +284,7 @@ class RoomScene extends Phaser.Scene {
     });
     this.input.on('drag', (p, c) => {
       if (!this.started || c.item.done) return;
-      c.setPosition(p.x, p.y - LIFT);
+      c.setPosition(p.worldX, p.worldY - LIFT);
       this.setHover(this.furnitureAt(c.x, c.y, c.item.to), c.item);
     });
     this.input.on('dragend', (p, c) => {
@@ -503,7 +512,7 @@ class RoomScene extends Phaser.Scene {
     // 猫はドラッグのじゃまをしないよう当たり判定を持たせず、タップだけ拾う
     this.input.on('pointerup', (p) => {
       if (!this.started || this.wasDrag) { this.wasDrag = false; return; }
-      if (Phaser.Math.Distance.Between(p.x, p.y, this.cat.x + 4 * this.cat.scaleX, this.cat.y - 16) > 24) return;
+      if (Phaser.Math.Distance.Between(p.worldX, p.worldY, this.cat.x + 4 * this.cat.scaleX, this.cat.y - 16) > 24) return;
       Sound.play(this.time.now < this.catRest ? 'purr' : 'meow_kitten');
       const h = this.add.text(this.cat.x, this.cat.y - 40, '♡', { fontSize: '18px', color: '#e98b9a' }).setOrigin(0.5).setDepth(6000);
       this.tweens.add({ targets: h, y: h.y - 30, alpha: 0, duration: 900, onComplete: () => h.destroy() });
@@ -530,7 +539,8 @@ class RoomScene extends Phaser.Scene {
     if (!hasArt(k)) return;
     const baseY = this.catImg.y;
     this.catImg.setTexture('art_' + k);
-    this.catImg.setScale((pose === 'sleep' ? 44 : 48) / Math.max(this.catImg.width, this.catImg.height));
+    const sc = (pose === 'sleep' ? 44 : 48) / Math.max(this.catImg.width, this.catImg.height);
+    this.catImg.setScale(sc * (CAT_FACE[pose] || 1), sc);
     this.catImg.y = baseY;
   }
 
@@ -592,13 +602,14 @@ class RoomScene extends Phaser.Scene {
       ov.classList.remove('show');
       this.snapRoom((img) => { this.before = img.src; });
       this.started = true;
+      Save.set('started', true);
     };
   }
 
   // 部屋の部分だけを撮る（片付け前・後の比較写真用）
   snapRoom(cb) {
     const top = OY - WALL_H - 14, h = ROOM * TH + WALL_H + 28;
-    this.game.renderer.snapshotArea(0, top, W, h, cb);
+    this.game.renderer.snapshotArea(0, Math.round(top * DPR), W * DPR, Math.round(h * DPR), cb);
   }
 
   // 物語の1枚絵（あるときだけ出す）
@@ -622,14 +633,77 @@ class RoomScene extends Phaser.Scene {
   }
 }
 
-$('btnRetry').onclick = () => location.reload();
+$('btnRetry').onclick = () => { sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload(); };
+$('btnToTitle').onclick = () => location.reload();
+
+// ---------- セーブ（このブラウザの中だけ） ----------
+const Save = (() => {
+  const KEY = 'okatazuke_save';
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  return {
+    get: (k) => d[k],
+    set: (k, v) => { d[k] = v; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} },
+    reset: () => { d = {}; try { localStorage.removeItem(KEY); localStorage.removeItem('okatazuke_kept'); } catch (e) {} },
+  };
+})();
+
+// ---------- タイトル画面 ----------
+const Title = (() => {
+  let scene = null;
+  const dust = () => document.querySelectorAll('.dust').forEach((el) => {
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = 9 + Math.random() * 10 + 's';
+      p.style.animationDelay = -Math.random() * 18 + 's';
+      const sz = 2 + Math.random() * 4; p.style.width = p.style.height = sz + 'px';
+      el.appendChild(p);
+    }
+  });
+  function showTitle() {
+    $('splash').classList.remove('show');
+    $('title').classList.add('show');
+    $('btnContinue').disabled = !Save.get('started');
+    $('btnSettings').style.display = 'none';
+    Music.playEra('title');
+  }
+  function start() {
+    Sound.play('ui_tap');
+    $('title').classList.remove('show');
+    $('btnSettings').style.display = '';
+    Music.fadeOut(1200);
+    setTimeout(() => scene.showIntro(), 400);
+  }
+  return {
+    ready(sc) {
+      scene = sc;
+      dust();
+      $('verText').textContent = 'ver. ' + VERSION;
+      if (sessionStorage.getItem('okatazuke_skip_title')) { // 「もう一度あそぶ」はタイトルを飛ばす
+        sessionStorage.removeItem('okatazuke_skip_title');
+        $('splash').classList.remove('show');
+        scene.showIntro();
+        return;
+      }
+      $('splash').onclick = () => { Sound.unlock(); Sound.play('page'); showTitle(); };
+      $('btnContinue').onclick = start;
+      $('btnNew').onclick = () => {
+        if (Save.get('started') && !confirm('はじめからにすると、今までの記録（おもいで箱の中身も）が消えます。よいですか？')) return;
+        Save.reset();
+        start();
+      };
+      $('btnTitleSettings').onclick = () => $('btnSettings').onclick();
+    },
+  };
+})();
 
 function startGame() {
   new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: W,
-  height: H,
+  width: W * DPR,
+  height: H * DPR,
   backgroundColor: '#efe6da',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true },

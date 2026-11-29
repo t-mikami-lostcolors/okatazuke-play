@@ -1,1 +1,112 @@
-{}
+{
+ "mike_kitten": {
+  "file": "mike_kitten.png",
+  "w": 480,
+  "h": 520
+ },
+ "mike_kitten_walk": {
+  "file": "mike_kitten_walk.png",
+  "w": 514,
+  "h": 520
+ },
+ "mike_kitten_sleep": {
+  "file": "mike_kitten_sleep.png",
+  "w": 520,
+  "h": 404
+ },
+ "mike_kitten_play": {
+  "file": "mike_kitten_play.png",
+  "w": 520,
+  "h": 388
+ },
+ "mike_kitten_stretch": {
+  "file": "mike_kitten_stretch.png",
+  "w": 507,
+  "h": 520
+ },
+ "it_book_red": {
+  "file": "it_book_red.png",
+  "w": 328,
+  "h": 252
+ },
+ "it_book_blue": {
+  "file": "it_book_blue.png",
+  "w": 328,
+  "h": 243
+ },
+ "it_book_green": {
+  "file": "it_book_green.png",
+  "w": 328,
+  "h": 218
+ },
+ "it_teddy": {
+  "file": "it_teddy.png",
+  "w": 305,
+  "h": 348
+ },
+ "it_bunny": {
+  "file": "it_bunny.png",
+  "w": 348,
+  "h": 182
+ },
+ "it_blocks": {
+  "file": "it_blocks.png",
+  "w": 328,
+  "h": 232
+ },
+ "it_car": {
+  "file": "it_car.png",
+  "w": 308,
+  "h": 232
+ },
+ "it_ball": {
+  "file": "it_ball.png",
+  "w": 288,
+  "h": 282
+ },
+ "it_crayons": {
+  "file": "it_crayons.png",
+  "w": 328,
+  "h": 278
+ },
+ "it_pencil": {
+  "file": "it_pencil.png",
+  "w": 308,
+  "h": 292
+ },
+ "it_tshirt": {
+  "file": "it_tshirt.png",
+  "w": 348,
+  "h": 233
+ },
+ "it_dress": {
+  "file": "it_dress.png",
+  "w": 348,
+  "h": 245
+ },
+ "it_socks": {
+  "file": "it_socks.png",
+  "w": 288,
+  "h": 222
+ },
+ "it_yarn": {
+  "file": "it_yarn.png",
+  "w": 288,
+  "h": 261
+ },
+ "it_towel": {
+  "file": "it_towel.png",
+  "w": 348,
+  "h": 225
+ },
+ "sc_s1_intro": {
+  "file": "sc_s1_intro.jpg",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s1_ending": {
+  "file": "sc_s1_ending.jpg",
+  "w": 960,
+  "h": 640
+ }
+}

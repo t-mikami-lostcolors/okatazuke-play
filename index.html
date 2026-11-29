@@ -36,6 +36,21 @@
   .setrow input[type=range] { width: 100%; accent-color: #c98f6a; }
   .opt { display: inline-flex; align-items: center; gap: 4px; margin-right: 14px; font-size: 15px; }
   .opt input { accent-color: #c98f6a; }
+  #splash, #title { background: rgba(250, 245, 238, .78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 15; overflow: hidden; }
+  #splash .tap { font-size: 15px; letter-spacing: .2em; }
+  #splash .hint { font-size: 11px; color: #b09a82; margin-top: 10px; }
+  #title .logo { margin: -40px 0 56px; animation: rise 1.6s ease both; }
+  #title .sub { font-size: 12px; letter-spacing: .25em; color: #b09a82; margin-bottom: 12px; }
+  #title .name { font-size: 34px; letter-spacing: .12em; color: #6b5340; text-shadow: 0 2px 0 #fff, 0 0 24px rgba(255, 230, 180, .9); }
+  #title .menu { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: rise 1.6s .5s ease both; }
+  #title .btn.big { width: 210px; font-size: 16px; padding: 14px 0; }
+  #title .btn.sub { width: 140px; margin-top: 10px; }
+  #title .btn:disabled { opacity: .35; }
+  #title .ver { position: absolute; bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 10px; color: #c5b39f; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .dust { position: absolute; inset: 0; pointer-events: none; }
+  .dust i { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 8px #ffe7a8; opacity: 0; animation: float linear infinite; }
+  @keyframes float { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .9; } 85% { opacity: .7; } 100% { opacity: 0; transform: translate(30px, -95vh); } }
   .scene { display: none; width: 86vw; max-width: 420px; border-radius: 12px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
   #memory .icon { font-size: 56px; margin-bottom: 12px; }
 </style>
@@ -43,6 +58,28 @@
 <body>
 <div id="loading">読み込み中…</div>
 <div id="game"></div>
+
+<!-- タップしてはじめる（音を鳴らすには一度タップが必要） -->
+<div id="splash" class="overlay show">
+  <div class="dust" aria-hidden="true"></div>
+  <div class="tap">タップしてはじめる</div>
+  <div class="hint">音が出ます</div>
+</div>
+
+<!-- タイトル画面 -->
+<div id="title" class="overlay">
+  <div class="dust" aria-hidden="true"></div>
+  <div class="logo">
+    <div class="sub">ミケとわたしの、18年のおかたづけ</div>
+    <div class="name">ひだまりの部屋で</div>
+  </div>
+  <div class="menu">
+    <button class="btn big" id="btnContinue">つづきから</button>
+    <button class="btn big" id="btnNew">はじめから</button>
+    <button class="btn sub" id="btnTitleSettings">せってい</button>
+  </div>
+  <div class="ver" id="verText"></div>
+</div>
 
 <div id="intro" class="overlay">
   <div class="chapter" id="introChapter"></div>
@@ -84,7 +121,10 @@
   </div>
   <img id="endImg" class="scene" alt="">
   <div class="story" id="endStory"></div>
-  <button class="btn" id="btnRetry">もう一度あそぶ</button>
+  <div>
+    <button class="btn" id="btnRetry">もう一度あそぶ</button>
+    <button class="btn sub" id="btnToTitle">タイトルへ</button>
+  </div>
 </div>
 
 <script src="lib/phaser.min.js"></script>
