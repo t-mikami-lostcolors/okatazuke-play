@@ -1,6 +1,18 @@
 // おかたづけゲーム 試作（仮の絵・ステージ1）
 const W = 390, H = 760;
-const TW = 62, TH = 31, OX = W / 2, OY = 300, WALL_H = 168, ROOM = 6;
+const TW = 62, TH = 31, WALL_H = 168;
+// 部屋の広さ（タイル数）はステージごとに変わる。部屋の位置（OX, OY）もそれに合わせて決める
+let RW = 6, RD = 6, OX = W / 2, OY = 300;
+// 部屋の外側の四角（部屋の中の座標）。全体表示のときはこれが画面に収まる
+let ROOM_BOX = { x0: 0, y0: 0, x1: W, y1: H };
+// 部屋を表示する画面の範囲（上の文字と下の案内の間）
+const VIEW = { top: 54, bottom: H - 190 };
+function setRoomSize(w, d) {
+  RW = w; RD = d;
+  OX = RD * TW / 2 + 10;
+  OY = WALL_H + 24;
+  ROOM_BOX = { x0: 0, y0: OY - WALL_H - 16, x1: (RW + RD) * TW / 2 + 20, y1: OY + (RW + RD) * TH / 2 + 16 };
+}
 
 function iso(x, y) { return { x: OX + (x - y) * TW / 2, y: OY + (x + y) * TH / 2 }; }
 function up(p, h) { return { x: p.x, y: p.y - h }; }
@@ -37,12 +49,15 @@ class RoomScene extends Phaser.Scene {
     this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
     this.stage = STAGES.find((x) => x.id === Progress.current()) || STAGES[0];
     lastStage = this.stage.id;
+    setRoomSize(this.stage.room.w || 6, this.stage.room.d || 6);
     window.__scene = this; // 動作確認用
+    window.__w2s = (x, y) => { const c = this.cameras.main; return { x: (x - c.scrollX) * c.zoom / DPR, y: (y - c.scrollY) * c.zoom / DPR }; }; // 動作確認用：部屋の中の位置 → 画面の位置
     this.started = false;
     this.remaining = this.stage.items.length;
     this.drawRoom();
     this.furniture = this.stage.furniture.map((f) => this.makeFurniture(f));
-    this.items = this.stage.items.map((it, i) => this.makeItem(it, this.stage.scatter[i]));
+    const sc = this.stage.scatter || autoScatter(this.stage);
+    this.items = this.stage.items.map((it, i) => this.makeItem(it, sc[i]));
     this.makeCat();
     this.setupView(); // 2本指で拡大・移動（画面上の表示は UIScene に分けてある）
     this.scene.launch('ui'); // 画面上の表示のシーン（設定の scene 配列では最初のシーンしか自動で始まらない）
@@ -55,76 +70,97 @@ class RoomScene extends Phaser.Scene {
   // ---------- 部屋 ----------
   drawRoom() {
     const r = this.stage.room, g = this.add.graphics().setDepth(-10);
-    const A = iso(0, 0), B = iso(ROOM, 0), C = iso(ROOM, ROOM), D = iso(0, ROOM);
+    const A = iso(0, 0), B = iso(RW, 0), C = iso(RW, RD), D = iso(0, RD);
     const poly = (pts, col, a = 1) => g.fillStyle(col, a).fillPoints(pts, true);
     // 壁（下が少し暗くなるグラデーション風）
     poly([D, A, up(A, WALL_H), up(D, WALL_H)], r.wallL);
     poly([A, B, up(B, WALL_H), up(A, WALL_H)], r.wallR);
     poly([D, A, up(A, 46), up(D, 46)], 0x000000, 0.025);
     poly([A, B, up(B, 46), up(A, 46)], 0x000000, 0.02);
-    // 壁紙のうすいストライプ
-    for (let t = 0.25; t < ROOM; t += 0.5) {
-      poly([P(0, t, 0), P(0, t + 0.12, 0), P(0, t + 0.12, WALL_H), P(0, t, WALL_H)], 0xffffff, 0.22);
-      poly([P(t, 0, 0), P(t + 0.12, 0, 0), P(t + 0.12, 0, WALL_H), P(t, 0, WALL_H)], 0xffffff, 0.22);
+    // 壁紙のうすい模様（stripe：しま／none：なし）
+    if ((r.paper || 'stripe') === 'stripe') {
+      for (let t = 0.25; t < RD; t += 0.5) poly([P(0, t, 0), P(0, t + 0.12, 0), P(0, t + 0.12, WALL_H), P(0, t, WALL_H)], 0xffffff, 0.22);
+      for (let t = 0.25; t < RW; t += 0.5) poly([P(t, 0, 0), P(t + 0.12, 0, 0), P(t + 0.12, 0, WALL_H), P(t, 0, WALL_H)], 0xffffff, 0.22);
     }
     // 壁の上のふち
     g.lineStyle(3, r.trim, 0.7).strokePoints([up(D, WALL_H), up(A, WALL_H), up(B, WALL_H)], false);
-    // 窓（右の壁）：外の空・枠・窓台・カーテン
-    const wx0 = 1.3, wx1 = 2.9, wz0 = 78, wz1 = 140;
-    const W4 = (x0, x1, z0, z1) => [P(x0, 0, z1), P(x1, 0, z1), P(x1, 0, z0), P(x0, 0, z0)];
-    poly(W4(wx0, wx1, wz0, wz1), 0xbfe0f2);
-    poly(W4(wx0, wx1, wz0, wz0 + 22), 0xdff0f8);           // 空の下のほうは明るく
-    poly(W4(wx0 + 0.15, wx0 + 0.75, wz0, wz0 + 14), 0xf6c9d6); // 遠くの桜
-    poly(W4(wx0 + 0.9, wx1 - 0.1, wz0, wz0 + 10), 0xf9d8e2);
-    g.lineStyle(4, 0xffffff).strokePoints(W4(wx0, wx1, wz0, wz1), true);
-    const wm = P((wx0 + wx1) / 2, 0, 0);
-    g.lineStyle(3, 0xffffff).lineBetween(wm.x, wm.y - wz1, wm.x, wm.y - wz0);
-    poly([P(wx0 - 0.1, 0, wz0), P(wx1 + 0.1, 0, wz0), P(wx1 + 0.1, 0.14, wz0), P(wx0 - 0.1, 0.14, wz0)], 0xffffff); // 窓台
-    poly([P(wx0 - 0.1, 0.14, wz0), P(wx1 + 0.1, 0.14, wz0), P(wx1 + 0.1, 0.14, wz0 - 3), P(wx0 - 0.1, 0.14, wz0 - 3)], 0xe6dccf);
-    const curtain = (x0, x1) => {
-      poly(W4(x0, x1, wz0 - 10, wz1 + 8), 0xf4c6c2);
-      for (let k = 1; k < 3; k++) { const q = P(x0 + (x1 - x0) * k / 3, 0, 0); g.lineStyle(1.5, 0xe2a9a4, 0.8).lineBetween(q.x, q.y - wz1 - 8, q.x, q.y - wz0 + 10); }
+    // 窓（右の壁）：外の景色・枠・窓台・カーテン
+    const wins = r.windows || [];
+    const VIEWS = { // 窓の外：空の色・下の明るい帯・遠くの景色の色
+      sakura: [0xbfe0f2, 0xdff0f8, 0xf6c9d6], summer: [0x9fd3f0, 0xd2ecf8, 0x9fd08f],
+      autumn: [0xf2d6b0, 0xf8e6cc, 0xe2a066], sky: [0xbfe0f2, 0xdff0f8, 0xc9e4c0],
     };
-    curtain(wx0 - 0.35, wx0 - 0.02); curtain(wx1 + 0.02, wx1 + 0.35);
-    g.lineStyle(3, 0xc9a27e).lineBetween(P(wx0 - 0.45, 0, wz1 + 10).x, P(wx0 - 0.45, 0, wz1 + 10).y, P(wx1 + 0.45, 0, wz1 + 10).x, P(wx1 + 0.45, 0, wz1 + 10).y);
-    // 左の壁の絵（子どもの描いた絵）
-    const F4 = (y0, y1, z0, z1) => [P(0, y0, z1), P(0, y1, z1), P(0, y1, z0), P(0, y0, z0)];
-    poly(F4(4.45, 5.45, 78, 128), 0xd9b48c);
-    poly(F4(4.52, 5.38, 82, 124), 0xfffdf7);
-    const sun = P(0, 4.75, 112); g.fillStyle(0xf6c453).fillCircle(sun.x, sun.y, 5);
-    const hill = [P(0, 4.55, 86), P(0, 4.9, 98), P(0, 5.35, 88), P(0, 5.35, 84), P(0, 4.55, 84)]; poly(hill, 0x9ccf8f);
-    const cat = P(0, 5.05, 96); g.fillStyle(0xe8a25a).fillCircle(cat.x, cat.y, 3.5); g.fillStyle(0x3b302a).fillCircle(cat.x + 2, cat.y - 1, 1.5);
+    wins.forEach((wd) => {
+      const wx0 = wd.x0, wx1 = wd.x1, wz0 = 78, wz1 = 140, cv = VIEWS[wd.view || 'sky'];
+      const W4 = (x0, x1, z0, z1) => [P(x0, 0, z1), P(x1, 0, z1), P(x1, 0, z0), P(x0, 0, z0)];
+      poly(W4(wx0, wx1, wz0, wz1), cv[0]);
+      poly(W4(wx0, wx1, wz0, wz0 + 22), cv[1]);
+      poly(W4(wx0 + 0.15, wx0 + (wx1 - wx0) * 0.45, wz0, wz0 + 14), cv[2]);
+      poly(W4(wx0 + (wx1 - wx0) * 0.55, wx1 - 0.1, wz0, wz0 + 10), shade(cv[2], 1.08));
+      g.lineStyle(4, 0xffffff).strokePoints(W4(wx0, wx1, wz0, wz1), true);
+      const wm = P((wx0 + wx1) / 2, 0, 0);
+      g.lineStyle(3, 0xffffff).lineBetween(wm.x, wm.y - wz1, wm.x, wm.y - wz0);
+      poly([P(wx0 - 0.1, 0, wz0), P(wx1 + 0.1, 0, wz0), P(wx1 + 0.1, 0.14, wz0), P(wx0 - 0.1, 0.14, wz0)], 0xffffff);
+      poly([P(wx0 - 0.1, 0.14, wz0), P(wx1 + 0.1, 0.14, wz0), P(wx1 + 0.1, 0.14, wz0 - 3), P(wx0 - 0.1, 0.14, wz0 - 3)], 0xe6dccf);
+      const cc = wd.curtain || 0xf4c6c2;
+      const curtain = (x0, x1) => {
+        poly(W4(x0, x1, wz0 - 10, wz1 + 8), cc);
+        for (let k = 1; k < 3; k++) { const q = P(x0 + (x1 - x0) * k / 3, 0, 0); g.lineStyle(1.5, shade(cc, 0.88), 0.8).lineBetween(q.x, q.y - wz1 - 8, q.x, q.y - wz0 + 10); }
+      };
+      curtain(wx0 - 0.35, wx0 - 0.02); curtain(wx1 + 0.02, wx1 + 0.35);
+      const r0 = P(wx0 - 0.45, 0, wz1 + 10), r1 = P(wx1 + 0.45, 0, wz1 + 10);
+      g.lineStyle(3, 0xc9a27e).lineBetween(r0.x, r0.y, r1.x, r1.y);
+    });
+    // 左の壁の絵
+    (r.pictures || []).forEach((pc) => {
+      const F4 = (y0, y1, z0, z1) => [P(0, y0, z1), P(0, y1, z1), P(0, y1, z0), P(0, y0, z0)];
+      const { y0, y1 } = pc, z0 = pc.z0 || 78, z1 = pc.z1 || 128;
+      poly(F4(y0, y1, z0, z1), pc.frame || 0xd9b48c);
+      poly(F4(y0 + 0.07, y1 - 0.07, z0 + 4, z1 - 4), 0xfffdf7);
+      const at = (t, z) => P(0, y0 + (y1 - y0) * t, z0 + (z1 - z0) * z);
+      if (pc.kind === 'family') { // 家族の写真
+        poly(F4(y0 + 0.07, y1 - 0.07, z0 + 4, z1 - 4), 0xcfe3ea);
+        [[0.3, 0x8a6a55], [0.5, 0xd9a07a], [0.7, 0x6b7fa8]].forEach(([t, c]) => { const q = at(t, 0.45); g.fillStyle(c).fillCircle(q.x, q.y, 4); g.fillStyle(c).fillRect(q.x - 4, q.y + 3, 8, 9); });
+      } else { // 子どもの描いた絵
+        const sun = at(0.3, 0.68); g.fillStyle(0xf6c453).fillCircle(sun.x, sun.y, 5);
+        poly([at(0.1, 0.16), at(0.45, 0.4), at(0.9, 0.2), at(0.9, 0.12), at(0.1, 0.12)], 0x9ccf8f);
+        const ct = at(0.6, 0.36); g.fillStyle(0xe8a25a).fillCircle(ct.x, ct.y, 3.5); g.fillStyle(0x3b302a).fillCircle(ct.x + 2, ct.y - 1, 1.5);
+      }
+    });
     // 床：板張り（板ごとに少し色を変え、つなぎ目と木目を入れる）
     poly([A, B, C, D], r.floor);
     const PW = 0.5;
-    for (let j = 0; j < ROOM / PW; j++) {
-      const y0 = j * PW, y1 = y0 + PW;
-      if (j % 2) poly([P(0, y0, 0), P(ROOM, y0, 0), P(ROOM, y1, 0), P(0, y1, 0)], 0x000000, 0.025);
-      g.lineStyle(1, r.floorLine, 0.7).lineBetween(P(0, y0, 0).x, P(0, y0, 0).y, P(ROOM, y0, 0).x, P(ROOM, y0, 0).y);
-      [((j * 1.7) % 3) + 0.6, ((j * 1.7) % 3) + 3.6].forEach((x) => { if (x < ROOM) { const a1 = P(x, y0, 0), b1 = P(x, y1, 0); g.lineStyle(1, r.floorLine, 0.7).lineBetween(a1.x, a1.y, b1.x, b1.y); } });
-      for (let k = 0; k < 2; k++) {
-        const yy = y0 + PW * (0.3 + k * 0.4), xs = (j * 0.9 + k * 2.3) % 4;
+    for (let j = 0; j < RD / PW; j++) {
+      const y0 = j * PW, y1 = Math.min(RD, y0 + PW);
+      if (j % 2) poly([P(0, y0, 0), P(RW, y0, 0), P(RW, y1, 0), P(0, y1, 0)], 0x000000, 0.025);
+      g.lineStyle(1, r.floorLine, 0.7).lineBetween(P(0, y0, 0).x, P(0, y0, 0).y, P(RW, y0, 0).x, P(RW, y0, 0).y);
+      for (let x = ((j * 1.7) % 3) + 0.6; x < RW; x += 3) { const a1 = P(x, y0, 0), b1 = P(x, y1, 0); g.lineStyle(1, r.floorLine, 0.7).lineBetween(a1.x, a1.y, b1.x, b1.y); }
+      for (let k = 0; k < Math.ceil(RW / 3); k++) {
+        const yy = y0 + PW * (0.3 + (k % 2) * 0.4), xs = (j * 0.9 + k * 2.3) % (RW - 1.6);
         const a1 = P(xs, yy, 0), b1 = P(xs + 1.6, yy + 0.02, 0);
         g.lineStyle(1, 0x8a6a48, 0.07).lineBetween(a1.x, a1.y, b1.x, b1.y);
       }
     }
     // 窓からの日だまり
-    const lp = (x, z) => P(x + z * 0.004, z * 0.024, 0);
-    poly([lp(wx0, wz1), lp(wx1, wz1), lp(wx1, wz0), lp(wx0, wz0)], 0xfff1c2, 0.38);
-    const lm0 = lp((wx0 + wx1) / 2, wz1), lm1 = lp((wx0 + wx1) / 2, wz0);
-    g.lineStyle(3, r.floor, 0.5).lineBetween(lm0.x, lm0.y, lm1.x, lm1.y);
+    wins.forEach((wd) => {
+      const wz0 = 78, wz1 = 140, lp = (x, z) => P(x + z * 0.004, z * 0.024, 0);
+      poly([lp(wd.x0, wz1), lp(wd.x1, wz1), lp(wd.x1, wz0), lp(wd.x0, wz0)], 0xfff1c2, 0.38);
+      const lm0 = lp((wd.x0 + wd.x1) / 2, wz1), lm1 = lp((wd.x0 + wd.x1) / 2, wz0);
+      g.lineStyle(3, r.floor, 0.5).lineBetween(lm0.x, lm0.y, lm1.x, lm1.y);
+    });
     // ラグ（ふち取りとしま模様）
-    const Rg = (a1, b1) => [P(a1, a1, 0), P(b1 + 1.2 - (a1 - 1.4) * 0, a1, 0), P(b1 + 1.2, b1 + 1.8, 0), P(a1, b1 + 1.8, 0)];
-    const R = [iso(1.4, 1.4), iso(4.2, 1.4), iso(4.2, 4.6), iso(1.4, 4.6)];
-    g.fillStyle(0xf6e7d6, 0.95).fillPoints(R, true);
-    const R2 = [iso(1.6, 1.6), iso(4.0, 1.6), iso(4.0, 4.4), iso(1.6, 4.4)];
-    g.lineStyle(2, 0xe2bf9c, 0.9).strokePoints(R2, true);
-    for (let t = 1.9; t < 4.2; t += 0.45) { const a1 = P(1.6, t, 0), b1 = P(4.0, t, 0); g.lineStyle(1, 0xecd2b6, 0.8).lineBetween(a1.x, a1.y, b1.x, b1.y); }
-    g.lineStyle(3, 0xe8c9a8).strokePoints(R, true);
-    void Rg;
+    (r.rugs || []).forEach((rg) => {
+      const c = rg.color || 0xf6e7d6, bd = rg.border || 0xe8c9a8;
+      const R = [iso(rg.x0, rg.y0), iso(rg.x1, rg.y0), iso(rg.x1, rg.y1), iso(rg.x0, rg.y1)];
+      g.fillStyle(c, 0.95).fillPoints(R, true);
+      const R2 = [iso(rg.x0 + 0.2, rg.y0 + 0.2), iso(rg.x1 - 0.2, rg.y0 + 0.2), iso(rg.x1 - 0.2, rg.y1 - 0.2), iso(rg.x0 + 0.2, rg.y1 - 0.2)];
+      g.lineStyle(2, shade(bd, 0.95), 0.9).strokePoints(R2, true);
+      for (let t = rg.y0 + 0.5; t < rg.y1 - 0.4; t += 0.45) { const a1 = P(rg.x0 + 0.2, t, 0), b1 = P(rg.x1 - 0.2, t, 0); g.lineStyle(1, shade(c, 0.96), 0.8).lineBetween(a1.x, a1.y, b1.x, b1.y); }
+      g.lineStyle(3, bd).strokePoints(R, true);
+    });
     // 巾木（厚みのある板）
-    poly([P(0, ROOM, 0), P(0, 0, 0), P(0, 0, 7), P(0, ROOM, 7)], r.trim);
-    poly([P(0, 0, 0), P(ROOM, 0, 0), P(ROOM, 0, 7), P(0, 0, 7)], shade(r.trim, 1.06));
+    poly([P(0, RD, 0), P(0, 0, 0), P(0, 0, 7), P(0, RD, 7)], r.trim);
+    poly([P(0, 0, 0), P(RW, 0, 0), P(RW, 0, 7), P(0, 0, 7)], shade(r.trim, 1.06));
     this.floorPoly = new Phaser.Geom.Polygon([A, B, C, D]);
   }
 
@@ -136,12 +172,15 @@ class RoomScene extends Phaser.Scene {
       g.fillStyle(shade(col, 0.72)).fillPoints([b, c, up(c, h), up(b, h)], true);
       g.fillStyle(shade(col, 1.08)).fillPoints([up(a, h), up(b, h), up(c, h), up(d, h)], true);
     };
+    const kind = f.kind || f.id;
     // 床への影（足もとが沈んで見えるように）
     const sh = this.add.graphics().setDepth(-8);
+    if (kind === 'hook') sh.setVisible(false);
     sh.fillStyle(0x5a4030, 0.07).fillPoints([P(f.x - 0.04, f.y - 0.04, 0), P(f.x + f.w + 0.22, f.y - 0.04, 0), P(f.x + f.w + 0.22, f.y + f.d + 0.22, 0), P(f.x - 0.04, f.y + f.d + 0.22, 0)], true);
     sh.fillStyle(0x5a4030, 0.10).fillPoints([P(f.x, f.y, 0), P(f.x + f.w + 0.08, f.y, 0), P(f.x + f.w + 0.08, f.y + f.d + 0.08, 0), P(f.x, f.y + f.d + 0.08, 0)], true);
-    prism(A, B, C, D, f.h, f.color);
-    if (!f.soft) { // 木目
+    const custom = ['hook', 'cattower', 'table', 'sofa'].includes(kind);
+    if (!custom) prism(A, B, C, D, f.h, f.color);
+    if (!f.soft && !custom) { // 木目
       const X = f.x + f.w, Y = f.y + f.d;
       for (let k = 1; k <= Math.floor(f.h / 9); k++) {
         const z = k * 9 + ((k * 7) % 5) - 2;
@@ -153,23 +192,56 @@ class RoomScene extends Phaser.Scene {
       }
     }
     // 上のふちのハイライト
-    g.lineStyle(1.2, 0xffffff, 0.45).strokePoints([up(D, f.h), up(C, f.h), up(B, f.h)], false);
+    if (!custom) g.lineStyle(1.2, 0xffffff, 0.45).strokePoints([up(D, f.h), up(C, f.h), up(B, f.h)], false);
+    const X1 = f.x + f.w, Y1 = f.y + f.d;
+    if (kind === 'hook') { // 壁のフック掛け（右の壁）
+      const z0 = f.z0 || 62;
+      boxZ(g, f.x, 0, X1, 0.12, z0, 10, f.color, { right: 0.8 });
+      const n = Math.max(2, Math.round(f.w / 0.45));
+      for (let k = 0; k < n; k++) { const px = f.x + (k + 0.5) * f.w / n; boxZ(g, px - 0.04, 0.12, px + 0.04, 0.3, z0 + 2, 4, 0x8a6a48, { right: 0.9 }); }
+    }
+    if (kind === 'cattower') { // キャットタワー：台・柱・てっぺんの台
+      boxZ(g, f.x, f.y, X1, Y1, 0, 8, f.color);
+      const cx = f.x + f.w / 2, cy = f.y + f.d / 2;
+      boxZ(g, cx - 0.13, cy - 0.13, cx + 0.13, cy + 0.13, 8, f.h - 14, 0xd8c39d, { left: 0.9, right: 0.75 });
+      for (let z = 14; z < f.h - 10; z += 6) { const q0 = P(cx + 0.13, cy - 0.13, z), q1 = P(cx + 0.13, cy + 0.13, z + 2); g.lineStyle(1, 0xb8a27c, 0.7).lineBetween(q0.x, q0.y, q1.x, q1.y); }
+      boxZ(g, f.x + 0.05, f.y + 0.05, X1 - 0.05, Y1 - 0.05, f.h - 6, 6, f.color);
+      const m = P(cx, cy, f.h); g.fillStyle(0xf7f1e6).fillEllipse(m.x, m.y, TW * 0.55, TH * 0.5);
+    }
+    if (kind === 'table') { // 低いテーブル：脚と天板
+      [[f.x + 0.06, f.y + 0.06], [X1 - 0.16, f.y + 0.06], [X1 - 0.16, Y1 - 0.16], [f.x + 0.06, Y1 - 0.16]].forEach(([lx, ly]) => boxZ(g, lx, ly, lx + 0.1, ly + 0.1, 0, f.h - 5, shade(f.color, 0.85)));
+      boxZ(g, f.x, f.y, X1, Y1, f.h - 5, 5, f.color);
+    }
+    if (kind === 'sofa') { // ソファ（左の壁ぞい）：座面・背もたれ・ひじかけ
+      boxZ(g, f.x, f.y, X1, Y1, 0, f.h, f.color);
+      boxZ(g, f.x, f.y, f.x + 0.28, Y1, f.h, 22, shade(f.color, 0.95));
+      boxZ(g, f.x, f.y, X1, f.y + 0.25, f.h, 10, shade(f.color, 0.92));
+      boxZ(g, f.x, Y1 - 0.25, X1, Y1, f.h, 10, shade(f.color, 0.92));
+    }
+    if (kind === 'tvboard') { // テレビ台の上のテレビ（右の壁ぞい。画面は部屋のほうを向く）
+      const x0 = f.x + 0.45, x1 = X1 - 0.45, y0 = f.y + 0.08, y1 = f.y + 0.2;
+      boxZ(g, (x0 + x1) / 2 - 0.12, y0, (x0 + x1) / 2 + 0.12, y1 + 0.1, f.h, 6, 0x3a3a40);
+      boxZ(g, x0, y0, x1, y1, f.h + 6, 52, 0x3a3a40, { left: 1.0, top: 1.2 });
+      g.fillStyle(0x24262c).fillPoints([P(x0 + 0.06, y1, f.h + 10), P(x1 - 0.06, y1, f.h + 10), P(x1 - 0.06, y1, f.h + 54), P(x0 + 0.06, y1, f.h + 54)], true);
+      const r0 = P(x0 + 0.3, y1, f.h + 50), r1 = P(x0 + 0.6, y1, f.h + 30);
+      g.lineStyle(2, 0xffffff, 0.08).lineBetween(r0.x, r0.y, r1.x, r1.y);
+    }
     g.lineStyle(1.5, shade(f.color, 0.55), 0.5);
     if (f.open) { // 本棚の開いた面（中は暗く）
       const X = f.x + f.w, yA = f.y + 0.1, yB = f.y + f.d - 0.1;
       g.fillStyle(shade(f.color, 0.42)).fillPoints([P(X, yA, 6), P(X, yB, 6), P(X, yB, f.h - 6), P(X, yA, f.h - 6)], true);
     }
-    if (f.id === 'desk') {
+    if (kind === 'desk') {
       g.lineBetween(D.x, D.y - f.h * 0.55, C.x, C.y - f.h * 0.55);
     }
-    if (f.id === 'bed') { // 枕と掛け布団
+    if (kind === 'bed') { // 枕と掛け布団
       const pa = iso(f.x + 0.2, f.y + 0.15), pb = iso(f.x + f.w - 0.2, f.y + 0.15), pc = iso(f.x + f.w - 0.2, f.y + 0.75), pd = iso(f.x + 0.2, f.y + 0.75);
       [pa, pb, pc, pd].forEach((p) => { p.y -= f.h; });
       prism(pa, pb, pc, pd, 8, 0xffffff);
       const ba = iso(f.x, f.y + 1.0), bb = iso(f.x + f.w, f.y + 1.0);
       g.fillStyle(0xe59aa6).fillPoints([up(ba, f.h + 2), up(bb, f.h + 2), up(C, f.h + 2), up(D, f.h + 2)], true);
     }
-    if (f.id === 'catbed') {
+    if (kind === 'catbed') {
       const m = iso(f.x + f.w / 2, f.y + f.d / 2);
       g.fillStyle(0xf7f1e6).fillEllipse(m.x, m.y - f.h - 1, TW * 0.7, TH * 0.6);
     }
@@ -350,7 +422,7 @@ class RoomScene extends Phaser.Scene {
       c.setDepth(f.c.depth + 1 + f.used * 0.01);
       this.tweens.add({ targets: c, x: p.x, y: p.y, scale: 0.72, duration: 260, ease: 'Back.out',
         onComplete: () => { this.sparkle(p.x, p.y - 12); Sound.play(f.soft ? 'place_soft' : 'place_wood'); } });
-      if (f.id === 'catbed') this.catTo(p, true);
+      if (f.catRest) this.catTo(p, true); // ねこベッド・キャットタワーにおもちゃを置くと、ミケがそこへ行く
     }
     this.countDown();
   }
@@ -504,11 +576,12 @@ class RoomScene extends Phaser.Scene {
     g.fillStyle(0x3b302a).fillTriangle(15, -26, 19, -33, 21, -23);
     g.fillStyle(0x3b302a).fillCircle(11, -19, 1.4).fillCircle(17, -19, 1.4);
     g.fillStyle(0xf2a0a8).fillCircle(14, -16, 1.2);
-    const p = iso(3.6, 3.9);
-    if (hasArt('mike_kitten')) { // 生成したミケ
+    const p = iso(this.stage.catStart ? this.stage.catStart[0] : RW * 0.6, this.stage.catStart ? this.stage.catStart[1] : RD * 0.65);
+    this.catKey = this.stage.cat || 'mike_kitten'; // ミケの成長（ステージごとの絵）
+    if (hasArt(this.catKey)) { // 生成したミケ
       g.clear();
       g.fillStyle(0x6b5440, 0.16).fillEllipse(0, 1, 34, 9);
-      this.catImg = this.add.image(0, 2, 'art_mike_kitten').setOrigin(0.5, 1);
+      this.catImg = this.add.image(0, 2, 'art_' + this.catKey).setOrigin(0.5, 1);
       this.catImg.setScale(48 / Math.max(this.catImg.width, this.catImg.height));
       this.cat = this.add.container(p.x, p.y, [g, this.catImg]).setDepth(p.y);
       this.catBody = this.catImg;
@@ -534,7 +607,7 @@ class RoomScene extends Phaser.Scene {
     if (Math.random() < 0.3) return; // ときどき休む
     let p;
     for (let i = 0; i < 10; i++) {
-      p = iso(Phaser.Math.FloatBetween(1.4, 4.2), Phaser.Math.FloatBetween(1.5, 5.4));
+      p = iso(Phaser.Math.FloatBetween(1.2, RW - 1), Phaser.Math.FloatBetween(1.3, RD - 0.6));
       if (!this.furnitureAt(p.x, p.y)) break;
     }
     this.catTo(p, false);
@@ -543,7 +616,7 @@ class RoomScene extends Phaser.Scene {
   // ミケのポーズを変える（絵があるときだけ）
   catPose(pose) {
     if (!this.catImg) return;
-    const k = 'mike_kitten' + (pose === 'sit' ? '' : '_' + pose);
+    const k = this.catKey + (pose === 'sit' ? '' : '_' + pose);
     if (!hasArt(k)) return;
     const baseY = this.catImg.y;
     this.catImg.setTexture('art_' + k);
@@ -573,22 +646,25 @@ class RoomScene extends Phaser.Scene {
     const st = { fontFamily: 'sans-serif', color: '#8a7462', resolution: DPR };
     ui.add.text(18, 26, this.stage.title, { ...st, fontSize: '14px' });
     this.left = ui.add.text(W - 18, 26, '', { ...st, fontSize: '14px' }).setOrigin(1, 0);
-    this.hint = ui.add.text(W / 2, 580, '床に散らかった物を\nしまう場所へ運ぼう\n\n2本指で拡大・移動できます', { ...st, fontSize: '15px', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
-    this.msg = ui.add.text(W / 2, 640, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setAlpha(0);
+    this.hint = ui.add.text(W / 2, H - 148, '床に散らかった物を\nしまう場所へ運ぼう\n\n2本指で拡大・移動できます', { ...st, fontSize: '15px', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
+    this.msg = ui.add.text(W / 2, H - 92, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setAlpha(0);
     this.memBox = ui.add.text(W - 40, H - 50, '📦', { fontSize: '30px', padding: { top: 6 }, resolution: DPR }).setOrigin(0.5);
     ui.add.text(W - 40, H - 22, 'おもいで箱', { ...st, fontSize: '10px' }).setOrigin(0.5);
     this.memBox.setInteractive({ useHandCursor: true }).on('pointerup', () => { Sound.play('ui_tap'); Box.open(); });
     // 拡大中だけ出る「全体を見る」
     this.btnFit = ui.add.text(W / 2, H - 34, '⤢ 全体を見る', { ...st, fontSize: '13px', color: '#ffffff', backgroundColor: '#b9906d', padding: { x: 12, y: 7 } })
       .setOrigin(0.5).setAlpha(0).setInteractive({ useHandCursor: true });
-    this.btnFit.on('pointerup', () => { if (this.btnFit.alpha > 0.5) { Sound.play('ui_tap'); this.zoomTo(1, W / 2, H / 2, 350); } });
+    this.btnFit.on('pointerup', () => { if (this.btnFit.alpha > 0.5) { Sound.play('ui_tap'); this.fitView(350); } });
     this.updateLeft();
   }
 
   // ---------- 拡大・移動 ----------
   // カメラの倍率 z（1＝全体）。表示の倍率は DPR×z。左上を基準に、scroll で見る位置を決める
   setupView() {
-    this.z = 1;
+    // 全体が見える倍率（広い部屋ほど小さくなる）
+    const bw = ROOM_BOX.x1 - ROOM_BOX.x0, bh = ROOM_BOX.y1 - ROOM_BOX.y0;
+    this.zf = Math.min(1.15, W / bw, (VIEW.bottom - VIEW.top) / bh);
+    this.z = this.zf;
     this.touches = new Map();
     this.input.addPointer(1);
     const cam = this.cameras.main;
@@ -602,7 +678,7 @@ class RoomScene extends Phaser.Scene {
         const t = this.time.now;
         if (this.lastTap && t - this.lastTap.t < 300 && Math.hypot(p.x - this.lastTap.x, p.y - this.lastTap.y) < 30) {
           const w = this.wp(p);
-          this.zoomTo(this.z > 1.2 ? 1 : 1.9, w.x, w.y, 300);
+          if (this.z > this.zf * 1.2) this.fitView(300); else this.zoomTo(this.zf * 1.9, w.x, w.y, 300);
           this.lastTap = null;
         } else this.lastTap = { t, x: p.x, y: p.y };
       }
@@ -613,7 +689,7 @@ class RoomScene extends Phaser.Scene {
       this.touches.set(p.id, { x: p.x, y: p.y });
       if (this.touches.size >= 2 && this.pinch) return this.movePinch();
       // 1本指：物をつかんでいないときは、拡大中なら部屋を動かす
-      if (this.touches.size === 1 && !this.onItem && !this.dragging && this.z > 1.01) {
+      if (this.touches.size === 1 && !this.onItem && !this.dragging && this.z > this.zf * 1.01) {
         cam.scrollX -= (p.x - prev.x) / cam.zoom; cam.scrollY -= (p.y - prev.y) / cam.zoom;
         this.clampView();
         this.wasDrag = true; // 動かしたあとに指を離しても、ミケのタップにしない
@@ -624,6 +700,7 @@ class RoomScene extends Phaser.Scene {
     this.input.on('pointerupoutside', up);
     // パソコン：ホイールで拡大
     this.input.on('wheel', (p, over, dx, dy) => { const w = this.wp(p); this.setZoomAt(this.z * (dy > 0 ? 0.9 : 1.1), w.x, w.y, p.x, p.y); });
+    this.fitView(0);
   }
 
   beginPinch() {
@@ -643,18 +720,30 @@ class RoomScene extends Phaser.Scene {
   // 部屋の中の点 (wx, wy) が、画面の (sx, sy) に来るように倍率 z にする
   setZoomAt(z, wx, wy, sx, sy) {
     const cam = this.cameras.main;
-    this.z = Phaser.Math.Clamp(z, 1, 2.6);
+    this.z = Phaser.Math.Clamp(z, this.zf, Math.max(2.6, this.zf * 2.6));
     cam.setZoom(DPR * this.z);
     cam.scrollX = wx - sx / cam.zoom; cam.scrollY = wy - sy / cam.zoom;
     this.clampView();
   }
 
+  // 見る位置を部屋の範囲に収める（全体表示のときは、部屋を表示範囲のまん中に）
   clampView() {
-    const cam = this.cameras.main;
-    const vw = W / this.z, vh = H / this.z;
-    cam.scrollX = Phaser.Math.Clamp(cam.scrollX, 0, W - vw);
-    cam.scrollY = Phaser.Math.Clamp(cam.scrollY, 0, H - vh);
-    if (this.btnFit) this.btnFit.setAlpha(this.z > 1.05 ? 1 : 0);
+    const cam = this.cameras.main, z = this.z, b = ROOM_BOX;
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, vcy = (VIEW.top + VIEW.bottom) / 2;
+    const fit = (lo, hi, mid) => (lo > hi ? mid : null);
+    const xLo = b.x0 - 20 / z, xHi = b.x1 + 20 / z - W / z;
+    const yLo = b.y0 - VIEW.top / z, yHi = b.y1 - VIEW.bottom / z;
+    const mx = fit(xLo, xHi, cx - W / 2 / z), my = fit(yLo, yHi, cy - vcy / z);
+    cam.scrollX = mx !== null ? mx : Phaser.Math.Clamp(cam.scrollX, xLo, xHi);
+    cam.scrollY = my !== null ? my : Phaser.Math.Clamp(cam.scrollY, yLo, yHi);
+    if (z <= this.zf * 1.001) { cam.scrollX = cx - W / 2 / z; cam.scrollY = cy - vcy / z; }
+    if (this.btnFit) this.btnFit.setAlpha(z > this.zf * 1.05 ? 1 : 0);
+  }
+
+  fitView(ms) {
+    const b = ROOM_BOX;
+    if (!ms) return this.setZoomAt(this.zf, 0, 0, 0, 0);
+    this.zoomTo(this.zf, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, ms);
   }
 
   // なめらかに拡大・縮小（wx, wy を画面の中心へ）
@@ -673,7 +762,7 @@ class RoomScene extends Phaser.Scene {
 
   // 物を持って画面の端に近づいたら、部屋を少しずつ動かす
   update() {
-    if (!this.dragging || this.z <= 1.01) return;
+    if (!this.dragging || this.z <= this.zf * 1.01) return;
     const p = this.input.activePointer, cam = this.cameras.main, m = 36 * DPR, sp = 5 / this.z;
     const cw = W * DPR, ch = H * DPR;
     let dx = 0, dy = 0;
@@ -722,8 +811,10 @@ class RoomScene extends Phaser.Scene {
 
   // 部屋の部分だけを撮る（片付け前・後の比較写真用）
   snapRoom(cb) {
-    const top = OY - WALL_H - 14, h = ROOM * TH + WALL_H + 28;
-    this.game.renderer.snapshotArea(0, Math.round(top * DPR), W * DPR, Math.round(h * DPR), cb);
+    const cam = this.cameras.main, b = ROOM_BOX, k = cam.zoom;
+    const x0 = Math.max(0, Math.round((b.x0 - cam.scrollX) * k)), y0 = Math.max(0, Math.round((b.y0 - cam.scrollY) * k));
+    const x1 = Math.min(W * DPR, Math.round((b.x1 - cam.scrollX) * k)), y1 = Math.min(H * DPR, Math.round((b.y1 - cam.scrollY) * k));
+    this.game.renderer.snapshotArea(x0, y0, x1 - x0, y1 - y0, cb);
   }
 
   // 物語の1枚絵（あるときだけ出す）
@@ -734,7 +825,7 @@ class RoomScene extends Phaser.Scene {
 
   finish() {
     this.started = false;
-    this.setZoomAt(1, 0, 0, 0, 0); // 比較写真は全体で撮る
+    this.fitView(0); // 比較写真は全体で撮る
     Sound.done();
     Music.fadeOut(2500);
     this.left.setText('');
@@ -749,6 +840,36 @@ class RoomScene extends Phaser.Scene {
       this.time.delayedCall(500, () => $('ending').classList.add('show'));
     });
   }
+}
+
+// 物を散らかす位置を自動で決める（ステージごとに毎回同じ並び）
+// 家具の下・すぐ前と、物どうしが近すぎる所、部屋の真ん中の家具のうしろ（隠れて見えない所）はさける
+function autoScatter(stage) {
+  let seed = (stage.id * 2654435761) >>> 0; // ステージごとに決まった乱数（mulberry32）
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const F = stage.furniture, pts = [];
+  const items = stage.items.map((it, i) => ({ it, i })).sort((a, b) => (b.it.memory ? 1 : 0) - (a.it.memory ? 1 : 0)); // 思い出の品を先に
+  const ok = (x, y, gap) => {
+    for (const f of F) {
+      if (f.kind === 'hook') continue;
+      if (x > f.x - 0.35 && x < f.x + f.w + 0.45 && y > f.y - 0.35 && y < f.y + f.d + 0.45) return false;
+      const mid = f.x > 0.5 && f.y > 0.5 && f.h > 18; // 部屋の真ん中にある家具
+      if (mid && x < f.x + f.w && y < f.y + f.d && x > f.x - 1.4 && y > f.y - 1.4) return false;
+    }
+    return pts.every((q) => Math.hypot(q[0] - x, q[1] - y) >= Math.max(gap, q[2] || 0));
+  };
+  const out = [];
+  items.forEach(({ it, i }) => {
+    let gap = it.memory ? 1.1 : 0.95, p = null;
+    for (let t = 0; t < 400 && !p; t++) {
+      const x = 0.9 + rnd() * (RW - 1.5), y = 0.9 + rnd() * (RD - 1.4);
+      if (ok(x, y, gap)) p = [x, y];
+      if (t % 100 === 99) gap *= 0.88; // 置けないときは少しずつ間をつめる
+    }
+    p = p || [RW / 2, RD / 2];
+    pts.push([p[0], p[1], it.memory ? 1.45 : 0]); out[i] = p; // 思い出の品のまわりは広めにあけて、タップしやすく
+  });
+  return out;
 }
 
 // ステージを始める（読み込み直して、そのステージの部屋を作る）

@@ -1,5 +1,6 @@
 // ステージデータ（試作はステージ1のみ）
-// 座標はアイソメのタイル座標（部屋は6×6）。h は床からの高さ（px）
+// 座標はアイソメのタイル座標（room.w × room.d）。h は床からの高さ（px）
+// scatter（散らかす位置）を書かなければ自動で決まる。kind で家具の見た目が決まる（無ければ id）
 const STAGES = [
   {
     id: 1,
@@ -11,7 +12,9 @@ const STAGES = [
     amb: 'amb_spring', // 環境音
     introImg: 'sc_s1_intro',
     endingImg: 'sc_s1_ending',
-    room: { floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3 },
+    room: { w: 6, d: 6, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
+      windows: [{ x0: 1.3, x1: 2.9, view: 'sakura' }], pictures: [{ y0: 4.45, y1: 5.45 }], rugs: [{ x0: 1.4, y0: 1.4, x1: 4.2, y1: 4.6 }] },
+    catStart: [3.6, 3.9],
     furniture: [
       { id: 'shelf', name: '本棚', x: 0, y: 0.2, w: 0.7, d: 1.9, h: 96, color: 0xb98a62, mode: 'books', open: true,
         slots: [[0.72, 0.55, 66], [0.72, 1.0, 66], [0.72, 1.45, 66], [0.72, 0.55, 32], [0.72, 1.0, 32], [0.72, 1.45, 32]] },
@@ -21,7 +24,7 @@ const STAGES = [
       { id: 'bed', name: 'ベッド', soft: true, x: 4.3, y: 0, w: 1.7, d: 2.8, h: 24, color: 0xf2b8c0, mode: 'on',
         slots: [[5.0, 0.55, 30], [5.1, 1.25, 28], [4.9, 1.9, 26]] },
       { id: 'toybox', name: 'おもちゃ箱', x: 0.15, y: 4.6, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
-      { id: 'catbed', name: 'ねこベッド', soft: true, x: 4.5, y: 4.4, w: 1.1, d: 1.1, h: 8, color: 0x9cc3d5, mode: 'on',
+      { id: 'catbed', name: 'ねこベッド', soft: true, catRest: true, x: 4.5, y: 4.4, w: 1.1, d: 1.1, h: 8, color: 0x9cc3d5, mode: 'on',
         slots: [[5.05, 4.95, 10]] },
     ],
     items: [
@@ -37,6 +40,84 @@ const STAGES = [
     // 散らかす位置（タイル座標）
     scatter: [[1.5, 1.4], [3.4, 1.3], [1.3, 3.0], [2.5, 1.8], [3.7, 2.6], [1.6, 4.3], [2.6, 3.0],
               [4.8, 3.4], [2.3, 5.3], [3.4, 4.2], [1.9, 2.2], [3.3, 5.4], [4.3, 4.0], [2.6, 4.5], [5.5, 3.6]],
+  },
+  {
+    id: 2,
+    chapter: 'ステージ 2',
+    title: '8歳の秋　子ども部屋',
+    intro: 'ミケはすこし大きくなって、\nわたしのランドセルが\nお気に入りの場所になった。\n\n宿題のあとの部屋を\nかたづけよう。',
+    ending: 'ランドセルの上で、\nミケがまるくなっている。\n\nあしたの準備は、\nミケが起きてからにしよう。',
+    era: 'child', amb: 'amb_autumn', cat: 'mike_young',
+    introImg: 'sc_s2_intro', endingImg: 'sc_s2_ending',
+    room: { w: 7, d: 6.5, floor: 0xe6cfae, floorLine: 0xd8bd98, wallL: 0xf1e8d8, wallR: 0xf7efe2, trim: 0xd4bc9c,
+      windows: [{ x0: 1.4, x1: 3.0, view: 'autumn', curtain: 0xc9d9b8 }], pictures: [{ y0: 4.2, y1: 5.1 }],
+      rugs: [{ x0: 1.5, y0: 1.6, x1: 4.6, y1: 4.8, color: 0xf3e3d0, border: 0xdcc0a0 }] },
+    furniture: [
+      { id: 'shelf', name: '本棚', x: 0, y: 0.2, w: 0.7, d: 2.2, h: 104, color: 0xb08260, mode: 'books', open: true },
+      { id: 'tansu', name: 'タンス', x: 0, y: 2.8, w: 0.9, d: 1.1, h: 104, color: 0xc29a76, mode: 'drawer' },
+      { id: 'desk', name: '学習机', kind: 'desk', x: 1.2, y: 0, w: 2.0, d: 0.9, h: 46, color: 0xcfa97e, mode: 'on',
+        slots: [[1.7, 0.45, 46], [2.4, 0.45, 46], [2.0, 0.65, 46], [2.8, 0.6, 46]] },
+      { id: 'hook', name: 'フック', kind: 'hook', x: 3.4, y: 0, w: 1.3, d: 0.35, h: 72, z0: 62, color: 0xc8a27a, mode: 'on',
+        slots: [[3.65, 0.22, 34], [4.05, 0.22, 34], [4.45, 0.22, 34]] },
+      { id: 'bed', name: 'ベッド', soft: true, x: 5.1, y: 0, w: 1.9, d: 2.9, h: 24, color: 0xb9cfe8, mode: 'on',
+        slots: [[5.8, 0.6, 30], [5.9, 1.3, 28]] },
+      { id: 'toybox', name: 'おもちゃ箱', x: 0.15, y: 5.2, w: 1.1, d: 1.1, h: 30, color: 0xe9b65a, mode: 'pile' },
+      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, x: 5.9, y: 4.7, w: 0.9, d: 0.9, h: 76, color: 0xc9b08a, mode: 'on',
+        slots: [[6.35, 5.15, 76]] },
+    ],
+    items: [
+      { e: '📗', img: 'it2_textbook_jp', to: 'shelf', color: 0x6aa86a }, { e: '📘', img: 'it2_textbook_math', to: 'shelf', color: 0x4a86c8 },
+      { e: '📙', img: 'it2_zukan', to: 'shelf', color: 0xe39a3c }, { e: '📕', img: 'it_book_red', to: 'shelf', color: 0xd9534f },
+      { e: '✏️', img: 'it2_pencilcase', to: 'desk', size: 40 }, { e: '📓', img: 'it2_notebook', to: 'desk', size: 40 }, { e: '🖍️', img: 'it2_colorpencils', to: 'desk' },
+      { e: '🎒', img: 'it2_randoseru', to: 'hook', size: 52 }, { e: '🧢', img: 'it2_hat', to: 'hook', size: 40 }, { e: '🎽', img: 'it2_gymbag', to: 'hook', size: 42 },
+      { e: '👕', img: 'it2_pajamas', to: 'tansu', color: 0xf2c4d0, slot: 2 }, { e: '👗', img: 'it2_skirt', to: 'tansu', color: 0x9a6fb0, slot: 1 },
+      { e: '🧦', img: 'it_socks', to: 'tansu', color: 0xeeeeee, slot: 0 }, { e: '🧥', img: 'it2_cardigan', to: 'tansu', color: 0xd9a35a, slot: 2 },
+      { e: '🪢', img: 'it2_jumprope', to: 'toybox', size: 40 }, { e: '🪀', img: 'it2_yoyo', to: 'toybox', size: 34 }, { e: '🪆', img: 'it2_doll', to: 'toybox', size: 42 },
+      { e: '🃏', img: 'it2_cards', to: 'toybox', size: 36 },
+      { e: '🧸', img: 'it_teddy', to: 'bed', size: 46 },
+      { e: '🐭', img: 'it2_mousetoy', to: 'tower', size: 34 },
+      { e: '🎁', img: 'it2_whisker', memory: true, name: 'ミケのひげ',
+        text: 'ミケのひげが一本、落ちていた。\nなんだかもったいなくて、\n小さな箱にしまっておいた。' },
+    ],
+  },
+  {
+    id: 3,
+    chapter: 'ステージ 3',
+    title: '9歳の夏　リビング',
+    intro: '夏休み最後の日曜日。\n家族みんなで\nにぎやかに過ごした。\n\nみんなが散らかした\nリビングをかたづけよう。',
+    ending: '夕方のリビングに、\nさっきまでの笑い声が\nまだ残っている。\n\nミケはキャットタワーのてっぺんで、\n大きなあくびをした。',
+    era: 'child', amb: 'amb_living', cat: 'mike_young',
+    introImg: 'sc_s3_intro', endingImg: 'sc_s3_ending',
+    room: { w: 8, d: 7, floor: 0xdcc3a0, floorLine: 0xcbb08a, wallL: 0xf0e6d6, wallR: 0xf5ecdf, trim: 0xcdb595, paper: 'none',
+      windows: [{ x0: 4.2, x1: 6.2, view: 'summer', curtain: 0xe7dcc4 }], pictures: [{ y0: 1.4, y1: 2.6, z0: 84, z1: 130, kind: 'family' }],
+      rugs: [{ x0: 1.4, y0: 1.5, x1: 4.6, y1: 4.6, color: 0xe9e0cf, border: 0xb9a88a }] },
+    furniture: [
+      { id: 'sofa', name: 'ソファ', kind: 'sofa', soft: true, x: 0, y: 1.2, w: 1.0, d: 3.0, h: 20, color: 0x8fae9b, mode: 'on',
+        slots: [[0.65, 1.7, 22], [0.65, 2.7, 22], [0.65, 3.6, 22]] },
+      { id: 'table', name: 'テーブル', kind: 'table', x: 2.2, y: 2.3, w: 1.6, d: 1.2, h: 22, color: 0xc99d6e, mode: 'on',
+        slots: [[2.6, 2.7, 22], [3.2, 2.7, 22], [2.9, 3.1, 22], [3.4, 3.2, 22]] },
+      { id: 'tvboard', name: 'テレビ台', kind: 'tvboard', x: 1.4, y: 0, w: 2.4, d: 0.75, h: 30, color: 0x9b7656, mode: 'on',
+        slots: [[1.75, 0.5, 30], [3.45, 0.5, 30], [2.6, 0.6, 30]] },
+      { id: 'hook', name: 'コート掛け', kind: 'hook', x: 6.6, y: 0, w: 1.2, d: 0.35, h: 76, z0: 66, color: 0xb08a64, mode: 'on',
+        slots: [[6.85, 0.22, 38], [7.25, 0.22, 38], [7.6, 0.22, 38]] },
+      { id: 'shelf', name: '本棚', x: 0, y: 4.6, w: 0.7, d: 2.0, h: 100, color: 0xa47b58, mode: 'books', open: true },
+      { id: 'rack', name: 'マガジンラック', x: 0.15, y: 6.65, w: 0.7, d: 0.3, h: 26, color: 0xb59670, mode: 'pile' },
+      { id: 'toybox', name: 'おもちゃ箱', x: 6.8, y: 5.8, w: 1.0, d: 1.0, h: 30, color: 0xe7c06a, mode: 'pile' },
+      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, x: 7.0, y: 2.0, w: 0.9, d: 0.9, h: 84, color: 0xc9b08a, mode: 'on',
+        slots: [[7.45, 2.45, 84]] },
+    ],
+    items: [
+      { e: '🟠', img: 'it3_cushion_orange', to: 'sofa', size: 42 }, { e: '🟢', img: 'it3_cushion_green', to: 'sofa', size: 42 }, { e: '🧣', img: 'it3_blanket', to: 'sofa', size: 46 },
+      { e: '☕', img: 'it3_mug_papa', to: 'table', size: 34 }, { e: '🍵', img: 'it3_mug_mama', to: 'table', size: 34 }, { e: '🍪', img: 'it3_snack', to: 'table', size: 38 },
+      { e: '🎮', img: 'it3_controller', to: 'tvboard', size: 38 }, { e: '📟', img: 'it3_remote', to: 'tvboard', size: 34 },
+      { e: '📔', img: 'it3_album', to: 'shelf', color: 0x8a5a44 }, { e: '📙', img: 'it3_cookbook', to: 'shelf', color: 0xe0a040 }, { e: '📗', img: 'it3_zukan', to: 'shelf', color: 0x5a9a6a },
+      { e: '📰', img: 'it3_newspaper', to: 'rack', size: 42 }, { e: '📖', img: 'it3_magazine', to: 'rack', size: 40 },
+      { e: '🎲', img: 'it3_boardgame', to: 'toybox', size: 44 }, { e: '⚽', img: 'it_ball', to: 'toybox', size: 34 }, { e: '🏸', img: 'it3_badminton', to: 'toybox', size: 44 },
+      { e: '👒', img: 'it3_strawhat', to: 'hook', size: 44 }, { e: '👜', img: 'it3_ecobag', to: 'hook', size: 42 }, { e: '🧥', img: 'it3_jacket', to: 'hook', size: 48 },
+      { e: '🪶', img: 'it3_cattoy', to: 'tower', size: 36 },
+      { e: '🖼️', img: 'it3_photo', memory: true, name: '家族の写真',
+        text: 'ピクニックの日の写真。\nみんなで笑っているその端に、\nこっそりミケも写っていた。' },
+    ],
   },
 ];
 
