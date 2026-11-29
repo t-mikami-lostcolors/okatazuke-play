@@ -39,3 +39,25 @@ const STAGES = [
               [4.8, 3.4], [2.3, 5.3], [3.4, 4.2], [1.9, 2.2], [3.3, 5.4], [4.3, 4.0], [2.6, 4.5], [5.5, 3.6]],
   },
 ];
+
+// 全18ステージの一覧（ステージ選択の画面で使う）。中身があるものは STAGES に入れる
+const STAGE_LIST = [
+  { id: 1, age: 7, title: '7歳の春', room: '子ども部屋' },
+  { id: 2, age: 8, title: '8歳', room: '子ども部屋' },
+  { id: 3, age: 9, title: '9歳', room: 'リビング' },
+  { id: 4, age: 10, title: '10歳', room: '子ども部屋' },
+  { id: 5, age: 11, title: '11歳の夏', room: '祖母の家' },
+  { id: 6, age: 12, title: '12歳', room: '子ども部屋' },
+  { id: 7, age: 13, title: '13歳', room: '自分の部屋' },
+  { id: 8, age: 14, title: '14歳', room: '自分の部屋' },
+  { id: 9, age: 15, title: '15歳', room: '自分の部屋' },
+  { id: 10, age: 16, title: '16歳', room: '自分の部屋' },
+  { id: 11, age: 17, title: '17歳', room: '自分の部屋' },
+  { id: 12, age: 18, title: '18歳', room: '自分の部屋' },
+  { id: 13, age: 19, title: '19歳', room: 'ワンルーム' },
+  { id: 14, age: 20, title: '20歳', room: 'ワンルーム' },
+  { id: 15, age: 21, title: '21歳', room: '祖母の家' },
+  { id: 16, age: 22, title: '22歳', room: 'ワンルーム' },
+  { id: 17, age: 23, title: '23歳', room: 'ワンルーム' },
+  { id: 18, age: 24, title: '24歳', room: 'あたらしい部屋' },
+];

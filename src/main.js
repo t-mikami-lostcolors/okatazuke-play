@@ -35,7 +35,8 @@ class RoomScene extends Phaser.Scene {
     this.cameras.main.setOrigin(0, 0).setZoom(DPR);
     const addText = this.add.text.bind(this.add); // 文字も高精細で
     this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
-    this.stage = STAGES[0];
+    this.stage = STAGES.find((x) => x.id === Progress.current()) || STAGES[0];
+    lastStage = this.stage.id;
     window.__scene = this; // 動作確認用
     this.started = false;
     this.remaining = this.stage.items.length;
@@ -469,7 +470,7 @@ class RoomScene extends Phaser.Scene {
       this.tweens.killTweensOf(item.t);
       item.shadow.setVisible(false);
       if (keep) {
-        try { const k = JSON.parse(localStorage.getItem('okatazuke_kept') || '[]'); k.push(item.name); localStorage.setItem('okatazuke_kept', JSON.stringify(k)); } catch (e) {}
+        Progress.keep(this.stage.id, item);
         const b = this.cameras.main.getWorldPoint(this.memBox.x * DPR, this.memBox.y * DPR);
         c2(this, item.c, b.x, b.y);
         this.say('おもいで箱にしまった');
@@ -576,6 +577,7 @@ class RoomScene extends Phaser.Scene {
     this.msg = ui.add.text(W / 2, 640, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setAlpha(0);
     this.memBox = ui.add.text(W - 40, H - 50, '📦', { fontSize: '30px', padding: { top: 6 }, resolution: DPR }).setOrigin(0.5);
     ui.add.text(W - 40, H - 22, 'おもいで箱', { ...st, fontSize: '10px' }).setOrigin(0.5);
+    this.memBox.setInteractive({ useHandCursor: true }).on('pointerup', () => { Sound.play('ui_tap'); Box.open(); });
     // 拡大中だけ出る「全体を見る」
     this.btnFit = ui.add.text(W / 2, H - 34, '⤢ 全体を見る', { ...st, fontSize: '13px', color: '#ffffff', backgroundColor: '#b9906d', padding: { x: 12, y: 7 } })
       .setOrigin(0.5).setAlpha(0).setInteractive({ useHandCursor: true });
@@ -741,12 +743,19 @@ class RoomScene extends Phaser.Scene {
       $('imgAfter').src = img.src;
       $('endStory').textContent = this.stage.ending;
       this.sceneImg('endImg', this.stage.endingImg);
+      const next = Progress.clear(this.stage.id, img);
+      $('btnNext').style.display = next ? '' : 'none';
+      $('nextNote').textContent = next ? '' : (this.stage.id < STAGE_LIST.length ? 'つぎのお話は、ただいま準備中です' : '');
       this.time.delayedCall(500, () => $('ending').classList.add('show'));
     });
   }
 }
 
-$('btnRetry').onclick = () => { sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload(); };
+// ステージを始める（読み込み直して、そのステージの部屋を作る）
+function goStage(id) { Progress.setCurrent(id); sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload(); }
+let lastStage = 1;
+$('btnRetry').onclick = () => goStage(lastStage);
+$('btnNext').onclick = () => goStage(Progress.current());
 $('btnToTitle').onclick = () => location.reload();
 
 // ---------- セーブ（このブラウザの中だけ） ----------
@@ -758,8 +767,95 @@ const Save = (() => {
     get: (k) => d[k],
     set: (k, v) => { d[k] = v; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} },
     reset: () => { d = {}; try { localStorage.removeItem(KEY); localStorage.removeItem('okatazuke_kept'); } catch (e) {} },
+    raw: () => d,
   };
 })();
+
+// ---------- 進み具合 ----------
+const Progress = {
+  current: () => Save.get('current') || 1,
+  setCurrent: (id) => Save.set('current', id),
+  cleared: () => Save.get('cleared') || [],
+  isCleared: (id) => (Save.get('cleared') || []).includes(id),
+  playable: (id) => STAGES.some((x) => x.id === id), // 中身ができているか
+  unlocked: (id) => id === 1 || Progress.isCleared(id) || Progress.isCleared(id - 1),
+  // クリアを記録し、つぎに遊べるステージがあれば「いま」をそこへ進める（返り値：つぎのステージ）
+  clear(id, img) {
+    const c = Progress.cleared();
+    if (!c.includes(id)) { c.push(id); Save.set('cleared', c); }
+    if (img) makeThumb(img, (url) => { const t = Save.get('thumbs') || {}; t[id] = url; Save.set('thumbs', t); });
+    const next = id + 1;
+    if (Progress.playable(next)) { Progress.setCurrent(next); return next; }
+    return null;
+  },
+  keep(stageId, item) { // おもいで箱にしまう（同じステージの同じ物は1つだけ）
+    const k = (Save.get('kept') || []).filter((m) => !(m.stage === stageId && m.name === item.name));
+    k.push({ stage: stageId, name: item.name, text: item.text, img: item.img || '', e: item.e || '' });
+    Save.set('kept', k);
+  },
+  kept: () => Save.get('kept') || [],
+};
+
+// 片付けたあとの写真を小さくして記録（ステージ選択に出す）
+function makeThumb(img, cb) {
+  const cv = document.createElement('canvas'), w = 240, h = Math.round(w * img.height / img.width);
+  cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(img, 0, 0, w, h);
+  try { cb(cv.toDataURL('image/jpeg', 0.72)); } catch (e) {}
+}
+
+// ---------- ステージをえらぶ ----------
+const Album = {
+  open() {
+    const thumbs = Save.get('thumbs') || {}, cur = Progress.current();
+    $('albumList').innerHTML = STAGE_LIST.map((s) => {
+      const done = Progress.isCleared(s.id), open = Progress.unlocked(s.id), ready = Progress.playable(s.id);
+      const can = open && ready;
+      const st = done ? 'クリア' : !ready ? '準備中' : !open ? '🔒' : s.id === cur ? 'いまここ' : '';
+      const th = thumbs[s.id] ? `style="background-image:url(${thumbs[s.id]})"` : '';
+      const name = open ? `${s.title}　${s.room}` : '？？？';
+      return `<div class="srow ${done ? 'done' : ''} ${can ? 'tap' : 'lock'}" data-id="${s.id}" data-can="${can ? 1 : 0}">
+        <div class="no">${s.id}</div><div class="th" ${th}></div>
+        <div class="tx"><b>${name}</b><small>${open ? s.age + '歳' : ''}</small></div>${st ? `<div class="st">${st}</div>` : ''}</div>`;
+    }).join('');
+    $('albumList').querySelectorAll('.srow').forEach((el) => {
+      el.onclick = () => {
+        if (el.dataset.can !== '1') return;
+        Sound.play('ui_tap');
+        goStage(+el.dataset.id);
+      };
+    });
+    $('album').classList.add('show');
+  },
+};
+$('albumClose').onclick = () => { Sound.play('ui_tap'); $('album').classList.remove('show'); };
+
+// ---------- おもいで箱 ----------
+const Box = {
+  open() {
+    const k = Progress.kept();
+    $('boxNote').textContent = k.length ? `しまった思い出 ${k.length}こ` : '';
+    const icon = (m) => (hasArt(m.img) ? `<img src="assets/art/${ART[m.img].file}" alt="">` : (m.e || '🎁'));
+    $('boxGrid').innerHTML = k.length
+      ? k.map((m, i) => `<div class="mcard" data-i="${i}"><div class="im">${icon(m)}</div><div class="nm">${m.name}</div><div class="sg">${(STAGE_LIST.find((s) => s.id === m.stage) || {}).title || ''}</div></div>`).join('')
+      : '<div class="empty">まだ何も入っていません。<br>片付けの途中で見つけた思い出の品を<br>「残す」と、ここにしまわれます。</div>';
+    $('boxGrid').querySelectorAll('.mcard').forEach((el) => {
+      el.onclick = () => {
+        const m = k[+el.dataset.i];
+        Sound.play('memory_open');
+        $('bdIcon').innerHTML = icon(m);
+        const s = STAGE_LIST.find((x) => x.id === m.stage) || {};
+        $('bdStage').textContent = `${s.title || ''}　${s.room || ''}`;
+        $('bdName').textContent = m.name;
+        $('bdText').textContent = m.text || '';
+        $('boxDetail').classList.add('show');
+      };
+    });
+    $('box').classList.add('show');
+  },
+};
+$('boxClose').onclick = () => { Sound.play('ui_tap'); $('box').classList.remove('show'); };
+$('bdClose').onclick = () => { Sound.play('ui_tap'); $('boxDetail').classList.remove('show'); };
 
 // ---------- タイトル画面 ----------
 const Title = (() => {
@@ -804,9 +900,12 @@ const Title = (() => {
       $('btnNew').onclick = () => {
         if (Save.get('started') && !confirm('はじめからにすると、今までの記録（おもいで箱の中身も）が消えます。よいですか？')) return;
         Save.reset();
+        if (scene.stage.id !== 1) return goStage(1); // 別のステージの部屋になっていたら作り直す
         start();
       };
       $('btnTitleSettings').onclick = () => $('btnSettings').onclick();
+      $('btnAlbum').onclick = () => { Sound.play('ui_tap'); Album.open(); };
+      $('btnBox').onclick = () => { Sound.play('ui_tap'); Box.open(); };
     },
   };
 })();
