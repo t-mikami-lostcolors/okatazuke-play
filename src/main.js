@@ -43,7 +43,9 @@ class RoomScene extends Phaser.Scene {
     this.furniture = this.stage.furniture.map((f) => this.makeFurniture(f));
     this.items = this.stage.items.map((it, i) => this.makeItem(it, this.stage.scatter[i]));
     this.makeCat();
-    this.makeHud();
+    this.setupView(); // 2本指で拡大・移動（画面上の表示は UIScene に分けてある）
+    this.scene.launch('ui'); // 画面上の表示のシーン（設定の scene 配列では最初のシーンしか自動で始まらない）
+    this.label = this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '12px', color: '#ffffff', backgroundColor: '#a88b70', padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(7000).setAlpha(0);
     this.setupDrag();
     $('loading').style.display = 'none';
     Title.ready(this); // タイトル画面から始める
@@ -274,6 +276,7 @@ class RoomScene extends Phaser.Scene {
     this.input.on('dragstart', (p, c) => {
       if (!this.started || c.item.done) return;
       this.wasDrag = true;
+      this.dragging = c;
       c.from = { x: c.x, y: c.y };
       c.setDepth(5000);
       c.item.t.setAngle(0);
@@ -284,10 +287,13 @@ class RoomScene extends Phaser.Scene {
     });
     this.input.on('drag', (p, c) => {
       if (!this.started || c.item.done) return;
-      c.setPosition(p.worldX, p.worldY - LIFT);
+      if (this.pinch) return;
+      const w = this.wp(p);
+      c.setPosition(w.x, w.y - LIFT);
       this.setHover(this.furnitureAt(c.x, c.y, c.item.to), c.item);
     });
     this.input.on('dragend', (p, c) => {
+      this.dragging = null;
       if (!this.started || c.item.done) return;
       const f = this.furnitureAt(c.x, c.y, c.item.to);
       if (f && f.id === c.item.to && f.preview) { c.item.drawer = f.preview; f.preview = null; } // 開いた引き出しはそのまま使う
@@ -464,7 +470,7 @@ class RoomScene extends Phaser.Scene {
       item.shadow.setVisible(false);
       if (keep) {
         try { const k = JSON.parse(localStorage.getItem('okatazuke_kept') || '[]'); k.push(item.name); localStorage.setItem('okatazuke_kept', JSON.stringify(k)); } catch (e) {}
-        const b = this.memBox;
+        const b = this.cameras.main.getWorldPoint(this.memBox.x * DPR, this.memBox.y * DPR);
         c2(this, item.c, b.x, b.y);
         this.say('おもいで箱にしまった');
       } else {
@@ -512,7 +518,8 @@ class RoomScene extends Phaser.Scene {
     // 猫はドラッグのじゃまをしないよう当たり判定を持たせず、タップだけ拾う
     this.input.on('pointerup', (p) => {
       if (!this.started || this.wasDrag) { this.wasDrag = false; return; }
-      if (Phaser.Math.Distance.Between(p.worldX, p.worldY, this.cat.x + 4 * this.cat.scaleX, this.cat.y - 16) > 24) return;
+      const w = this.wp(p);
+      if (Phaser.Math.Distance.Between(w.x, w.y, this.cat.x + 4 * this.cat.scaleX, this.cat.y - 16) > 24) return;
       Sound.play(this.time.now < this.catRest ? 'purr' : 'meow_kitten');
       const h = this.add.text(this.cat.x, this.cat.y - 40, '♡', { fontSize: '18px', color: '#e98b9a' }).setOrigin(0.5).setDepth(6000);
       this.tweens.add({ targets: h, y: h.y - 30, alpha: 0, duration: 900, onComplete: () => h.destroy() });
@@ -560,16 +567,121 @@ class RoomScene extends Phaser.Scene {
   }
 
   // ---------- 画面表示 ----------
-  makeHud() {
-    const st = { fontFamily: 'sans-serif', color: '#8a7462' };
-    this.add.text(18, 26, this.stage.title, { ...st, fontSize: '14px' }).setDepth(7000);
-    this.left = this.add.text(W - 18, 26, '', { ...st, fontSize: '14px' }).setOrigin(1, 0).setDepth(7000);
-    this.hint = this.add.text(W / 2, 580, '床に散らかった物を\nしまう場所へ運ぼう', { ...st, fontSize: '15px', align: 'center', lineSpacing: 8 }).setOrigin(0.5).setDepth(7000);
-    this.msg = this.add.text(W / 2, 640, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setDepth(7000).setAlpha(0);
-    this.label = this.add.text(0, 0, '', { ...st, fontSize: '12px', color: '#ffffff', backgroundColor: '#a88b70', padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(7000).setAlpha(0);
-    this.memBox = this.add.text(W - 40, H - 50, '📦', { fontSize: '30px', padding: { top: 6 } }).setOrigin(0.5).setDepth(7000);
-    this.add.text(W - 40, H - 22, 'おもいで箱', { ...st, fontSize: '10px' }).setOrigin(0.5).setDepth(7000);
+  // 画面上の表示（拡大しても動かない）。UIScene から呼ばれる
+  makeHud(ui) {
+    const st = { fontFamily: 'sans-serif', color: '#8a7462', resolution: DPR };
+    ui.add.text(18, 26, this.stage.title, { ...st, fontSize: '14px' });
+    this.left = ui.add.text(W - 18, 26, '', { ...st, fontSize: '14px' }).setOrigin(1, 0);
+    this.hint = ui.add.text(W / 2, 580, '床に散らかった物を\nしまう場所へ運ぼう\n\n2本指で拡大・移動できます', { ...st, fontSize: '15px', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
+    this.msg = ui.add.text(W / 2, 640, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setAlpha(0);
+    this.memBox = ui.add.text(W - 40, H - 50, '📦', { fontSize: '30px', padding: { top: 6 }, resolution: DPR }).setOrigin(0.5);
+    ui.add.text(W - 40, H - 22, 'おもいで箱', { ...st, fontSize: '10px' }).setOrigin(0.5);
+    // 拡大中だけ出る「全体を見る」
+    this.btnFit = ui.add.text(W / 2, H - 34, '⤢ 全体を見る', { ...st, fontSize: '13px', color: '#ffffff', backgroundColor: '#b9906d', padding: { x: 12, y: 7 } })
+      .setOrigin(0.5).setAlpha(0).setInteractive({ useHandCursor: true });
+    this.btnFit.on('pointerup', () => { if (this.btnFit.alpha > 0.5) { Sound.play('ui_tap'); this.zoomTo(1, W / 2, H / 2, 350); } });
     this.updateLeft();
+  }
+
+  // ---------- 拡大・移動 ----------
+  // カメラの倍率 z（1＝全体）。表示の倍率は DPR×z。左上を基準に、scroll で見る位置を決める
+  setupView() {
+    this.z = 1;
+    this.touches = new Map();
+    this.input.addPointer(1);
+    const cam = this.cameras.main;
+    this.wp = (p) => cam.getWorldPoint(p.x, p.y); // 画面の位置 → 部屋の中の位置
+    this.input.on('pointerdown', (p, over) => {
+      this.touches.set(p.id, { x: p.x, y: p.y });
+      this.onItem = over.some((o) => o.item) && this.touches.size === 1;
+      if (this.touches.size === 2) this.beginPinch();
+      // ダブルタップ（何もないところ）で拡大／元に戻す
+      if (this.touches.size === 1 && !over.length) {
+        const t = this.time.now;
+        if (this.lastTap && t - this.lastTap.t < 300 && Math.hypot(p.x - this.lastTap.x, p.y - this.lastTap.y) < 30) {
+          const w = this.wp(p);
+          this.zoomTo(this.z > 1.2 ? 1 : 1.9, w.x, w.y, 300);
+          this.lastTap = null;
+        } else this.lastTap = { t, x: p.x, y: p.y };
+      }
+    });
+    this.input.on('pointermove', (p) => {
+      const prev = this.touches.get(p.id);
+      if (!prev || !p.isDown) return;
+      this.touches.set(p.id, { x: p.x, y: p.y });
+      if (this.touches.size >= 2 && this.pinch) return this.movePinch();
+      // 1本指：物をつかんでいないときは、拡大中なら部屋を動かす
+      if (this.touches.size === 1 && !this.onItem && !this.dragging && this.z > 1.01) {
+        cam.scrollX -= (p.x - prev.x) / cam.zoom; cam.scrollY -= (p.y - prev.y) / cam.zoom;
+        this.clampView();
+        this.wasDrag = true; // 動かしたあとに指を離しても、ミケのタップにしない
+      }
+    });
+    const up = (p) => { this.touches.delete(p.id); if (this.touches.size < 2) this.pinch = null; };
+    this.input.on('pointerup', up);
+    this.input.on('pointerupoutside', up);
+    // パソコン：ホイールで拡大
+    this.input.on('wheel', (p, over, dx, dy) => { const w = this.wp(p); this.setZoomAt(this.z * (dy > 0 ? 0.9 : 1.1), w.x, w.y, p.x, p.y); });
+  }
+
+  beginPinch() {
+    const [a, b] = [...this.touches.values()];
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    this.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.z, w: this.cameras.main.getWorldPoint(mid.x, mid.y) };
+  }
+
+  movePinch() {
+    const [a, b] = [...this.touches.values()];
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    // つまんだ点が指の真ん中に来るように（拡大と移動を同時に）
+    this.setZoomAt(this.pinch.z0 * d / this.pinch.d0, this.pinch.w.x, this.pinch.w.y, mid.x, mid.y);
+  }
+
+  // 部屋の中の点 (wx, wy) が、画面の (sx, sy) に来るように倍率 z にする
+  setZoomAt(z, wx, wy, sx, sy) {
+    const cam = this.cameras.main;
+    this.z = Phaser.Math.Clamp(z, 1, 2.6);
+    cam.setZoom(DPR * this.z);
+    cam.scrollX = wx - sx / cam.zoom; cam.scrollY = wy - sy / cam.zoom;
+    this.clampView();
+  }
+
+  clampView() {
+    const cam = this.cameras.main;
+    const vw = W / this.z, vh = H / this.z;
+    cam.scrollX = Phaser.Math.Clamp(cam.scrollX, 0, W - vw);
+    cam.scrollY = Phaser.Math.Clamp(cam.scrollY, 0, H - vh);
+    if (this.btnFit) this.btnFit.setAlpha(this.z > 1.05 ? 1 : 0);
+  }
+
+  // なめらかに拡大・縮小（wx, wy を画面の中心へ）
+  zoomTo(z, wx, wy, ms, done) {
+    const cam = this.cameras.main;
+    const from = { z: this.z, x: cam.scrollX + (W / 2) / this.z, y: cam.scrollY + (H / 2) / this.z };
+    const o = { t: 0 };
+    this.tweens.add({ targets: o, t: 1, duration: ms, ease: 'Sine.inOut',
+      onUpdate: () => {
+        const zz = from.z + (z - from.z) * o.t;
+        const cx = from.x + (wx - from.x) * o.t, cy = from.y + (wy - from.y) * o.t;
+        this.setZoomAt(zz, cx, cy, W / 2 * DPR, H / 2 * DPR);
+      },
+      onComplete: () => { this.setZoomAt(z, wx, wy, W / 2 * DPR, H / 2 * DPR); if (done) done(); } });
+  }
+
+  // 物を持って画面の端に近づいたら、部屋を少しずつ動かす
+  update() {
+    if (!this.dragging || this.z <= 1.01) return;
+    const p = this.input.activePointer, cam = this.cameras.main, m = 36 * DPR, sp = 5 / this.z;
+    const cw = W * DPR, ch = H * DPR;
+    let dx = 0, dy = 0;
+    if (p.x < m) dx = -sp; else if (p.x > cw - m) dx = sp;
+    if (p.y < m) dy = -sp; else if (p.y > ch - m) dy = sp;
+    if (dx || dy) {
+      cam.scrollX += dx; cam.scrollY += dy; this.clampView();
+      const w = this.wp(p); this.dragging.setPosition(w.x, w.y - 34);
+      this.setHover(this.furnitureAt(this.dragging.x, this.dragging.y, this.dragging.item.to), this.dragging.item);
+    }
   }
 
   say(text) {
@@ -620,6 +732,7 @@ class RoomScene extends Phaser.Scene {
 
   finish() {
     this.started = false;
+    this.setZoomAt(1, 0, 0, 0, 0); // 比較写真は全体で撮る
     Sound.done();
     Music.fadeOut(2500);
     this.left.setText('');
@@ -698,6 +811,15 @@ const Title = (() => {
   };
 })();
 
+// 画面上の表示だけを持つシーン（部屋の拡大・移動の影響を受けない）
+class UIScene extends Phaser.Scene {
+  constructor() { super('ui'); }
+  create() {
+    this.cameras.main.setOrigin(0, 0).setZoom(DPR);
+    this.scene.get('room').makeHud(this);
+  }
+}
+
 function startGame() {
   new Phaser.Game({
   type: Phaser.AUTO,
@@ -707,8 +829,8 @@ function startGame() {
   backgroundColor: '#efe6da',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true },
-  input: { activePointers: 1 },
-  scene: RoomScene,
+  input: { activePointers: 2 },
+  scene: [RoomScene, UIScene],
   });
 }
 
