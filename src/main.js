@@ -9,6 +9,8 @@ function shade(color, f) {
   return (r << 16) | (g << 8) | b;
 }
 const $ = (id) => document.getElementById(id);
+let ART = {}; // 生成した画像の一覧（assets/art/art.json）。無いときは仮の絵で動く
+const hasArt = (k) => !!(k && ART[k]);
 function P(x, y, z) { return up(iso(x, y), z); }
 // タイル座標の箱を描く（f: 面ごとの明るさ {top, left(+y面), right(+x面)}）
 function boxZ(g, x0, y0, x1, y1, z, h, col, f = {}) {
@@ -20,6 +22,10 @@ function boxZ(g, x0, y0, x1, y1, z, h, col, f = {}) {
 
 class RoomScene extends Phaser.Scene {
   constructor() { super('room'); }
+
+  preload() {
+    Object.entries(ART).forEach(([k, v]) => this.load.image('art_' + k, 'assets/art/' + v.file));
+  }
 
   create() {
     this.stage = STAGES[0];
@@ -164,8 +170,15 @@ class RoomScene extends Phaser.Scene {
   makeItem(it, pos) {
     const p = iso(pos[0] + (Math.random() - 0.5) * 0.2, pos[1] + (Math.random() - 0.5) * 0.2);
     const shadow = this.add.ellipse(0, 2, 30, 10, 0x6b5440, 0.18);
-    const t = this.add.text(0, 0, it.e, { fontSize: '30px', padding: { top: 6, bottom: 2 } }).setOrigin(0.5, 0.9);
-    t.setAngle(Phaser.Math.Between(-25, 25));
+    let t;
+    if (hasArt(it.img)) { // 生成した絵
+      t = this.add.image(0, 0, 'art_' + it.img).setOrigin(0.5, 0.85);
+      t.setScale((it.size || 44) / Math.max(t.width, t.height));
+      t.setAngle(Phaser.Math.Between(-8, 8));
+    } else { // 仮の絵（絵文字）
+      t = this.add.text(0, 0, it.e, { fontSize: '30px', padding: { top: 6, bottom: 2 } }).setOrigin(0.5, 0.9);
+      t.setAngle(Phaser.Math.Between(-25, 25));
+    }
     const c = this.add.container(p.x, p.y, [shadow, t]).setDepth(p.y + 1);
     c.setSize(46, 46);
     c.setInteractive(new Phaser.Geom.Rectangle(0, -15, 46, 46), Phaser.Geom.Rectangle.Contains);
@@ -173,7 +186,7 @@ class RoomScene extends Phaser.Scene {
     c.item = item;
     if (it.memory) {
       // 思い出の品は少し光らせる
-      this.tweens.add({ targets: t, scale: 1.08, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: t, scale: t.scale * 1.08, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       c.on('pointerup', () => { if (this.started && !item.done) this.openMemory(item); });
     } else {
       this.input.setDraggable(c);
@@ -340,7 +353,7 @@ class RoomScene extends Phaser.Scene {
     const p = P(f.x + f.w / 2 + jx, f.y + f.d / 2 + jy, f.h);
     const ty = p.y + 16 - Math.min(n, 4) * 2;
     item.c.setDepth(f.c.depth + 1.5 + n * 0.01);
-    item.t.setAngle(Phaser.Math.Between(-20, 20));
+    item.t.setAngle(Phaser.Math.Between(-20, 20) * (hasArt(item.img) ? 0.4 : 1));
     this.tweens.add({ targets: item.c, x: p.x, y: ty - 26, scale: 0.62, duration: 180, ease: 'Quad.out',
       onComplete: () => this.tweens.add({ targets: item.c, y: ty, duration: 160, ease: 'Bounce.out',
         onComplete: () => { f.parts.push(item.c); Sound.place(); this.bounce(f); this.sparkle(p.x, p.y - 14); } }) });
@@ -360,7 +373,8 @@ class RoomScene extends Phaser.Scene {
   // ---------- 思い出の品 ----------
   openMemory(item) {
     Sound.pick();
-    $('memIcon').textContent = item.e;
+    if (hasArt(item.img)) $('memIcon').innerHTML = `<img src="assets/art/${ART[item.img].file}" alt="" style="height:96px">`;
+    else $('memIcon').textContent = item.e;
     $('memName').textContent = item.name;
     $('memText').textContent = item.text;
     $('memory').classList.add('show');
@@ -407,8 +421,17 @@ class RoomScene extends Phaser.Scene {
     g.fillStyle(0x3b302a).fillCircle(11, -19, 1.4).fillCircle(17, -19, 1.4);
     g.fillStyle(0xf2a0a8).fillCircle(14, -16, 1.2);
     const p = iso(3.6, 3.9);
-    this.cat = this.add.container(p.x, p.y, [g]).setDepth(p.y);
-    this.catBody = g;
+    if (hasArt('mike_kitten')) { // 生成したミケ
+      g.clear();
+      g.fillStyle(0x6b5440, 0.16).fillEllipse(0, 1, 34, 9);
+      this.catImg = this.add.image(0, 2, 'art_mike_kitten').setOrigin(0.5, 1);
+      this.catImg.setScale(48 / Math.max(this.catImg.width, this.catImg.height));
+      this.cat = this.add.container(p.x, p.y, [g, this.catImg]).setDepth(p.y);
+      this.catBody = this.catImg;
+    } else {
+      this.cat = this.add.container(p.x, p.y, [g]).setDepth(p.y);
+      this.catBody = g;
+    }
     // 猫はドラッグのじゃまをしないよう当たり判定を持たせず、タップだけ拾う
     this.input.on('pointerup', (p) => {
       if (!this.started || this.wasDrag) { this.wasDrag = false; return; }
@@ -432,15 +455,30 @@ class RoomScene extends Phaser.Scene {
     this.catTo(p, false);
   }
 
+  // ミケのポーズを変える（絵があるときだけ）
+  catPose(pose) {
+    if (!this.catImg) return;
+    const k = 'mike_kitten' + (pose === 'sit' ? '' : '_' + pose);
+    if (!hasArt(k)) return;
+    const baseY = this.catImg.y;
+    this.catImg.setTexture('art_' + k);
+    this.catImg.setScale((pose === 'sleep' ? 44 : 48) / Math.max(this.catImg.width, this.catImg.height));
+    this.catImg.y = baseY;
+  }
+
   catTo(p, rest) {
     const cat = this.cat;
+    this.catPose('walk');
     this.tweens.killTweensOf(cat);
     cat.scaleX = p.x < cat.x ? -1 : 1;
     const dist = Phaser.Math.Distance.Between(cat.x, cat.y, p.x, p.y);
     this.tweens.add({ targets: cat, x: p.x, y: p.y, duration: Math.max(400, dist * 9), ease: 'Sine.inOut',
       onUpdate: () => cat.setDepth(rest ? 4500 : cat.y),
-      onComplete: () => { if (rest) { this.catRest = this.time.now + 9000; Sound.meow(); } } });
-    this.tweens.add({ targets: this.catBody, y: -3, duration: 140, yoyo: true, repeat: Math.floor(dist / 30) });
+      onComplete: () => {
+        if (rest) { this.catRest = this.time.now + 9000; this.catPose('sleep'); Sound.meow(); }
+        else this.catPose('sit');
+      } });
+    this.tweens.add({ targets: this.catBody, y: this.catBody.y - 3, duration: 140, yoyo: true, repeat: Math.floor(dist / 30) });
   }
 
   // ---------- 画面表示 ----------
@@ -474,6 +512,7 @@ class RoomScene extends Phaser.Scene {
     $('introChapter').textContent = this.stage.chapter;
     $('introTitle').textContent = this.stage.title;
     $('introStory').textContent = this.stage.intro;
+    this.sceneImg('introImg', this.stage.introImg);
     const ov = $('intro');
     ov.classList.add('show');
     ov.onclick = () => {
@@ -491,6 +530,12 @@ class RoomScene extends Phaser.Scene {
     this.game.renderer.snapshotArea(0, top, W, h, cb);
   }
 
+  // 物語の1枚絵（あるときだけ出す）
+  sceneImg(id, key) {
+    const el = $(id);
+    if (hasArt(key)) { el.src = 'assets/art/' + ART[key].file; el.style.display = 'block'; } else el.style.display = 'none';
+  }
+
   finish() {
     this.started = false;
     Sound.done();
@@ -499,6 +544,7 @@ class RoomScene extends Phaser.Scene {
       $('imgBefore').src = this.before || '';
       $('imgAfter').src = img.src;
       $('endStory').textContent = this.stage.ending;
+      this.sceneImg('endImg', this.stage.endingImg);
       this.time.delayedCall(500, () => $('ending').classList.add('show'));
     });
   }
@@ -506,7 +552,8 @@ class RoomScene extends Phaser.Scene {
 
 $('btnRetry').onclick = () => location.reload();
 
-new Phaser.Game({
+function startGame() {
+  new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: W,
@@ -516,4 +563,11 @@ new Phaser.Game({
   render: { antialias: true },
   input: { activePointers: 1 },
   scene: RoomScene,
-});
+  });
+}
+
+// 生成した絵の一覧を読んでから始める（無ければ仮の絵）
+fetch('assets/art/art.json', { cache: 'no-cache' })
+  .then((r) => (r.ok ? r.json() : {}))
+  .catch(() => ({}))
+  .then((j) => { ART = j || {}; startGame(); });

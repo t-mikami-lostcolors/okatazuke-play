@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>おかたづけ（仮）</title>
 <style>
@@ -27,6 +28,7 @@
   .compare { display: flex; gap: 8px; margin-bottom: 18px; }
   .compare div { font-size: 11px; color: #b09a82; }
   .compare img { width: 42vw; max-width: 200px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.12); display: block; margin-top: 4px; }
+  .scene { display: none; width: 86vw; max-width: 420px; border-radius: 12px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
   #memory .icon { font-size: 56px; margin-bottom: 12px; }
 </style>
 </head>
@@ -36,6 +38,7 @@
 
 <div id="intro" class="overlay">
   <div class="chapter" id="introChapter"></div>
+  <img id="introImg" class="scene" alt="">
   <div class="title" id="introTitle"></div>
   <div class="story" id="introStory"></div>
   <div class="tap">タップしてはじめる</div>
@@ -57,6 +60,7 @@
     <div>まえ<img id="imgBefore" alt=""></div>
     <div>あと<img id="imgAfter" alt=""></div>
   </div>
+  <img id="endImg" class="scene" alt="">
   <div class="story" id="endStory"></div>
   <button class="btn" id="btnRetry">もう一度あそぶ</button>
 </div>
