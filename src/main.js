@@ -27,7 +27,8 @@ const DPR = Math.min(Math.max(1, Math.round(window.devicePixelRatio || 1)), 3);
 const $ = (id) => document.getElementById(id);
 let ART = {}; // 生成した画像の一覧（assets/art/art.json）。無いときは仮の絵で動く
 const hasArt = (k) => !!(k && ART[k]);
-const CAT_FACE = { walk: -1, stretch: -1 }; // 生成したミケの絵の向き（-1＝左向きの絵）
+// 生成したミケの絵の向き（-1＝左向きに描かれている絵。歩く向きに合わせて左右反転する）
+const CAT_FACE = { mike_kitten_walk: -1, mike_kitten_stretch: -1, mike_young_walk: 1, mike_young_stretch: -1 };
 function P(x, y, z) { return up(iso(x, y), z); }
 // タイル座標の箱を描く（f: 面ごとの明るさ {top, left(+y面), right(+x面)}）
 function boxZ(g, x0, y0, x1, y1, z, h, col, f = {}) {
@@ -825,7 +826,7 @@ class RoomScene extends Phaser.Scene {
     const baseY = this.catImg.y;
     this.catImg.setTexture('art_' + k);
     const sc = (pose === 'sleep' ? 44 : 48) / Math.max(this.catImg.width, this.catImg.height);
-    this.catImg.setScale(sc * (CAT_FACE[pose] || 1), sc);
+    this.catImg.setScale(sc * (CAT_FACE[k] || 1), sc);
     this.catImg.y = baseY;
   }
 

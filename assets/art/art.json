@@ -108,5 +108,240 @@
   "file": "sc_s1_ending.jpg",
   "w": 960,
   "h": 640
+ },
+ "it2_textbook_jp": {
+  "file": "it2_textbook_jp.png",
+  "w": 328,
+  "h": 250
+ },
+ "it2_textbook_math": {
+  "file": "it2_textbook_math.png",
+  "w": 328,
+  "h": 250
+ },
+ "it2_zukan": {
+  "file": "it2_zukan.png",
+  "w": 338,
+  "h": 246
+ },
+ "it2_pencilcase": {
+  "file": "it2_pencilcase.png",
+  "w": 308,
+  "h": 169
+ },
+ "it2_notebook": {
+  "file": "it2_notebook.png",
+  "w": 308,
+  "h": 226
+ },
+ "it2_colorpencils": {
+  "file": "it2_colorpencils.png",
+  "w": 328,
+  "h": 256
+ },
+ "it2_randoseru": {
+  "file": "it2_randoseru.png",
+  "w": 341,
+  "h": 388
+ },
+ "it2_hat": {
+  "file": "it2_hat.png",
+  "w": 308,
+  "h": 276
+ },
+ "it2_gymbag": {
+  "file": "it2_gymbag.png",
+  "w": 314,
+  "h": 318
+ },
+ "it2_pajamas": {
+  "file": "it2_pajamas.png",
+  "w": 348,
+  "h": 236
+ },
+ "it2_skirt": {
+  "file": "it2_skirt.png",
+  "w": 328,
+  "h": 211
+ },
+ "it2_cardigan": {
+  "file": "it2_cardigan.png",
+  "w": 348,
+  "h": 218
+ },
+ "it2_jumprope": {
+  "file": "it2_jumprope.png",
+  "w": 328,
+  "h": 211
+ },
+ "it2_yoyo": {
+  "file": "it2_yoyo.png",
+  "w": 268,
+  "h": 125
+ },
+ "it2_doll": {
+  "file": "it2_doll.png",
+  "w": 328,
+  "h": 303
+ },
+ "it2_cards": {
+  "file": "it2_cards.png",
+  "w": 308,
+  "h": 162
+ },
+ "it2_mousetoy": {
+  "file": "it2_mousetoy.png",
+  "w": 268,
+  "h": 147
+ },
+ "it2_whisker": {
+  "file": "it2_whisker.png",
+  "w": 283,
+  "h": 328
+ },
+ "it3_cushion_orange": {
+  "file": "it3_cushion_orange.png",
+  "w": 338,
+  "h": 224
+ },
+ "it3_cushion_green": {
+  "file": "it3_cushion_green.png",
+  "w": 338,
+  "h": 244
+ },
+ "it3_blanket": {
+  "file": "it3_blanket.png",
+  "w": 358,
+  "h": 229
+ },
+ "it3_mug_papa": {
+  "file": "it3_mug_papa.png",
+  "w": 268,
+  "h": 253
+ },
+ "it3_mug_mama": {
+  "file": "it3_mug_mama.png",
+  "w": 268,
+  "h": 244
+ },
+ "it3_snack": {
+  "file": "it3_snack.png",
+  "w": 328,
+  "h": 276
+ },
+ "it3_controller": {
+  "file": "it3_controller.png",
+  "w": 308,
+  "h": 209
+ },
+ "it3_remote": {
+  "file": "it3_remote.png",
+  "w": 288,
+  "h": 221
+ },
+ "it3_album": {
+  "file": "it3_album.png",
+  "w": 338,
+  "h": 229
+ },
+ "it3_cookbook": {
+  "file": "it3_cookbook.png",
+  "w": 328,
+  "h": 261
+ },
+ "it3_zukan": {
+  "file": "it3_zukan.png",
+  "w": 328,
+  "h": 242
+ },
+ "it3_newspaper": {
+  "file": "it3_newspaper.png",
+  "w": 338,
+  "h": 228
+ },
+ "it3_magazine": {
+  "file": "it3_magazine.png",
+  "w": 328,
+  "h": 263
+ },
+ "it3_boardgame": {
+  "file": "it3_boardgame.png",
+  "w": 358,
+  "h": 237
+ },
+ "it3_badminton": {
+  "file": "it3_badminton.png",
+  "w": 358,
+  "h": 292
+ },
+ "it3_strawhat": {
+  "file": "it3_strawhat.png",
+  "w": 328,
+  "h": 213
+ },
+ "it3_ecobag": {
+  "file": "it3_ecobag.png",
+  "w": 328,
+  "h": 301
+ },
+ "it3_jacket": {
+  "file": "it3_jacket.png",
+  "w": 368,
+  "h": 244
+ },
+ "it3_cattoy": {
+  "file": "it3_cattoy.png",
+  "w": 308,
+  "h": 188
+ },
+ "it3_photo": {
+  "file": "it3_photo.png",
+  "w": 338,
+  "h": 280
+ },
+ "sc_s2_intro": {
+  "file": "sc_s2_intro.jpg",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s2_ending": {
+  "file": "sc_s2_ending.jpg",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s3_intro": {
+  "file": "sc_s3_intro.jpg",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s3_ending": {
+  "file": "sc_s3_ending.jpg",
+  "w": 960,
+  "h": 640
+ },
+ "mike_young": {
+  "file": "mike_young.png",
+  "w": 283,
+  "h": 520
+ },
+ "mike_young_walk": {
+  "file": "mike_young_walk.png",
+  "w": 509,
+  "h": 520
+ },
+ "mike_young_sleep": {
+  "file": "mike_young_sleep.png",
+  "w": 520,
+  "h": 319
+ },
+ "mike_young_play": {
+  "file": "mike_young_play.png",
+  "w": 475,
+  "h": 520
+ },
+ "mike_young_stretch": {
+  "file": "mike_young_stretch.png",
+  "w": 497,
+  "h": 520
  }
 }
