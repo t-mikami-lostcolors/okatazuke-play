@@ -46,26 +46,75 @@ class RoomScene extends Phaser.Scene {
   drawRoom() {
     const r = this.stage.room, g = this.add.graphics().setDepth(-10);
     const A = iso(0, 0), B = iso(ROOM, 0), C = iso(ROOM, ROOM), D = iso(0, ROOM);
-    g.fillStyle(r.wallL).fillPoints([D, A, up(A, WALL_H), up(D, WALL_H)], true);
-    g.fillStyle(r.wallR).fillPoints([A, B, up(B, WALL_H), up(A, WALL_H)], true);
-    // 窓（右の壁）
-    const w1 = iso(1.3, 0), w2 = iso(2.9, 0);
-    g.fillStyle(0xcfe6f2).fillPoints([up(w1, 140), up(w2, 140), up(w2, 78), up(w1, 78)], true);
-    g.lineStyle(4, 0xffffff).strokePoints([up(w1, 140), up(w2, 140), up(w2, 78), up(w1, 78)], true);
-    const wm1 = iso(2.1, 0);
-    g.lineStyle(3, 0xffffff).lineBetween(wm1.x, wm1.y - 140, wm1.x, wm1.y - 78);
-    // 床
-    g.fillStyle(r.floor).fillPoints([A, B, C, D], true);
-    g.lineStyle(1, r.floorLine, 0.6);
-    for (let i = 1; i < ROOM; i++) {
-      const p = iso(i, 0), q = iso(i, ROOM); g.lineBetween(p.x, p.y, q.x, q.y);
+    const poly = (pts, col, a = 1) => g.fillStyle(col, a).fillPoints(pts, true);
+    // 壁（下が少し暗くなるグラデーション風）
+    poly([D, A, up(A, WALL_H), up(D, WALL_H)], r.wallL);
+    poly([A, B, up(B, WALL_H), up(A, WALL_H)], r.wallR);
+    poly([D, A, up(A, 46), up(D, 46)], 0x000000, 0.025);
+    poly([A, B, up(B, 46), up(A, 46)], 0x000000, 0.02);
+    // 壁紙のうすいストライプ
+    for (let t = 0.25; t < ROOM; t += 0.5) {
+      poly([P(0, t, 0), P(0, t + 0.12, 0), P(0, t + 0.12, WALL_H), P(0, t, WALL_H)], 0xffffff, 0.22);
+      poly([P(t, 0, 0), P(t + 0.12, 0, 0), P(t + 0.12, 0, WALL_H), P(t, 0, WALL_H)], 0xffffff, 0.22);
     }
-    // ラグ
+    // 壁の上のふち
+    g.lineStyle(3, r.trim, 0.7).strokePoints([up(D, WALL_H), up(A, WALL_H), up(B, WALL_H)], false);
+    // 窓（右の壁）：外の空・枠・窓台・カーテン
+    const wx0 = 1.3, wx1 = 2.9, wz0 = 78, wz1 = 140;
+    const W4 = (x0, x1, z0, z1) => [P(x0, 0, z1), P(x1, 0, z1), P(x1, 0, z0), P(x0, 0, z0)];
+    poly(W4(wx0, wx1, wz0, wz1), 0xbfe0f2);
+    poly(W4(wx0, wx1, wz0, wz0 + 22), 0xdff0f8);           // 空の下のほうは明るく
+    poly(W4(wx0 + 0.15, wx0 + 0.75, wz0, wz0 + 14), 0xf6c9d6); // 遠くの桜
+    poly(W4(wx0 + 0.9, wx1 - 0.1, wz0, wz0 + 10), 0xf9d8e2);
+    g.lineStyle(4, 0xffffff).strokePoints(W4(wx0, wx1, wz0, wz1), true);
+    const wm = P((wx0 + wx1) / 2, 0, 0);
+    g.lineStyle(3, 0xffffff).lineBetween(wm.x, wm.y - wz1, wm.x, wm.y - wz0);
+    poly([P(wx0 - 0.1, 0, wz0), P(wx1 + 0.1, 0, wz0), P(wx1 + 0.1, 0.14, wz0), P(wx0 - 0.1, 0.14, wz0)], 0xffffff); // 窓台
+    poly([P(wx0 - 0.1, 0.14, wz0), P(wx1 + 0.1, 0.14, wz0), P(wx1 + 0.1, 0.14, wz0 - 3), P(wx0 - 0.1, 0.14, wz0 - 3)], 0xe6dccf);
+    const curtain = (x0, x1) => {
+      poly(W4(x0, x1, wz0 - 10, wz1 + 8), 0xf4c6c2);
+      for (let k = 1; k < 3; k++) { const q = P(x0 + (x1 - x0) * k / 3, 0, 0); g.lineStyle(1.5, 0xe2a9a4, 0.8).lineBetween(q.x, q.y - wz1 - 8, q.x, q.y - wz0 + 10); }
+    };
+    curtain(wx0 - 0.35, wx0 - 0.02); curtain(wx1 + 0.02, wx1 + 0.35);
+    g.lineStyle(3, 0xc9a27e).lineBetween(P(wx0 - 0.45, 0, wz1 + 10).x, P(wx0 - 0.45, 0, wz1 + 10).y, P(wx1 + 0.45, 0, wz1 + 10).x, P(wx1 + 0.45, 0, wz1 + 10).y);
+    // 左の壁の絵（子どもの描いた絵）
+    const F4 = (y0, y1, z0, z1) => [P(0, y0, z1), P(0, y1, z1), P(0, y1, z0), P(0, y0, z0)];
+    poly(F4(4.45, 5.45, 78, 128), 0xd9b48c);
+    poly(F4(4.52, 5.38, 82, 124), 0xfffdf7);
+    const sun = P(0, 4.75, 112); g.fillStyle(0xf6c453).fillCircle(sun.x, sun.y, 5);
+    const hill = [P(0, 4.55, 86), P(0, 4.9, 98), P(0, 5.35, 88), P(0, 5.35, 84), P(0, 4.55, 84)]; poly(hill, 0x9ccf8f);
+    const cat = P(0, 5.05, 96); g.fillStyle(0xe8a25a).fillCircle(cat.x, cat.y, 3.5); g.fillStyle(0x3b302a).fillCircle(cat.x + 2, cat.y - 1, 1.5);
+    // 床：板張り（板ごとに少し色を変え、つなぎ目と木目を入れる）
+    poly([A, B, C, D], r.floor);
+    const PW = 0.5;
+    for (let j = 0; j < ROOM / PW; j++) {
+      const y0 = j * PW, y1 = y0 + PW;
+      if (j % 2) poly([P(0, y0, 0), P(ROOM, y0, 0), P(ROOM, y1, 0), P(0, y1, 0)], 0x000000, 0.025);
+      g.lineStyle(1, r.floorLine, 0.7).lineBetween(P(0, y0, 0).x, P(0, y0, 0).y, P(ROOM, y0, 0).x, P(ROOM, y0, 0).y);
+      [((j * 1.7) % 3) + 0.6, ((j * 1.7) % 3) + 3.6].forEach((x) => { if (x < ROOM) { const a1 = P(x, y0, 0), b1 = P(x, y1, 0); g.lineStyle(1, r.floorLine, 0.7).lineBetween(a1.x, a1.y, b1.x, b1.y); } });
+      for (let k = 0; k < 2; k++) {
+        const yy = y0 + PW * (0.3 + k * 0.4), xs = (j * 0.9 + k * 2.3) % 4;
+        const a1 = P(xs, yy, 0), b1 = P(xs + 1.6, yy + 0.02, 0);
+        g.lineStyle(1, 0x8a6a48, 0.07).lineBetween(a1.x, a1.y, b1.x, b1.y);
+      }
+    }
+    // 窓からの日だまり
+    const lp = (x, z) => P(x + z * 0.004, z * 0.024, 0);
+    poly([lp(wx0, wz1), lp(wx1, wz1), lp(wx1, wz0), lp(wx0, wz0)], 0xfff1c2, 0.38);
+    const lm0 = lp((wx0 + wx1) / 2, wz1), lm1 = lp((wx0 + wx1) / 2, wz0);
+    g.lineStyle(3, r.floor, 0.5).lineBetween(lm0.x, lm0.y, lm1.x, lm1.y);
+    // ラグ（ふち取りとしま模様）
+    const Rg = (a1, b1) => [P(a1, a1, 0), P(b1 + 1.2 - (a1 - 1.4) * 0, a1, 0), P(b1 + 1.2, b1 + 1.8, 0), P(a1, b1 + 1.8, 0)];
     const R = [iso(1.4, 1.4), iso(4.2, 1.4), iso(4.2, 4.6), iso(1.4, 4.6)];
-    g.fillStyle(0xf6e7d6).fillPoints(R, true);
+    g.fillStyle(0xf6e7d6, 0.95).fillPoints(R, true);
+    const R2 = [iso(1.6, 1.6), iso(4.0, 1.6), iso(4.0, 4.4), iso(1.6, 4.4)];
+    g.lineStyle(2, 0xe2bf9c, 0.9).strokePoints(R2, true);
+    for (let t = 1.9; t < 4.2; t += 0.45) { const a1 = P(1.6, t, 0), b1 = P(4.0, t, 0); g.lineStyle(1, 0xecd2b6, 0.8).lineBetween(a1.x, a1.y, b1.x, b1.y); }
     g.lineStyle(3, 0xe8c9a8).strokePoints(R, true);
-    // 巾木
-    g.lineStyle(4, r.trim).lineBetween(D.x, D.y, A.x, A.y).lineBetween(A.x, A.y, B.x, B.y);
+    void Rg;
+    // 巾木（厚みのある板）
+    poly([P(0, ROOM, 0), P(0, 0, 0), P(0, 0, 7), P(0, ROOM, 7)], r.trim);
+    poly([P(0, 0, 0), P(ROOM, 0, 0), P(ROOM, 0, 7), P(0, 0, 7)], shade(r.trim, 1.06));
     this.floorPoly = new Phaser.Geom.Polygon([A, B, C, D]);
   }
 
@@ -77,7 +126,24 @@ class RoomScene extends Phaser.Scene {
       g.fillStyle(shade(col, 0.72)).fillPoints([b, c, up(c, h), up(b, h)], true);
       g.fillStyle(shade(col, 1.08)).fillPoints([up(a, h), up(b, h), up(c, h), up(d, h)], true);
     };
+    // 床への影（足もとが沈んで見えるように）
+    const sh = this.add.graphics().setDepth(-8);
+    sh.fillStyle(0x5a4030, 0.07).fillPoints([P(f.x - 0.04, f.y - 0.04, 0), P(f.x + f.w + 0.22, f.y - 0.04, 0), P(f.x + f.w + 0.22, f.y + f.d + 0.22, 0), P(f.x - 0.04, f.y + f.d + 0.22, 0)], true);
+    sh.fillStyle(0x5a4030, 0.10).fillPoints([P(f.x, f.y, 0), P(f.x + f.w + 0.08, f.y, 0), P(f.x + f.w + 0.08, f.y + f.d + 0.08, 0), P(f.x, f.y + f.d + 0.08, 0)], true);
     prism(A, B, C, D, f.h, f.color);
+    if (!f.soft) { // 木目
+      const X = f.x + f.w, Y = f.y + f.d;
+      for (let k = 1; k <= Math.floor(f.h / 9); k++) {
+        const z = k * 9 + ((k * 7) % 5) - 2;
+        if (z >= f.h - 2) break;
+        const y0 = f.y + ((k * 0.37) % 0.4) * f.d, y1 = Math.min(Y, y0 + f.d * 0.55);
+        g.lineStyle(1, shade(f.color, 0.5), 0.12).lineBetween(P(X, y0, z).x, P(X, y0, z).y, P(X, y1, z + 1).x, P(X, y1, z + 1).y);
+        const x0 = f.x + ((k * 0.29) % 0.5) * f.w, x1 = Math.min(X, x0 + f.w * 0.5);
+        g.lineStyle(1, shade(f.color, 0.5), 0.10).lineBetween(P(x0, Y, z).x, P(x0, Y, z).y, P(x1, Y, z + 1).x, P(x1, Y, z + 1).y);
+      }
+    }
+    // 上のふちのハイライト
+    g.lineStyle(1.2, 0xffffff, 0.45).strokePoints([up(D, f.h), up(C, f.h), up(B, f.h)], false);
     g.lineStyle(1.5, shade(f.color, 0.55), 0.5);
     if (f.open) { // 本棚の開いた面（中は暗く）
       const X = f.x + f.w, yA = f.y + 0.1, yB = f.y + f.d - 0.1;
@@ -267,7 +333,7 @@ class RoomScene extends Phaser.Scene {
       const p = up(iso(s[0], s[1]), s[2] + extra);
       c.setDepth(f.c.depth + 1 + f.used * 0.01);
       this.tweens.add({ targets: c, x: p.x, y: p.y, scale: 0.72, duration: 260, ease: 'Back.out',
-        onComplete: () => { this.sparkle(p.x, p.y - 12); Sound.place(); } });
+        onComplete: () => { this.sparkle(p.x, p.y - 12); Sound.play(f.soft ? 'place_soft' : 'place_wood'); } });
       if (f.id === 'catbed') this.catTo(p, true);
     }
     this.countDown();
@@ -296,7 +362,7 @@ class RoomScene extends Phaser.Scene {
         this.tweens.add({ targets: anim, x: 0, y: 0, duration: 220, ease: 'Quad.out',
           onComplete: () => {
             anim.remove(g); anim.destroy(); sh.comps[0].add(g); // 棚の中のレイヤーへ移す
-            Sound.place(); this.sparkle(sp.x, sp.y - 10);
+            Sound.play('book_in'); this.sparkle(sp.x, sp.y - 10);
           } });
       } });
     this.countDown();
@@ -307,6 +373,7 @@ class RoomScene extends Phaser.Scene {
 
   moveDrawer(f, d, e, dur, done) {
     this.tweens.killTweensOf(d);
+    if (e > d.e + 0.1) Sound.play('drawer_open', 0.8);
     this.tweens.add({ targets: d, e, duration: dur, ease: e > d.e ? 'Back.out' : 'Quad.in',
       onUpdate: () => this.drawDrawer(f, d), onComplete: () => { this.drawDrawer(f, d); if (done) done(); } });
   }
@@ -338,8 +405,8 @@ class RoomScene extends Phaser.Scene {
           item.c.setVisible(false);
           d.contents.push(item.color);
           this.drawDrawer(f, d);
-          Sound.drop(); this.sparkle(p.x, p.y - 6);
-          this.time.delayedCall(420, () => this.moveDrawer(f, d, 0, 200, () => { Sound.place(); this.bounce(f); }));
+          Sound.play('cloth_in'); this.sparkle(p.x, p.y - 6);
+          this.time.delayedCall(420, () => this.moveDrawer(f, d, 0, 200, () => { Sound.play('drawer_close'); this.bounce(f); }));
         } });
     };
     if (d.e < 0.4) this.moveDrawer(f, d, 0.42, 180, go); else go();
@@ -356,13 +423,14 @@ class RoomScene extends Phaser.Scene {
     item.t.setAngle(Phaser.Math.Between(-20, 20) * (hasArt(item.img) ? 0.4 : 1));
     this.tweens.add({ targets: item.c, x: p.x, y: ty - 26, scale: 0.62, duration: 180, ease: 'Quad.out',
       onComplete: () => this.tweens.add({ targets: item.c, y: ty, duration: 160, ease: 'Bounce.out',
-        onComplete: () => { f.parts.push(item.c); Sound.place(); this.bounce(f); this.sparkle(p.x, p.y - 14); } }) });
+        onComplete: () => { f.parts.push(item.c); Sound.play('toy_in'); this.bounce(f); this.sparkle(p.x, p.y - 14); } }) });
     this.countDown();
   }
 
   bounce(f) { this.tweens.add({ targets: f.parts, y: '-=4', duration: 90, yoyo: true, ease: 'Quad.out' }); }
 
   sparkle(x, y) {
+    Sound.play('sparkle', 0.45);
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
       const s = this.add.text(x, y, '✦', { fontSize: '12px', color: '#fff6c8' }).setOrigin(0.5).setDepth(6000);
@@ -372,7 +440,7 @@ class RoomScene extends Phaser.Scene {
 
   // ---------- 思い出の品 ----------
   openMemory(item) {
-    Sound.pick();
+    Sound.play('memory_open');
     if (hasArt(item.img)) $('memIcon').innerHTML = `<img src="assets/art/${ART[item.img].file}" alt="" style="height:96px">`;
     else $('memIcon').textContent = item.e;
     $('memName').textContent = item.name;
@@ -395,7 +463,7 @@ class RoomScene extends Phaser.Scene {
         this.sparkle(item.c.x, item.c.y - 20);
         this.say('ありがとう、またね');
       }
-      Sound.place();
+      Sound.play(keep ? 'keep' : 'letgo');
       this.countDown();
     };
     function c2(scene, c, x, y) {
@@ -436,7 +504,7 @@ class RoomScene extends Phaser.Scene {
     this.input.on('pointerup', (p) => {
       if (!this.started || this.wasDrag) { this.wasDrag = false; return; }
       if (Phaser.Math.Distance.Between(p.x, p.y, this.cat.x + 4 * this.cat.scaleX, this.cat.y - 16) > 24) return;
-      Sound.meow();
+      Sound.play(this.time.now < this.catRest ? 'purr' : 'meow_kitten');
       const h = this.add.text(this.cat.x, this.cat.y - 40, '♡', { fontSize: '18px', color: '#e98b9a' }).setOrigin(0.5).setDepth(6000);
       this.tweens.add({ targets: h, y: h.y - 30, alpha: 0, duration: 900, onComplete: () => h.destroy() });
     });
@@ -475,7 +543,7 @@ class RoomScene extends Phaser.Scene {
     this.tweens.add({ targets: cat, x: p.x, y: p.y, duration: Math.max(400, dist * 9), ease: 'Sine.inOut',
       onUpdate: () => cat.setDepth(rest ? 4500 : cat.y),
       onComplete: () => {
-        if (rest) { this.catRest = this.time.now + 9000; this.catPose('sleep'); Sound.meow(); }
+        if (rest) { this.catRest = this.time.now + 9000; this.catPose('sleep'); Sound.play('meow_happy'); }
         else this.catPose('sit');
       } });
     this.tweens.add({ targets: this.catBody, y: this.catBody.y - 3, duration: 140, yoyo: true, repeat: Math.floor(dist / 30) });
@@ -518,6 +586,9 @@ class RoomScene extends Phaser.Scene {
     ov.onclick = () => {
       ov.onclick = null;
       Sound.unlock();
+      Sound.play('page');
+      Music.playEra(this.stage.era);
+      Music.playAmb(this.stage.amb);
       ov.classList.remove('show');
       this.snapRoom((img) => { this.before = img.src; });
       this.started = true;
@@ -539,6 +610,7 @@ class RoomScene extends Phaser.Scene {
   finish() {
     this.started = false;
     Sound.done();
+    Music.fadeOut(2500);
     this.left.setText('');
     this.snapRoom((img) => {
       $('imgBefore').src = this.before || '';
@@ -565,6 +637,23 @@ function startGame() {
   scene: RoomScene,
   });
 }
+
+// ---------- 設定画面 ----------
+function setupSettings() {
+  const ov = $('settings');
+  const sync = () => {
+    document.querySelectorAll('[name=bgmMode]').forEach((r) => { r.checked = r.value === Settings.get('bgmMode'); });
+    $('bgmVol').value = Settings.get('bgmVol'); $('seVol').value = Settings.get('seVol');
+  };
+  $('btnSettings').onclick = () => { Sound.play('ui_tap'); sync(); ov.classList.add('show'); };
+  $('btnSettingsClose').onclick = () => { Sound.play('ui_tap'); ov.classList.remove('show'); };
+  document.querySelectorAll('[name=bgmMode]').forEach((r) => { r.onchange = () => { Settings.set('bgmMode', r.value); Music.restart(); }; });
+  $('bgmVol').oninput = (e) => { Settings.set('bgmVol', +e.target.value); Music.volume(); };
+  $('seVol').oninput = (e) => { Settings.set('seVol', +e.target.value); Music.volume(); };
+  $('seVol').onchange = () => Sound.play('place_wood');
+}
+setupSettings();
+Sound.load();
 
 // 生成した絵の一覧を読んでから始める（無ければ仮の絵）
 fetch('assets/art/art.json', { cache: 'no-cache' })

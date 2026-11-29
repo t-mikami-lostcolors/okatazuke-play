@@ -7,6 +7,8 @@ const STAGES = [
     title: '7歳の春　子ども部屋',
     intro: 'その日、うちに\n小さな三毛猫がやってきた。\n\n散らかった部屋を\nかたづけてあげよう。',
     ending: '名前は「ミケ」にした。\n\nミケは自分のベッドで\nまるくなって眠った。',
+    era: 'child',      // BGM：assets/bgm/bgm_child.mp3（ボーカルは bgm_child_vo.mp3）
+    amb: 'amb_spring', // 環境音
     introImg: 'sc_s1_intro',
     endingImg: 'sc_s1_ending',
     room: { floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3 },
@@ -16,10 +18,10 @@ const STAGES = [
       { id: 'tansu', name: 'タンス', x: 0, y: 2.5, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
       { id: 'desk', name: 'つくえ', x: 1.1, y: 0, w: 1.9, d: 0.9, h: 44, color: 0xd2ae84, mode: 'on',
         slots: [[1.6, 0.45, 44], [2.3, 0.45, 44], [1.95, 0.6, 44]] },
-      { id: 'bed', name: 'ベッド', x: 4.3, y: 0, w: 1.7, d: 2.8, h: 24, color: 0xf2b8c0, mode: 'on',
+      { id: 'bed', name: 'ベッド', soft: true, x: 4.3, y: 0, w: 1.7, d: 2.8, h: 24, color: 0xf2b8c0, mode: 'on',
         slots: [[5.0, 0.55, 30], [5.1, 1.25, 28], [4.9, 1.9, 26]] },
       { id: 'toybox', name: 'おもちゃ箱', x: 0.15, y: 4.6, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
-      { id: 'catbed', name: 'ねこベッド', x: 4.5, y: 4.4, w: 1.1, d: 1.1, h: 8, color: 0x9cc3d5, mode: 'on',
+      { id: 'catbed', name: 'ねこベッド', soft: true, x: 4.5, y: 4.4, w: 1.1, d: 1.1, h: 8, color: 0x9cc3d5, mode: 'on',
         slots: [[5.05, 4.95, 10]] },
     ],
     items: [

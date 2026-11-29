@@ -1,38 +1,134 @@
-// 仮の効果音（WebAudioで合成）。あとでAI生成の音に差し替える
+// 音まわり：設定・効果音・BGM・環境音
+// 生成した音（assets/sfx/*.mp3・assets/bgm/*.mp3）があればそれを鳴らし、無ければ仮の合成音で鳴らす
+
+const Settings = (() => {
+  const KEY = 'okatazuke_settings';
+  const def = { bgmMode: 'both', bgmVol: 0.6, seVol: 0.8 }; // bgmMode: inst（インスト）/ vo（ボーカルあり）/ both（両方）
+  let s = { ...def };
+  try { s = { ...def, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+  return {
+    get: (k) => s[k],
+    set: (k, v) => { s[k] = v; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} },
+  };
+})();
+
 const Sound = (() => {
   let ctx = null;
+  const buf = {};
+  const SFX_NAMES = ['pick', 'drop_floor', 'place_wood', 'place_soft', 'book_in', 'drawer_open', 'drawer_close', 'cloth_in',
+    'toy_in', 'wrong', 'sparkle', 'meow_kitten', 'meow_happy', 'purr', 'memory_open', 'keep', 'letgo', 'clear', 'page', 'ui_tap'];
+
   function ac() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
+  // 生成した効果音を読み込む（無いものは仮の音のまま）
+  function load() {
+    SFX_NAMES.forEach((n) => {
+      fetch(`assets/sfx/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((b) => b && ac().decodeAudioData(b)).then((d) => { if (d) buf[n] = d; }).catch(() => {});
+    });
+  }
+  function playFile(n, vol = 1) {
+    if (!buf[n]) return false;
+    const c = ac(), src = c.createBufferSource(), g = c.createGain();
+    src.buffer = buf[n]; g.gain.value = vol * Settings.get('seVol');
+    src.connect(g).connect(c.destination); src.start();
+    return true;
+  }
+
+  // ---- 仮の合成音 ----
   function tone(freq, dur, type = 'sine', vol = 0.15, slideTo = null, delay = 0) {
     const c = ac(), t = c.currentTime + delay;
     const o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    const v = vol * Settings.get('seVol');
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.linearRampToValueAtTime(v, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
   }
-  function knock() { // 「コトッ」
+  function knock() {
     const c = ac(), t = c.currentTime;
-    const buf = c.createBuffer(1, c.sampleRate * 0.08, c.sampleRate);
-    const d = buf.getChannelData(0);
+    const b = c.createBuffer(1, c.sampleRate * 0.08, c.sampleRate);
+    const d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
     const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1400; g.gain.value = 0.5;
+    src.buffer = b; f.type = 'lowpass'; f.frequency.value = 1400; g.gain.value = 0.5 * Settings.get('seVol');
     src.connect(f).connect(g).connect(c.destination); src.start(t);
     tone(220, 0.12, 'sine', 0.18, 160);
   }
-  return {
-    unlock: ac,
+  const synth = {
     pick: () => tone(660, 0.08, 'sine', 0.08, 880),
-    place: () => { knock(); tone(1320, 0.25, 'sine', 0.04, null, 0.05); },
+    place_wood: () => { knock(); tone(1320, 0.25, 'sine', 0.04, null, 0.05); },
     wrong: () => tone(300, 0.18, 'triangle', 0.08, 220),
-    drop: () => tone(260, 0.08, 'sine', 0.06, 200),
-    meow: () => { tone(700, 0.12, 'sine', 0.07, 1000); tone(1000, 0.25, 'sine', 0.06, 600, 0.11); },
-    done: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.6, 'sine', 0.08, null, i * 0.14)),
+    drop_floor: () => tone(260, 0.08, 'sine', 0.06, 200),
+    meow_kitten: () => { tone(700, 0.12, 'sine', 0.07, 1000); tone(1000, 0.25, 'sine', 0.06, 600, 0.11); },
+    clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.6, 'sine', 0.08, null, i * 0.14)),
+    ui_tap: () => tone(880, 0.05, 'sine', 0.05),
+  };
+  // 生成音が無いときに、どの仮の音で代わりに鳴らすか
+  const alias = { place_soft: 'drop_floor', book_in: 'place_wood', drawer_open: 'drop_floor', drawer_close: 'place_wood',
+    cloth_in: 'drop_floor', toy_in: 'place_wood', sparkle: null, meow_happy: 'meow_kitten', purr: null,
+    memory_open: 'pick', keep: 'place_wood', letgo: 'pick', page: 'ui_tap' };
+
+  function play(n, vol = 1) {
+    if (playFile(n, vol)) return;
+    const s = synth[n] || (alias[n] && synth[alias[n]]);
+    if (s) s();
+  }
+  return {
+    unlock: ac, load, play,
+    // 以前の呼び方（互換）
+    pick: () => play('pick'), place: () => play('place_wood'), wrong: () => play('wrong'),
+    drop: () => play('drop_floor'), meow: () => play('meow_kitten'), done: () => play('clear'),
+  };
+})();
+
+// BGMと環境音（HTMLのaudioでループ再生）
+const Music = (() => {
+  let bgm = null, amb = null, era = null, ambName = null;
+  const exists = {};
+  function check(url) { // ファイルがあるか（結果は覚えておく）
+    if (url in exists) return Promise.resolve(exists[url]);
+    return fetch(url, { method: 'HEAD' }).then((r) => (exists[url] = r.ok)).catch(() => (exists[url] = false));
+  }
+  async function pickFile(e) {
+    const inst = `assets/bgm/bgm_${e}.mp3`, vo = `assets/bgm/bgm_${e}_vo.mp3`;
+    const [hi, hv] = await Promise.all([check(inst), check(vo)]);
+    const mode = Settings.get('bgmMode');
+    if (mode === 'inst') return hi ? inst : hv ? vo : null;
+    if (mode === 'vo') return hv ? vo : hi ? inst : null;
+    const list = [hi && inst, hv && vo].filter(Boolean); // 両方：あるものからランダム
+    return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+  }
+  async function playEra(e) {
+    era = e;
+    const url = await pickFile(e);
+    if (bgm) { bgm.pause(); bgm = null; }
+    if (!url) return;
+    bgm = new Audio(url); bgm.loop = true; bgm.volume = Settings.get('bgmVol');
+    bgm.play().catch(() => {});
+  }
+  async function playAmb(name) {
+    ambName = name;
+    if (amb) { amb.pause(); amb = null; }
+    const url = `assets/sfx/${name}.mp3`;
+    if (!name || !(await check(url))) return;
+    amb = new Audio(url); amb.loop = true; amb.volume = 0.35 * Settings.get('seVol');
+    amb.play().catch(() => {});
+  }
+  return {
+    playEra, playAmb,
+    restart: () => era && playEra(era), // 設定を変えたとき
+    volume: () => { if (bgm) bgm.volume = Settings.get('bgmVol'); if (amb) amb.volume = 0.35 * Settings.get('seVol'); },
+    fadeOut: (ms = 1500) => {
+      const a = bgm; if (!a) return;
+      const v0 = a.volume, t0 = performance.now();
+      const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else a.pause(); };
+      step();
+    },
   };
 })();
