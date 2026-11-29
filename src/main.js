@@ -9,6 +9,14 @@ function shade(color, f) {
   return (r << 16) | (g << 8) | b;
 }
 const $ = (id) => document.getElementById(id);
+function P(x, y, z) { return up(iso(x, y), z); }
+// タイル座標の箱を描く（f: 面ごとの明るさ {top, left(+y面), right(+x面)}）
+function boxZ(g, x0, y0, x1, y1, z, h, col, f = {}) {
+  const t = f.top ?? 1.08, l = f.left ?? 0.86, r = f.right ?? 0.72;
+  g.fillStyle(shade(col, l)).fillPoints([P(x0, y1, z), P(x1, y1, z), P(x1, y1, z + h), P(x0, y1, z + h)], true);
+  g.fillStyle(shade(col, r)).fillPoints([P(x1, y0, z), P(x1, y1, z), P(x1, y1, z + h), P(x1, y0, z + h)], true);
+  g.fillStyle(shade(col, t)).fillPoints([P(x0, y0, z + h), P(x1, y0, z + h), P(x1, y1, z + h), P(x0, y1, z + h)], true);
+}
 
 class RoomScene extends Phaser.Scene {
   constructor() { super('room'); }
@@ -65,17 +73,9 @@ class RoomScene extends Phaser.Scene {
     };
     prism(A, B, C, D, f.h, f.color);
     g.lineStyle(1.5, shade(f.color, 0.55), 0.5);
-    if (f.open) { // 本棚の開いた面
-      const ins = (t) => ({ x: B.x + (C.x - B.x) * t, y: B.y + (C.y - B.y) * t });
-      const a = ins(0.06), b = ins(0.94);
-      g.fillStyle(shade(f.color, 0.45)).fillPoints([up(a, 6), up(b, 6), up(b, f.h - 6), up(a, f.h - 6)], true);
-      g.lineStyle(4, shade(f.color, 0.8));
-      [f.h * 0.36, f.h * 0.7].forEach((hh) => g.lineBetween(a.x, a.y - hh, b.x, b.y - hh));
-    }
-    if (f.id === 'tansu') {
-      [0.25, 0.5, 0.75].forEach((t) => g.lineBetween(B.x, B.y - f.h * t, C.x, C.y - f.h * t));
-      g.fillStyle(0x8a6648);
-      [0.13, 0.38, 0.63].forEach((t) => { const m = { x: (B.x + C.x) / 2, y: (B.y + C.y) / 2 - f.h * t - 4 }; g.fillCircle(m.x, m.y, 2.5); });
+    if (f.open) { // 本棚の開いた面（中は暗く）
+      const X = f.x + f.w, yA = f.y + 0.1, yB = f.y + f.d - 0.1;
+      g.fillStyle(shade(f.color, 0.42)).fillPoints([P(X, yA, 6), P(X, yB, 6), P(X, yB, f.h - 6), P(X, yA, f.h - 6)], true);
     }
     if (f.id === 'desk') {
       g.lineBetween(D.x, D.y - f.h * 0.55, C.x, C.y - f.h * 0.55);
@@ -87,21 +87,69 @@ class RoomScene extends Phaser.Scene {
       const ba = iso(f.x, f.y + 1.0), bb = iso(f.x + f.w, f.y + 1.0);
       g.fillStyle(0xe59aa6).fillPoints([up(ba, f.h + 2), up(bb, f.h + 2), up(C, f.h + 2), up(D, f.h + 2)], true);
     }
-    if (f.id === 'toybox') {
-      g.lineStyle(2, 0xffffff, 0.8).lineBetween(D.x, D.y - f.h * 0.6, C.x, C.y - f.h * 0.6).lineBetween(B.x, B.y - f.h * 0.6, C.x, C.y - f.h * 0.6);
-    }
     if (f.id === 'catbed') {
       const m = iso(f.x + f.w / 2, f.y + f.d / 2);
       g.fillStyle(0xf7f1e6).fillEllipse(m.x, m.y - f.h - 1, TW * 0.7, TH * 0.6);
     }
     const c = this.add.container(0, 0, [g]).setDepth(C.y);
+    const extra = {};
+    if (f.mode === 'books') {
+      // 本棚の中：段ごとのレイヤーを重ね、開口部の形で切り抜く（本が棚からはみ出して見えないように）
+      const X = f.x + f.w, x0 = f.x + 0.06, yA = f.y + 0.1, yB = f.y + f.d - 0.1;
+      const zb = [6, f.h * 0.36, f.h * 0.7];
+      const board = (z) => {
+        const bg = this.add.graphics();
+        bg.fillStyle(shade(f.color, 0.9)).fillPoints([P(x0, yA, z), P(X, yA, z), P(X, yB, z), P(x0, yB, z)], true);
+        bg.fillStyle(shade(f.color, 0.75)).fillPoints([P(X, yA, z - 3), P(X, yB, z - 3), P(X, yB, z), P(X, yA, z)], true);
+        return bg;
+      };
+      const comps = [0, 1, 2].map(() => this.add.container(0, 0));
+      const inner = this.add.container(0, 0, [board(zb[0]), comps[0], board(zb[1]), comps[1], board(zb[2]), comps[2]]).setDepth(C.y + 0.4);
+      const mg = this.make.graphics({ add: false });
+      mg.fillStyle(0xffffff).fillPoints([P(X, yA, 3), P(X, yB, 3), P(X, yB, f.h - 6), P(X, yA, f.h - 6)], true);
+      inner.setMask(mg.createGeometryMask());
+      extra.shelf = { X, x0, yA, yB, zb, comps };
+      // 元からある本（中段）と、上段に寝かせた本
+      const cols = [0x9a7bb5, 0xc9a24a, 0x6c9a8b, 0xb5654d, 0x7a8fb0];
+      const deco = this.add.graphics();
+      cols.forEach((col, i) => this.drawBook(deco, f, extra.shelf, f.y + 0.28 + i * 0.13, zb[1], 20 + (i % 3) * 3, col));
+      comps[1].add(deco);
+      const deco2 = this.add.graphics();
+      boxZ(deco2, x0 + 0.08, f.y + 1.2, X - 0.05, yB - 0.05, zb[2], 5, 0xd4c4a8, { right: 1.0 });
+      boxZ(deco2, x0 + 0.1, f.y + 1.25, X - 0.08, yB - 0.1, zb[2] + 5, 4, 0x8fae9b, { right: 1.0 });
+      comps[2].add(deco2);
+      extra.nextBookY = f.y + 0.28;
+      extra.parts = [inner, mg];
+    }
+    if (f.mode === 'drawer') { // 引き出し3段
+      const X = f.x + f.w, y0 = f.y + 0.07, y1 = f.y + f.d - 0.07;
+      g.lineStyle(1.5, shade(f.color, 0.5), 0.6);
+      [1 / 3, 2 / 3].forEach((t) => g.lineBetween(P(X, f.y, f.h * t).x, P(X, f.y, f.h * t).y, P(X, f.y + f.d, f.h * t).x, P(X, f.y + f.d, f.h * t).y));
+      g.fillStyle(0x7a5a3e);
+      extra.drawers = [0, 1, 2].map((i) => {
+        const z0 = f.h * i / 3 + 4, z1 = f.h * (i + 1) / 3 - 4;
+        const m = P(X, (y0 + y1) / 2, (z0 + z1) / 2);
+        g.fillCircle(m.x, m.y, 2.5);
+        return { i, z0, z1, e: 0, contents: [], g: this.add.graphics().setDepth(C.y + 0.5 + (2 - i) * 0.01) };
+      });
+      extra.parts = extra.drawers.map((d) => d.g);
+    }
+    if (f.mode === 'pile') { // ふたのない箱：中をのぞける
+      g.fillStyle(shade(f.color, 0.45)).fillPoints([P(f.x + 0.07, f.y + 0.07, f.h), P(f.x + f.w - 0.07, f.y + 0.07, f.h), P(f.x + f.w - 0.07, f.y + f.d - 0.07, f.h), P(f.x + 0.07, f.y + f.d - 0.07, f.h)], true);
+      const fg = this.add.graphics().setDepth(C.y + 3);
+      fg.fillStyle(shade(f.color, 0.86)).fillPoints([D, C, up(C, f.h), up(D, f.h)], true);
+      fg.fillStyle(shade(f.color, 0.72)).fillPoints([B, C, up(C, f.h), up(B, f.h)], true);
+      fg.lineStyle(2.5, 0xffffff, 0.85).lineBetween(D.x, D.y - f.h * 0.55, C.x, C.y - f.h * 0.55).lineBetween(B.x, B.y - f.h * 0.55, C.x, C.y - f.h * 0.55);
+      extra.front = fg;
+      extra.parts = [fg];
+    }
     const pad = 14;
     const outline = [up(A, f.h), up(B, f.h), B, C, D, up(D, f.h)];
     const cx = outline.reduce((s, p) => s + p.x, 0) / 6, cy = outline.reduce((s, p) => s + p.y, 0) / 6;
     const big = outline.map((p) => { const dx = p.x - cx, dy = p.y - cy, l = Math.hypot(dx, dy) || 1; return { x: p.x + dx / l * pad, y: p.y + dy / l * pad }; });
     const glow = this.add.graphics().setDepth(4000).setVisible(false);
     glow.lineStyle(3, 0xffffff, 0.9).strokePoints(outline, true);
-    return { ...f, c, outline, poly: new Phaser.Geom.Polygon(big), glow, top: { x: cx, y: up(iso(f.x + f.w / 2, f.y + f.d / 2), f.h).y }, used: 0 };
+    return { ...f, c, outline, poly: new Phaser.Geom.Polygon(big), glow, top: { x: cx, y: up(iso(f.x + f.w / 2, f.y + f.d / 2), f.h).y }, used: 0, ...extra, parts: [c, ...(extra.parts || [])] };
   }
 
   furnitureAt(x, y, prefer) {
@@ -149,18 +197,19 @@ class RoomScene extends Phaser.Scene {
     this.input.on('drag', (p, c) => {
       if (!this.started || c.item.done) return;
       c.setPosition(p.x, p.y - LIFT);
-      this.setHover(this.furnitureAt(c.x, c.y, c.item.to));
+      this.setHover(this.furnitureAt(c.x, c.y, c.item.to), c.item);
     });
     this.input.on('dragend', (p, c) => {
       if (!this.started || c.item.done) return;
+      const f = this.furnitureAt(c.x, c.y, c.item.to);
+      if (f && f.id === c.item.to && f.preview) { c.item.drawer = f.preview; f.preview = null; } // 開いた引き出しはそのまま使う
       this.setHover(null);
       c.item.shadow.setPosition(0, 2).setAlpha(1);
-      const f = this.furnitureAt(c.x, c.y, c.item.to);
       if (f && f.id === c.item.to) return this.place(c.item, f);
       this.tweens.add({ targets: c, scale: 1, duration: 120 });
       if (f) { // 違う場所
         Sound.wrong();
-        this.tweens.add({ targets: f.c, x: { from: -4, to: 4 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => f.c.setX(0) });
+        this.tweens.add({ targets: f.parts, x: '+=4', duration: 50, yoyo: true, repeat: 2 });
         this.tweens.add({ targets: c, x: c.from.x, y: c.from.y, duration: 380, ease: 'Back.out', onComplete: () => c.setDepth(c.y + 1) });
         this.say(`${f.name}じゃないみたい`);
       } else if (Phaser.Geom.Polygon.Contains(this.floorPoly, c.x, c.y)) {
@@ -171,10 +220,18 @@ class RoomScene extends Phaser.Scene {
     });
   }
 
-  setHover(f) {
+  setHover(f, item) {
     if (this.hover === f) return;
-    if (this.hover) this.hover.glow.setVisible(false);
+    if (this.hover) {
+      this.hover.glow.setVisible(false);
+      if (this.hover.preview) { this.moveDrawer(this.hover, this.hover.preview, 0, 160); this.hover.preview = null; }
+    }
     this.hover = f;
+    // 服を持ってタンスに近づくと引き出しが開く
+    if (f && f.mode === 'drawer' && item && item.to === f.id) {
+      f.preview = this.pickDrawer(f, item);
+      this.moveDrawer(f, f.preview, 0.42, 180);
+    }
     if (f) { f.glow.setVisible(true); this.label.setText(f.name).setPosition(f.top.x, f.top.y - 18).setAlpha(1); }
     else this.label.setAlpha(0);
   }
@@ -184,6 +241,9 @@ class RoomScene extends Phaser.Scene {
     const c = item.c;
     c.disableInteractive();
     item.shadow.setVisible(false);
+    if (f.mode === 'books') return this.placeBook(item, f);
+    if (f.mode === 'drawer') return this.placeDrawer(item, f);
+    if (f.mode === 'pile') return this.placePile(item, f);
     if (f.mode === 'inside') {
       this.tweens.add({ targets: c, x: f.top.x, y: f.top.y, scale: 0.2, alpha: 0, duration: 260, ease: 'Quad.in',
         onComplete: () => { this.bounce(f); this.sparkle(f.top.x, f.top.y); Sound.place(); } });
@@ -200,7 +260,94 @@ class RoomScene extends Phaser.Scene {
     this.countDown();
   }
 
-  bounce(f) { this.tweens.add({ targets: f.c, y: -5, duration: 90, yoyo: true, ease: 'Quad.out' }); }
+  drawBook(g, f, sh, y0, z, bh, col) {
+    boxZ(g, sh.x0 + 0.08, y0, sh.X - 0.03, y0 + 0.11, z, bh, col, { right: 1.0, left: 0.8, top: 1.12 });
+    const m = P(sh.X - 0.03, y0 + 0.055, z + bh * 0.5);
+    g.lineStyle(1.2, 0xffffff, 0.6).lineBetween(m.x, m.y - bh * 0.25, m.x, m.y + bh * 0.15);
+  }
+
+  // 本：本棚の下段にまっすぐ立てて差し込む
+  placeBook(item, f) {
+    const sh = f.shelf, y0 = f.nextBookY, n = Math.round((y0 - f.y - 0.28) / 0.13);
+    f.nextBookY += 0.13;
+    const bh = [24, 21, 25, 22, 23][n % 5];
+    const g = this.add.graphics();
+    this.drawBook(g, f, sh, y0, sh.zb[0], bh, item.color);
+    const sp = P(sh.X, y0 + 0.055, sh.zb[0] + bh * 0.5);
+    const sx = 0.45 * TW / 2, sy = 0.45 * TH / 2;
+    const anim = this.add.container(sx, sy, [g]).setDepth(f.c.depth + 0.6).setAlpha(0);
+    this.tweens.add({ targets: item.c, x: sp.x + sx, y: sp.y + sy + 12, scale: 0.5, alpha: 0, duration: 200, ease: 'Quad.in',
+      onComplete: () => {
+        item.c.setVisible(false);
+        anim.setAlpha(1);
+        this.tweens.add({ targets: anim, x: 0, y: 0, duration: 220, ease: 'Quad.out',
+          onComplete: () => {
+            anim.remove(g); anim.destroy(); sh.comps[0].add(g); // 棚の中のレイヤーへ移す
+            Sound.place(); this.sparkle(sp.x, sp.y - 10);
+          } });
+      } });
+    this.countDown();
+  }
+
+  // 服：引き出しが開いて、たたんで入れて、閉まる
+  pickDrawer(f, item) { return f.drawers[item.slot ?? 1]; }
+
+  moveDrawer(f, d, e, dur, done) {
+    this.tweens.killTweensOf(d);
+    this.tweens.add({ targets: d, e, duration: dur, ease: e > d.e ? 'Back.out' : 'Quad.in',
+      onUpdate: () => this.drawDrawer(f, d), onComplete: () => { this.drawDrawer(f, d); if (done) done(); } });
+  }
+
+  drawDrawer(f, d) {
+    const g = d.g; g.clear();
+    if (d.e < 0.02) return;
+    const X = f.x + f.w, Xf = X + d.e, y0 = f.y + 0.07, y1 = f.y + f.d - 0.07, col = f.color;
+    g.fillStyle(shade(col, 0.42)).fillPoints([P(X, y0, d.z1), P(Xf, y0, d.z1), P(Xf, y1, d.z1), P(X, y1, d.z1)], true);
+    d.contents.forEach((cc, k) => { // たたんだ服
+      const a = Math.max(X + 0.02, Xf - 0.4), b = Xf - 0.06;
+      if (b - a < 0.04) return;
+      const ya = y0 + 0.05 + (k % 3) * 0.28, yb = Math.min(y1 - 0.04, ya + 0.25);
+      boxZ(g, a, ya, b, yb, d.z1 - 7 + Math.floor(k / 3) * 3, 4, cc, { top: 1.0, left: 0.85, right: 0.75 });
+    });
+    g.fillStyle(shade(col, 0.82)).fillPoints([P(X, y1, d.z0), P(Xf, y1, d.z0), P(Xf, y1, d.z1), P(X, y1, d.z1)], true);
+    g.fillStyle(shade(col, 0.74)).fillPoints([P(Xf, y0, d.z0), P(Xf, y1, d.z0), P(Xf, y1, d.z1), P(Xf, y0, d.z1)], true);
+    g.lineStyle(1.5, shade(col, 1.15), 0.9).strokePoints([P(Xf, y0, d.z1), P(Xf, y1, d.z1)], false);
+    const m = P(Xf, (y0 + y1) / 2, (d.z0 + d.z1) / 2);
+    g.fillStyle(0x7a5a3e).fillCircle(m.x, m.y, 2.5);
+  }
+
+  placeDrawer(item, f) {
+    const d = item.drawer || this.pickDrawer(f, item);
+    const go = () => {
+      const p = P(f.x + f.w + 0.2, f.y + f.d / 2, d.z1);
+      this.tweens.add({ targets: item.c, x: p.x, y: p.y + 6, scale: 0.45, alpha: 0, duration: 260, ease: 'Quad.in',
+        onComplete: () => {
+          item.c.setVisible(false);
+          d.contents.push(item.color);
+          this.drawDrawer(f, d);
+          Sound.drop(); this.sparkle(p.x, p.y - 6);
+          this.time.delayedCall(420, () => this.moveDrawer(f, d, 0, 200, () => { Sound.place(); this.bounce(f); }));
+        } });
+    };
+    if (d.e < 0.4) this.moveDrawer(f, d, 0.42, 180, go); else go();
+    this.countDown();
+  }
+
+  // おもちゃ箱：中に入れた物が少しのぞく
+  placePile(item, f) {
+    const n = f.used++;
+    const jx = [0, -0.22, 0.2, -0.05, 0.15][n % 5], jy = [0, 0.18, -0.15, -0.2, 0.2][n % 5];
+    const p = P(f.x + f.w / 2 + jx, f.y + f.d / 2 + jy, f.h);
+    const ty = p.y + 16 - Math.min(n, 4) * 2;
+    item.c.setDepth(f.c.depth + 1.5 + n * 0.01);
+    item.t.setAngle(Phaser.Math.Between(-20, 20));
+    this.tweens.add({ targets: item.c, x: p.x, y: ty - 26, scale: 0.62, duration: 180, ease: 'Quad.out',
+      onComplete: () => this.tweens.add({ targets: item.c, y: ty, duration: 160, ease: 'Bounce.out',
+        onComplete: () => { f.parts.push(item.c); Sound.place(); this.bounce(f); this.sparkle(p.x, p.y - 14); } }) });
+    this.countDown();
+  }
+
+  bounce(f) { this.tweens.add({ targets: f.parts, y: '-=4', duration: 90, yoyo: true, ease: 'Quad.out' }); }
 
   sparkle(x, y) {
     for (let i = 0; i < 6; i++) {
