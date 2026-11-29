@@ -16,7 +16,7 @@ const Sound = (() => {
   let ctx = null;
   const buf = {};
   const SFX_NAMES = ['pick', 'drop_floor', 'place_wood', 'place_soft', 'book_in', 'drawer_open', 'drawer_close', 'cloth_in',
-    'toy_in', 'wrong', 'sparkle', 'meow_kitten', 'meow_happy', 'purr', 'memory_open', 'keep', 'letgo', 'clear', 'page', 'ui_tap'];
+    'toy_in', 'box_open', 'box_fold', 'wrong', 'sparkle', 'meow_kitten', 'meow_happy', 'purr', 'memory_open', 'keep', 'letgo', 'clear', 'page', 'ui_tap'];
 
   function ac() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -72,7 +72,7 @@ const Sound = (() => {
   // 生成音が無いときに、どの仮の音で代わりに鳴らすか
   const alias = { place_soft: 'drop_floor', book_in: 'place_wood', drawer_open: 'drop_floor', drawer_close: 'place_wood',
     cloth_in: 'drop_floor', toy_in: 'place_wood', sparkle: null, meow_happy: 'meow_kitten', purr: null,
-    memory_open: 'pick', keep: 'place_wood', letgo: 'pick', page: 'ui_tap' };
+    memory_open: 'pick', keep: 'place_wood', letgo: 'pick', page: 'ui_tap', box_open: 'drop_floor', box_fold: 'drop_floor' };
 
   function play(n, vol = 1) {
     if (playFile(n, vol)) return;

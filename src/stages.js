@@ -6,40 +6,86 @@ const STAGES = [
     id: 1,
     chapter: 'ステージ 1',
     title: '7歳の春　子ども部屋',
-    intro: 'その日、うちに\n小さな三毛猫がやってきた。\n\n散らかった部屋を\nかたづけてあげよう。',
+    intro: 'その日、うちに\n小さな三毛猫がやってきた。\n\nちょうど衣替えの日。\n春の服を出して、\n部屋をかたづけよう。',
     ending: '名前は「ミケ」にした。\n\nミケは自分のベッドで\nまるくなって眠った。',
     era: 'child',      // BGM：assets/bgm/bgm_child.mp3（ボーカルは bgm_child_vo.mp3）
     amb: 'amb_spring', // 環境音
     introImg: 'sc_s1_intro',
     endingImg: 'sc_s1_ending',
-    room: { w: 6, d: 6, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
-      windows: [{ x0: 1.3, x1: 2.9, view: 'sakura' }], pictures: [{ y0: 4.45, y1: 5.45 }], rugs: [{ x0: 1.4, y0: 1.4, x1: 4.2, y1: 4.6 }] },
-    catStart: [3.6, 3.9],
+    // bg：部屋の背景の絵（A奥・B右・C手前・D左の角の位置は、絵が届いてから合わせる）
+    room: { w: 8, d: 8, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
+      bg: { key: 'room_s1' },
+      windows: [{ x0: 2.0, x1: 3.7, view: 'sakura' }], pictures: [{ y0: 6.5, y1: 7.5 }], rugs: [{ x0: 2.0, y0: 2.0, x1: 5.6, y1: 5.8 }] },
+    catStart: [4.6, 3.4],
     furniture: [
-      { id: 'shelf', name: '本棚', x: 0, y: 0.2, w: 0.7, d: 1.9, h: 96, color: 0xb98a62, mode: 'books', open: true,
-        slots: [[0.72, 0.55, 66], [0.72, 1.0, 66], [0.72, 1.45, 66], [0.72, 0.55, 32], [0.72, 1.0, 32], [0.72, 1.45, 32]] },
-      { id: 'tansu', name: 'タンス', x: 0, y: 2.5, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
-      { id: 'desk', name: 'つくえ', x: 1.1, y: 0, w: 1.9, d: 0.9, h: 44, color: 0xd2ae84, mode: 'on',
-        slots: [[1.6, 0.45, 44], [2.3, 0.45, 44], [1.95, 0.6, 44]] },
-      { id: 'bed', name: 'ベッド', soft: true, x: 4.3, y: 0, w: 1.7, d: 2.8, h: 24, color: 0xf2b8c0, mode: 'on',
-        slots: [[5.0, 0.55, 30], [5.1, 1.25, 28], [4.9, 1.9, 26]] },
-      { id: 'toybox', name: 'おもちゃ箱', x: 0.15, y: 4.6, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
-      { id: 'catbed', name: 'ねこベッド', soft: true, catRest: true, x: 4.5, y: 4.4, w: 1.1, d: 1.1, h: 8, color: 0x9cc3d5, mode: 'on',
-        slots: [[5.05, 4.95, 10]] },
+      // 左の壁ぞい（flip：右の壁向きの絵を左右反転して使う）
+      { id: 'shelf', name: '本棚', art: 'f_shelf', flip: true, x: 0, y: 0.3, w: 0.7, d: 2.2, h: 104, color: 0xb98a62, mode: 'books', open: true,
+        slots: [[0.5, 0.7, 36], [0.5, 1.05, 36], [0.5, 1.4, 36], [0.5, 1.75, 36], [0.5, 0.8, 70], [0.5, 1.2, 70]] },
+      { id: 'tansu', name: 'タンス', art: 'f_tansu', flip: true, x: 0, y: 2.9, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
+      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.4, w: 0.7, d: 1.6, h: 82, color: 0xd2b48c, mode: 'on', placeScale: 0.9,
+        slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34], [0.4, 5.5, 34], [0.4, 5.8, 34]] },
+      { id: 'toybox', name: 'おもちゃ箱', art: 'f_toybox', flip: true, x: 0.15, y: 6.5, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
+      // 右の壁ぞい
+      { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 1.0, y: 0.15, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
+      { id: 'desk', name: '学習机', kind: 'desk', art: 'f_desk', x: 1.7, y: 0, w: 2.1, d: 0.9, h: 46, color: 0xd2ae84, mode: 'on',
+        slots: [[2.1, 0.4, 46], [2.6, 0.45, 46], [3.1, 0.4, 46], [2.3, 0.65, 46], [2.85, 0.65, 46], [3.45, 0.6, 46]] },
+      { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 4.2, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
+        slots: [[4.45, 0.22, 91], [4.9, 0.22, 91], [5.35, 0.22, 91]] },
+      { id: 'bed', name: 'ベッド', soft: true, art: 'f_bed', x: 5.9, y: 0, w: 2.0, d: 3.0, h: 24, color: 0xf2b8c0, mode: 'on',
+        slots: [[6.7, 0.6, 30], [7.3, 0.6, 30], [6.6, 1.3, 28], [7.3, 1.4, 28]] },
+      // 床
+      { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.7, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
+      { id: 'catbed', name: 'ねこベッド', soft: true, catRest: true, art: 'f_catbed', x: 6.6, y: 6.5, w: 1.1, d: 1.1, h: 8, color: 0x9cc3d5, mode: 'on',
+        slots: [[7.15, 7.05, 10], [6.95, 6.85, 10]] },
+    ],
+    // 箱：タップで開けると中の物（items の box が同じもの）が出てくる
+    boxes: [
+      { id: 'case', name: '衣装ケース', kind: 'case', art: 'box_case', x: 4.4, y: 4.6, w: 1.3, d: 0.8, h: 26 },
+      { id: 'cardboard', name: 'おさがりの段ボール', kind: 'cardboard', art: 'box_cardboard', x: 2.4, y: 6.3, w: 1.0, d: 1.0, h: 32 },
+    ],
+    decor: [
+      { key: 'd_plant', x: 4.0, y: 0.35, z: 0, w: 34 },
+      { key: 'd_clock', x: 0.02, y: 1.5, z: 128, w: 26, wall: true, flip: true },
+      { key: 'd_lamp', x: 3.5, y: 0.25, z: 46, w: 22 },
+      { key: 'd_poster', x: 6.9, y: 0.02, z: 96, w: 40, wall: true },
     ],
     items: [
-      { e: '📕', img: 'it_book_red', to: 'shelf', color: 0xd9534f }, { e: '📘', img: 'it_book_blue', to: 'shelf', color: 0x3b7dd8 }, { e: '📗', img: 'it_book_green', to: 'shelf', color: 0x5cb85c },
+      // 本棚（6）
+      { e: '📕', img: 'it_book_red', to: 'shelf', color: 0xd9534f }, { e: '📘', img: 'it_book_blue', to: 'shelf', color: 0x3b7dd8 },
+      { e: '📗', img: 'it_book_green', to: 'shelf', color: 0x5cb85c }, { e: '📒', img: 'it1_book_yellow', to: 'shelf', color: 0xe8c040 },
+      { e: '📔', img: 'it1_book_pink', to: 'shelf', color: 0xe890a8 }, { e: '📓', img: 'it1_book_purple', to: 'shelf', color: 0x8a6ab0 },
+      // ベッド（4）
       { e: '🧸', img: 'it_teddy', to: 'bed', size: 46 }, { e: '🐰', img: 'it_bunny', to: 'bed', size: 46 },
+      { e: '🐼', img: 'it1_panda', to: 'bed', size: 44, box: 'cardboard' }, { e: '🐶', img: 'it1_dog', to: 'bed', size: 44 },
+      // おもちゃ箱（8）
       { e: '🧱', img: 'it_blocks', to: 'toybox' }, { e: '⚽', img: 'it_ball', to: 'toybox', size: 34 }, { e: '🚗', img: 'it_car', to: 'toybox', size: 40 },
-      { e: '🖍️', img: 'it_crayons', to: 'desk' }, { e: '✏️', img: 'it_pencil', to: 'desk', size: 40 },
-      { e: '👕', img: 'it_tshirt', to: 'tansu', color: 0x8fd3f4, slot: 2 }, { e: '👗', img: 'it_dress', to: 'tansu', color: 0x3a63d8, slot: 1 }, { e: '🧦', img: 'it_socks', to: 'tansu', color: 0xeeeeee, slot: 0 },
-      { e: '🧶', img: 'it_yarn', to: 'catbed', size: 34 },
+      { e: '🎹', img: 'it1_xylophone', to: 'toybox', size: 44, box: 'cardboard' }, { e: '🚂', img: 'it1_train', to: 'toybox', size: 42, box: 'cardboard' },
+      { e: '🧩', img: 'it1_puzzle', to: 'toybox', size: 40, box: 'cardboard' }, { e: '🦕', img: 'it1_dino', to: 'toybox', size: 42, box: 'cardboard' },
+      { e: '🪀', img: 'it1_stacker', to: 'toybox', size: 38 },
+      // 学習机（6）
+      { e: '🖍️', img: 'it_crayons', to: 'desk' }, { e: '✏️', img: 'it_pencil', to: 'desk', size: 40 }, { e: '🟥', img: 'it1_origami', to: 'desk', size: 38 },
+      { e: '✂️', img: 'it1_scissors', to: 'desk', size: 36 }, { e: '🧴', img: 'it1_glue', to: 'desk', size: 32 }, { e: '📒', img: 'it1_sketchbook', to: 'desk', size: 42 },
+      // ハンガーラック（5・衣装ケースの中）
+      { e: '👗', img: 'it_dress', to: 'hanger', box: 'case' }, { e: '🧥', img: 'it1_coat', to: 'hanger', size: 48, box: 'case' },
+      { e: '🧶', img: 'it1_cardigan', to: 'hanger', size: 46, box: 'case' }, { e: '👒', img: 'it1_hat', to: 'hanger', size: 40, box: 'case' },
+      { e: '👜', img: 'it1_pochette', to: 'hanger', size: 36, box: 'case' },
+      // タンス（7）
+      { e: '👕', img: 'it_tshirt', to: 'tansu', color: 0x8fd3f4, slot: 2 }, { e: '🧦', img: 'it_socks', to: 'tansu', color: 0xeeeeee, slot: 0 },
+      { e: '🩳', img: 'it1_shorts', to: 'tansu', color: 0xe8b070, slot: 1, box: 'case' }, { e: '👚', img: 'it1_blouse', to: 'tansu', color: 0xf4e0e8, slot: 2, box: 'case' },
+      { e: '🩱', img: 'it1_pajamas', to: 'tansu', color: 0xc8d8f0, slot: 1 }, { e: '🧣', img: 'it1_hanky', to: 'tansu', color: 0xf0c0c8, slot: 0 },
+      { e: '🧦', img: 'it1_tights', to: 'tansu', color: 0xe8e0f0, slot: 0 },
+      // 洗濯かご（3）
+      { e: '🛁', img: 'it1_bathtowel', to: 'basket', size: 44 }, { e: '👕', img: 'it1_dirtyshirt', to: 'basket', size: 40 }, { e: '🧤', img: 'it1_handtowel', to: 'basket', size: 34 },
+      // ごみ箱（3）
+      { e: '📄', img: 'it1_paperball', to: 'trash', size: 28 }, { e: '🍬', img: 'it1_candy', to: 'trash', size: 28 }, { e: '🧻', img: 'it1_tissuebox', to: 'trash', size: 34 },
+      // 壁の棚（3）
+      { e: '🎵', img: 'it1_musicbox', to: 'wallshelf', size: 34 }, { e: '🐷', img: 'it1_piggybank', to: 'wallshelf', size: 34 }, { e: '🔮', img: 'it1_snowglobe', to: 'wallshelf', size: 32 },
+      // ねこベッド（2）
+      { e: '🧶', img: 'it_yarn', to: 'catbed', size: 34 }, { e: '🔔', img: 'it1_bellball', to: 'catbed', size: 28 },
+      // 思い出の品
       { e: '🧣', img: 'it_towel', memory: true, name: 'ぼろぼろのタオル',
         text: '子猫がくるまれていたタオル。\nまだ少し、あの日のにおいがする。' },
     ],
-    // 散らかす位置（タイル座標）
-    scatter: [[1.5, 1.4], [3.4, 1.3], [1.3, 3.0], [2.5, 1.8], [3.7, 2.6], [1.6, 4.3], [2.6, 3.0],
-              [4.8, 3.4], [2.3, 5.3], [3.4, 4.2], [1.9, 2.2], [3.3, 5.4], [4.3, 4.0], [2.6, 4.5], [5.5, 3.6]],
   },
   {
     id: 2,

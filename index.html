@@ -77,6 +77,7 @@
   .dust { position: absolute; inset: 0; pointer-events: none; }
   .dust i { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 8px #ffe7a8; opacity: 0; animation: float linear infinite; }
   @keyframes float { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .9; } 85% { opacity: .7; } 100% { opacity: 0; transform: translate(30px, -95vh); } }
+  #ending { justify-content: flex-start; overflow-y: auto; padding-top: calc(28px + env(safe-area-inset-top)); padding-bottom: 28px; }
   .scene { display: none; width: 86vw; max-width: 420px; border-radius: 12px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
   #memory .icon { font-size: 56px; margin-bottom: 12px; }
 </style>
