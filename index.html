@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>おかたづけ（仮）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #efe6da; overflow: hidden;
+    font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #game { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #8a7a68; font-size: 16px; letter-spacing: .1em; }
+  .overlay { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center;
+    justify-content: center; background: rgba(250, 245, 238, .96); color: #5b4b3c; text-align: center;
+    padding: 24px; box-sizing: border-box; z-index: 10; }
+  .overlay.show { display: flex; animation: fade .6s ease; }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  .chapter { font-size: 13px; letter-spacing: .3em; color: #b09a82; margin-bottom: 10px; }
+  .title { font-size: 24px; margin-bottom: 22px; }
+  .story { font-size: 15px; line-height: 2; white-space: pre-line; margin-bottom: 28px; }
+  .tap { font-size: 12px; color: #b09a82; animation: blink 2s infinite; }
+  @keyframes blink { 50% { opacity: .3 } }
+  .btn { border: none; border-radius: 999px; padding: 12px 28px; font-size: 15px; margin: 6px;
+    background: #c98f6a; color: #fff; font-family: inherit; }
+  .btn.sub { background: #d9cfc3; color: #5b4b3c; }
+  .compare { display: flex; gap: 8px; margin-bottom: 18px; }
+  .compare div { font-size: 11px; color: #b09a82; }
+  .compare img { width: 42vw; max-width: 200px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.12); display: block; margin-top: 4px; }
+  #memory .icon { font-size: 56px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div id="loading">読み込み中…</div>
+<div id="game"></div>
+
+<div id="intro" class="overlay">
+  <div class="chapter" id="introChapter"></div>
+  <div class="title" id="introTitle"></div>
+  <div class="story" id="introStory"></div>
+  <div class="tap">タップしてはじめる</div>
+</div>
+
+<div id="memory" class="overlay">
+  <div class="icon" id="memIcon"></div>
+  <div class="title" id="memName"></div>
+  <div class="story" id="memText"></div>
+  <div>
+    <button class="btn" id="memKeep">残す</button>
+    <button class="btn sub" id="memLet">手放す</button>
+  </div>
+</div>
+
+<div id="ending" class="overlay">
+  <div class="chapter">おかたづけ完了</div>
+  <div class="compare">
+    <div>まえ<img id="imgBefore" alt=""></div>
+    <div>あと<img id="imgAfter" alt=""></div>
+  </div>
+  <div class="story" id="endStory"></div>
+  <button class="btn" id="btnRetry">もう一度あそぶ</button>
+</div>
+
+<script src="lib/phaser.min.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/stages.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
