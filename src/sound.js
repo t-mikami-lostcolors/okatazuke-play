@@ -89,7 +89,7 @@ const Sound = (() => {
 
 // BGMと環境音（HTMLのaudioでループ再生）
 const Music = (() => {
-  let bgm = null, amb = null, era = null, ambName = null;
+  let bgm = null, amb = null, era = null, ambName = null, last = null;
   const exists = {};
   function check(url) { // ファイルがあるか（結果は覚えておく）
     if (url in exists) return Promise.resolve(exists[url]);
@@ -101,15 +101,21 @@ const Music = (() => {
     const mode = Settings.get('bgmMode');
     if (mode === 'inst') return hi ? inst : hv ? vo : null;
     if (mode === 'vo') return hv ? vo : hi ? inst : null;
-    const list = [hi && inst, hv && vo].filter(Boolean); // 両方：あるものからランダム
-    return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+    const list = [hi && inst, hv && vo].filter(Boolean); // 両方：はじめはランダム、そのあとは1曲ごとに交互
+    if (!list.length) return null;
+    const other = list.filter((u) => u !== last);
+    return other.length && last ? other[0] : list[Math.floor(Math.random() * list.length)];
   }
   async function playEra(e) {
     era = e;
     const url = await pickFile(e);
     if (bgm) { bgm.pause(); bgm = null; }
     if (!url) return;
-    bgm = new Audio(url); bgm.loop = true; bgm.volume = Settings.get('bgmVol');
+    last = url;
+    bgm = new Audio(url); bgm.volume = Settings.get('bgmVol');
+    bgm.loop = Settings.get('bgmMode') !== 'both'; // 両方のときは曲が終わったらもう一方へ
+    const me = bgm;
+    bgm.onended = () => { if (bgm === me) playEra(era); };
     bgm.play().catch(() => {});
   }
   async function playAmb(name) {
