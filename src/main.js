@@ -49,7 +49,9 @@ class RoomScene extends Phaser.Scene {
     this.cameras.main.setOrigin(0, 0).setZoom(DPR);
     const addText = this.add.text.bind(this.add); // 文字も高精細で
     this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
-    this.stage = STAGES.find((x) => x.id === Progress.current()) || STAGES[0];
+    const want = +(sessionStorage.getItem('okatazuke_play') || Progress.current());
+    sessionStorage.removeItem('okatazuke_play');
+    this.stage = STAGES.find((x) => x.id === want) || STAGES[0];
     lastStage = this.stage.id;
     setRoomSize(this.stage.room.w || 6, this.stage.room.d || 6);
     window.__scene = this; // 動作確認用
@@ -1113,7 +1115,8 @@ function autoScatter(stage) {
 }
 
 // ステージを始める（読み込み直して、そのステージの部屋を作る）
-function goStage(id) { Progress.setCurrent(id); sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload(); }
+// 遊ぶステージを選ぶ（進み具合の「いま」は変えない。つづきからは、いちばん先のステージのまま）
+function goStage(id) { sessionStorage.setItem('okatazuke_play', String(id)); sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload(); }
 let lastStage = 1;
 $('btnRetry').onclick = () => goStage(lastStage);
 $('btnNext').onclick = () => goStage(Progress.current());
@@ -1183,12 +1186,18 @@ const Album = {
       el.onclick = () => {
         if (el.dataset.can !== '1') return;
         Sound.play('ui_tap');
+        // 片付けの途中なら確かめる（途中の状態は残らない）
+        const sc = window.__scene;
+        if (sc && sc.started && sc.remaining > 0 && sc.remaining < sc.stage.items.length
+          && !confirm('いまの部屋は片付けの途中です。\nステージを移ると、ここまでの片付けは残りません。よいですか？')) return;
         goStage(+el.dataset.id);
       };
     });
     $('album').classList.add('show');
   },
 };
+// ゲーム中のステージ選択ボタン（閉じれば、そのまま続きを遊べる）
+$('btnStageSel').onclick = () => { Sound.play('ui_tap'); Album.open(); };
 $('albumClose').onclick = () => { Sound.play('ui_tap'); $('album').classList.remove('show'); };
 
 // ---------- おもいで箱 ----------
@@ -1236,12 +1245,14 @@ const Title = (() => {
     $('title').classList.add('show');
     $('btnContinue').disabled = !Save.get('started');
     $('btnSettings').style.display = 'none';
+    $('btnStageSel').style.display = 'none';
     Music.playEra('title');
   }
   function start() {
     Sound.play('ui_tap');
     $('title').classList.remove('show');
     $('btnSettings').style.display = '';
+    $('btnStageSel').style.display = '';
     Music.fadeOut(1200);
     setTimeout(() => scene.showIntro(), 400);
   }
