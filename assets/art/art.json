@@ -863,5 +863,25 @@
   "file": "f_corkboard.png",
   "w": 768,
   "h": 768
+ },
+ "f_basket_half": {
+  "file": "f_basket_half.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_basket_full": {
+  "file": "f_basket_full.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_trash_half": {
+  "file": "f_trash_half.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_trash_full": {
+  "file": "f_trash_full.png",
+  "w": 768,
+  "h": 768
  }
 }
