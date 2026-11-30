@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.6.1';
+const VERSION = '0.6.2';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -760,6 +760,7 @@ class RoomScene extends Phaser.Scene {
 
   place(item, f) {
     item.done = true;
+    this.lastF = f;
     const c = item.c;
     c.disableInteractive();
     item.shadow.setVisible(false);
@@ -940,8 +941,9 @@ class RoomScene extends Phaser.Scene {
 
   bounce(f) { this.tweens.add({ targets: f.parts, y: '-=4', duration: 90, yoyo: true, ease: 'Quad.out' }); }
 
-  sparkle(x, y) {
-    Sound.play('sparkle', 0.45);
+  // キラッと光らせる。音は、しまう先がぜんぶ片付いたときだけ（ふだんは物ごとのしまう音を聞かせる）
+  sparkle(x, y, withSound = false) {
+    if (withSound) Sound.play('sparkle', 0.5);
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
       const s = this.add.text(x, y, '✦', { fontSize: '12px', color: '#fff6c8' }).setOrigin(0.5).setDepth(6000);
@@ -1224,6 +1226,12 @@ class RoomScene extends Phaser.Scene {
   countDown() {
     this.remaining--;
     this.updateLeft();
+    // そのしまう先に入る物が、ぜんぶ片付いたら「キラッ」（少しあとで、しまう音と重ならないように）
+    const f = this.lastF;
+    if (f && !f.allDone && this.items.filter((i) => i.to === f.id).every((i) => i.done)) {
+      f.allDone = true;
+      this.time.delayedCall(520, () => { const t = f.top; this.sparkle(t.x, t.y - 10, true); this.sparkle(t.x - 14, t.y + 4); });
+    }
     if (this.remaining <= 0) this.time.delayedCall(900, () => this.finish());
   }
 
