@@ -343,5 +343,270 @@
   "file": "mike_young_stretch.png",
   "w": 497,
   "h": 520
+ },
+ "room_s1": {
+  "file": "room_s1.jpg",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_shelf": {
+  "file": "f_shelf.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_tansu": {
+  "file": "f_tansu.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_tansu_open": {
+  "file": "f_tansu_open.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_hanger": {
+  "file": "f_hanger.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_toybox": {
+  "file": "f_toybox.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_trash": {
+  "file": "f_trash.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_desk": {
+  "file": "f_desk.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_wallshelf": {
+  "file": "f_wallshelf.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_bed": {
+  "file": "f_bed.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_basket": {
+  "file": "f_basket.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_catbed": {
+  "file": "f_catbed.png",
+  "w": 768,
+  "h": 768
+ },
+ "box_case": {
+  "file": "box_case.png",
+  "w": 768,
+  "h": 768
+ },
+ "box_case_open": {
+  "file": "box_case_open.png",
+  "w": 768,
+  "h": 768
+ },
+ "box_cardboard": {
+  "file": "box_cardboard.png",
+  "w": 768,
+  "h": 768
+ },
+ "box_cardboard_open": {
+  "file": "box_cardboard_open.png",
+  "w": 768,
+  "h": 768
+ },
+ "d_plant": {
+  "file": "d_plant.png",
+  "w": 234,
+  "h": 288
+ },
+ "d_clock": {
+  "file": "d_clock.png",
+  "w": 248,
+  "h": 221
+ },
+ "d_lamp": {
+  "file": "d_lamp.png",
+  "w": 201,
+  "h": 248
+ },
+ "d_poster": {
+  "file": "d_poster.png",
+  "w": 328,
+  "h": 318
+ },
+ "it1_book_yellow": {
+  "file": "it1_book_yellow.png",
+  "w": 328,
+  "h": 219
+ },
+ "it1_book_pink": {
+  "file": "it1_book_pink.png",
+  "w": 328,
+  "h": 228
+ },
+ "it1_book_purple": {
+  "file": "it1_book_purple.png",
+  "w": 328,
+  "h": 225
+ },
+ "it1_panda": {
+  "file": "it1_panda.png",
+  "w": 331,
+  "h": 348
+ },
+ "it1_dog": {
+  "file": "it1_dog.png",
+  "w": 348,
+  "h": 202
+ },
+ "it1_xylophone": {
+  "file": "it1_xylophone.png",
+  "w": 348,
+  "h": 205
+ },
+ "it1_train": {
+  "file": "it1_train.png",
+  "w": 348,
+  "h": 176
+ },
+ "it1_puzzle": {
+  "file": "it1_puzzle.png",
+  "w": 338,
+  "h": 214
+ },
+ "it1_dino": {
+  "file": "it1_dino.png",
+  "w": 303,
+  "h": 328
+ },
+ "it1_stacker": {
+  "file": "it1_stacker.png",
+  "w": 255,
+  "h": 308
+ },
+ "it1_origami": {
+  "file": "it1_origami.png",
+  "w": 288,
+  "h": 263
+ },
+ "it1_scissors": {
+  "file": "it1_scissors.png",
+  "w": 268,
+  "h": 192
+ },
+ "it1_glue": {
+  "file": "it1_glue.png",
+  "w": 248,
+  "h": 149
+ },
+ "it1_sketchbook": {
+  "file": "it1_sketchbook.png",
+  "w": 328,
+  "h": 227
+ },
+ "it1_coat": {
+  "file": "it1_coat.png",
+  "w": 358,
+  "h": 258
+ },
+ "it1_cardigan": {
+  "file": "it1_cardigan.png",
+  "w": 348,
+  "h": 245
+ },
+ "it1_hat": {
+  "file": "it1_hat.png",
+  "w": 308,
+  "h": 222
+ },
+ "it1_pochette": {
+  "file": "it1_pochette.png",
+  "w": 308,
+  "h": 217
+ },
+ "it1_shorts": {
+  "file": "it1_shorts.png",
+  "w": 308,
+  "h": 228
+ },
+ "it1_blouse": {
+  "file": "it1_blouse.png",
+  "w": 328,
+  "h": 218
+ },
+ "it1_pajamas": {
+  "file": "it1_pajamas.png",
+  "w": 348,
+  "h": 225
+ },
+ "it1_hanky": {
+  "file": "it1_hanky.png",
+  "w": 248,
+  "h": 182
+ },
+ "it1_tights": {
+  "file": "it1_tights.png",
+  "w": 308,
+  "h": 170
+ },
+ "it1_bathtowel": {
+  "file": "it1_bathtowel.png",
+  "w": 348,
+  "h": 211
+ },
+ "it1_dirtyshirt": {
+  "file": "it1_dirtyshirt.png",
+  "w": 328,
+  "h": 224
+ },
+ "it1_handtowel": {
+  "file": "it1_handtowel.png",
+  "w": 268,
+  "h": 151
+ },
+ "it1_paperball": {
+  "file": "it1_paperball.png",
+  "w": 228,
+  "h": 213
+ },
+ "it1_candy": {
+  "file": "it1_candy.png",
+  "w": 228,
+  "h": 133
+ },
+ "it1_tissuebox": {
+  "file": "it1_tissuebox.png",
+  "w": 268,
+  "h": 203
+ },
+ "it1_musicbox": {
+  "file": "it1_musicbox.png",
+  "w": 253,
+  "h": 288
+ },
+ "it1_piggybank": {
+  "file": "it1_piggybank.png",
+  "w": 268,
+  "h": 243
+ },
+ "it1_snowglobe": {
+  "file": "it1_snowglobe.png",
+  "w": 228,
+  "h": 268
+ },
+ "it1_bellball": {
+  "file": "it1_bellball.png",
+  "w": 228,
+  "h": 226
  }
 }

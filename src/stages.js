@@ -14,24 +14,28 @@ const STAGES = [
     endingImg: 'sc_s1_ending',
     // bg：部屋の背景の絵（A奥・B右・C手前・D左の角の位置は、絵が届いてから合わせる）
     room: { w: 8, d: 8, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
-      bg: { key: 'room_s1' },
+      bg: { key: 'room_s1', A: [763, 390], B: [1316, 618], C: [773, 846], D: [220, 618], top: 54 },
       windows: [{ x0: 2.0, x1: 3.7, view: 'sakura' }], pictures: [{ y0: 6.5, y1: 7.5 }], rugs: [{ x0: 2.0, y0: 2.0, x1: 5.6, y1: 5.8 }] },
     catStart: [4.6, 3.4],
     furniture: [
       // 左の壁ぞい（flip：右の壁向きの絵を左右反転して使う）
-      { id: 'shelf', name: '本棚', art: 'f_shelf', flip: true, x: 0, y: 0.3, w: 0.7, d: 2.2, h: 104, color: 0xb98a62, mode: 'books', open: true,
+      { id: 'shelf', name: '本棚', art: 'f_shelf', flip: true, x: 0, y: 0.3, w: 0.7, d: 2.2, h: 104, color: 0xb98a62, mode: 'books', open: true, placeScale: 0.5,
+        uv: [[0.218, 0.345], [0.436, 0.385], [0.218, 0.562], [0.436, 0.602], [0.218, 0.778], [0.436, 0.819]],
         slots: [[0.5, 0.7, 36], [0.5, 1.05, 36], [0.5, 1.4, 36], [0.5, 1.75, 36], [0.5, 0.8, 70], [0.5, 1.2, 70]] },
       { id: 'tansu', name: 'タンス', art: 'f_tansu', flip: true, x: 0, y: 2.9, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
       { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.4, w: 0.7, d: 1.6, h: 82, color: 0xd2b48c, mode: 'on', placeScale: 0.9,
+        uv: [[0.255, 0.598], [0.382, 0.619], [0.510, 0.641], [0.637, 0.664], [0.743, 0.682]],
         slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34], [0.4, 5.5, 34], [0.4, 5.8, 34]] },
       { id: 'toybox', name: 'おもちゃ箱', art: 'f_toybox', flip: true, x: 0.15, y: 6.5, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
       // 右の壁ぞい
       { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 1.0, y: 0.15, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
-      { id: 'desk', name: '学習机', kind: 'desk', art: 'f_desk', x: 1.7, y: 0, w: 2.1, d: 0.9, h: 46, color: 0xd2ae84, mode: 'on',
+      { id: 'desk', name: '学習机', kind: 'desk', art: 'f_desk', x: 1.7, y: 0, w: 2.1, d: 0.9, h: 46, color: 0xd2ae84, mode: 'on', placeScale: 0.62,
+        uv: [[0.196, 0.354], [0.343, 0.397], [0.490, 0.440], [0.637, 0.489], [0.425, 0.322], [0.572, 0.369]],
         slots: [[2.1, 0.4, 46], [2.6, 0.45, 46], [3.1, 0.4, 46], [2.3, 0.65, 46], [2.85, 0.65, 46], [3.45, 0.6, 46]] },
-      { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 4.2, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
-        slots: [[4.45, 0.22, 91], [4.9, 0.22, 91], [5.35, 0.22, 91]] },
+      { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.2, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
+        slots: [[6.45, 0.22, 91], [6.9, 0.22, 91], [7.35, 0.22, 91]] },
       { id: 'bed', name: 'ベッド', soft: true, art: 'f_bed', x: 5.9, y: 0, w: 2.0, d: 3.0, h: 24, color: 0xf2b8c0, mode: 'on',
+        uv: [[0.637, 0.286], [0.754, 0.334], [0.503, 0.401], [0.637, 0.458]],
         slots: [[6.7, 0.6, 30], [7.3, 0.6, 30], [6.6, 1.3, 28], [7.3, 1.4, 28]] },
       // 床
       { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.7, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
@@ -44,10 +48,10 @@ const STAGES = [
       { id: 'cardboard', name: 'おさがりの段ボール', kind: 'cardboard', art: 'box_cardboard', x: 2.4, y: 6.3, w: 1.0, d: 1.0, h: 32 },
     ],
     decor: [
-      { key: 'd_plant', x: 4.0, y: 0.35, z: 0, w: 34 },
-      { key: 'd_clock', x: 0.02, y: 1.5, z: 128, w: 26, wall: true, flip: true },
-      { key: 'd_lamp', x: 3.5, y: 0.25, z: 46, w: 22 },
-      { key: 'd_poster', x: 6.9, y: 0.02, z: 96, w: 40, wall: true },
+      { key: 'd_plant', x: 4.75, y: 0.4, z: 0, w: 32 },
+      { key: 'd_clock', x: 0.02, y: 3.45, z: 114, w: 24, wall: true, flip: true },
+      { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
+      { key: 'd_poster', x: 0.02, y: 7.05, z: 62, w: 46, wall: true, flip: true },
     ],
     items: [
       // 本棚（6）

@@ -427,7 +427,7 @@ class RoomScene extends Phaser.Scene {
     // 空になった箱はたたんで片付く
     this.time.delayedCall(700 + inBox.length * 110, () => {
       Sound.play('box_fold');
-      this.tweens.add({ targets: box.c, alpha: 0, scaleY: 0.2, y: box.top.y * 0.8, duration: 380, ease: 'Quad.in', onComplete: () => box.c.destroy() });
+      this.tweens.add({ targets: box.c, alpha: 0, y: '+=8', duration: 420, ease: 'Quad.in', onComplete: () => box.c.destroy() });
       this.sparkle(box.top.x, box.top.y);
     });
   }
@@ -454,7 +454,8 @@ class RoomScene extends Phaser.Scene {
     const b = f.flip ? { l: tw - b0.r, r: tw - b0.l, t: b0.t, b: b0.b } : b0;
     const B = iso(f.x + f.w, f.y), C = iso(f.x + f.w, f.y + f.d), D = iso(f.x, f.y + f.d);
     const k = ((f.w + f.d) * TW / 2) / (b.r - b.l) * (f.artScale || 1);
-    const ox = D.x - b.l * k + (f.artDx || 0), oy = C.y - b.b * k + (f.artDy || 0);
+    // 壁に掛ける家具（z0）は、その高さまで持ち上げる
+    const ox = D.x - b.l * k + (f.artDx || 0), oy = C.y - b.b * k + (f.artDy || 0) - (f.z0 && f.wall ? f.z0 : 0);
     const img = this.add.image(ox, oy, key).setOrigin(0, 0).setScale(k).setFlipX(!!f.flip);
     // 床の影
     const sh = this.add.graphics().setDepth(-8);
@@ -469,7 +470,8 @@ class RoomScene extends Phaser.Scene {
     const glow = this.add.image(ox, oy, key).setOrigin(0, 0).setScale(k).setFlipX(!!f.flip).setDepth(DB + 0.05)
       .setTintFill(0xffffff).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
     const glowObj = { setVisible: (v) => { this.tweens.killTweensOf(glow); glow.setAlpha(v ? 0.18 : 0); return glowObj; } };
-    return { ...f, isArt: true, img, k, c, outline, poly: new Phaser.Geom.Polygon(big), glow: glowObj, glowImg: glow,
+    const artMap = { ox, oy, k, b0, tw, flip: !!f.flip };
+    return { ...f, isArt: true, img, k, artMap, c, outline, poly: new Phaser.Geom.Polygon(big), glow: glowObj, glowImg: glow,
       top: { x: (x0 + x1) / 2, y: y0 + (y1 - y0) * (f.topAt || 0.18) }, used: 0, parts: [c, glow] };
   }
 
@@ -619,10 +621,16 @@ class RoomScene extends Phaser.Scene {
       this.tweens.add({ targets: c, x: f.top.x, y: f.top.y, scale: 0.2, alpha: 0, duration: 260, ease: 'Quad.in',
         onComplete: () => { this.bounce(f); this.sparkle(f.top.x, f.top.y); Sound.place(); } });
     } else {
-      const s = f.slots[Math.min(f.used, f.slots.length - 1)];
-      const extra = Math.max(0, f.used - f.slots.length + 1) * 6;
+      let p;
+      if (f.isArt && f.uv) { // 絵の家具：絵の中の位置（割合）で置く
+        const u = f.uv[Math.min(f.used, f.uv.length - 1)], extra = Math.max(0, f.used - f.uv.length + 1) * 5;
+        p = uvToWorld(f, u[0], u[1]); p.y -= extra;
+      } else {
+        const s = f.slots[Math.min(f.used, f.slots.length - 1)];
+        const extra = Math.max(0, f.used - f.slots.length + 1) * 6;
+        p = up(iso(s[0], s[1]), s[2] + extra);
+      }
       f.used++;
-      const p = up(iso(s[0], s[1]), s[2] + extra);
       c.setDepth(f.c.depth + 1 + f.used * 0.01);
       if (f.isArt) item.t.setAngle(0);
       this.tweens.add({ targets: c, x: p.x, y: p.y, scale: f.placeScale || 0.72, duration: 260, ease: 'Back.out',
@@ -1047,6 +1055,15 @@ class RoomScene extends Phaser.Scene {
   }
 }
 
+// 絵の家具の中の位置（透明でない範囲に対する割合 u, v）→ 部屋の中の位置。左右反転にも合わせる
+function uvToWorld(f, u, v) {
+  const m = f.artMap, b = m.b0;
+  let px = b.l + u * (b.r - b.l);
+  const py = b.t + v * (b.b - b.t);
+  if (m.flip) px = m.tw - px;
+  return { x: m.ox + px * m.k, y: m.oy + py * m.k };
+}
+
 // 絵の透明でない範囲（ピクセル）を調べる（結果は覚えておく）
 const BOUNDS = {};
 function alphaBounds(scene, key) {
@@ -1073,7 +1090,8 @@ function autoScatter(stage) {
   const ok = (x, y, gap) => {
     for (const f of F) {
       if (f.kind === 'hook') continue;
-      if (x > f.x - 0.35 && x < f.x + f.w + 0.45 && y > f.y - 0.35 && y < f.y + f.d + 0.45) return false;
+      const fm = f.kind === 'case' || f.kind === 'cardboard' ? 1.2 : 0.45; // 箱の手前は広めにあけて、箱をタップしやすく
+      if (x > f.x - 0.35 && x < f.x + f.w + fm && y > f.y - 0.35 && y < f.y + f.d + fm) return false;
       const mid = f.x > 0.5 && f.y > 0.5 && f.h > 18; // 部屋の真ん中にある家具
       if (mid && x < f.x + f.w && y < f.y + f.d && x > f.x - 1.4 && y > f.y - 1.4) return false;
     }
