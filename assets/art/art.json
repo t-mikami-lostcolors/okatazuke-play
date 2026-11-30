@@ -77,17 +77,17 @@
  "it_tshirt": {
   "file": "it_tshirt.png",
   "w": 348,
-  "h": 233
+  "h": 215
  },
  "it_dress": {
   "file": "it_dress.png",
   "w": 348,
-  "h": 245
+  "h": 236
  },
  "it_socks": {
   "file": "it_socks.png",
   "w": 288,
-  "h": 222
+  "h": 221
  },
  "it_yarn": {
   "file": "it_yarn.png",
@@ -517,12 +517,12 @@
  "it1_coat": {
   "file": "it1_coat.png",
   "w": 358,
-  "h": 258
+  "h": 234
  },
  "it1_cardigan": {
   "file": "it1_cardigan.png",
   "w": 348,
-  "h": 245
+  "h": 264
  },
  "it1_hat": {
   "file": "it1_hat.png",
@@ -537,7 +537,7 @@
  "it1_shorts": {
   "file": "it1_shorts.png",
   "w": 308,
-  "h": 228
+  "h": 195
  },
  "it1_blouse": {
   "file": "it1_blouse.png",
@@ -547,7 +547,7 @@
  "it1_pajamas": {
   "file": "it1_pajamas.png",
   "w": 348,
-  "h": 225
+  "h": 233
  },
  "it1_hanky": {
   "file": "it1_hanky.png",
@@ -557,7 +557,7 @@
  "it1_tights": {
   "file": "it1_tights.png",
   "w": 308,
-  "h": 170
+  "h": 240
  },
  "it1_bathtowel": {
   "file": "it1_bathtowel.png",
@@ -567,7 +567,7 @@
  "it1_dirtyshirt": {
   "file": "it1_dirtyshirt.png",
   "w": 328,
-  "h": 224
+  "h": 236
  },
  "it1_handtowel": {
   "file": "it1_handtowel.png",
