@@ -695,7 +695,8 @@ class RoomScene extends Phaser.Scene {
     this.tweens.add({ targets: c, x: p.x, y: p.y + hw * 0.6, scale: 0.6, duration: 200, ease: 'Quad.in',
       onComplete: () => {
         if (has) {
-          t.setTexture(hk).setOrigin(0.5, 0.02).setFlipX(!!f.flip);
+          const nx = neckX(this, hk); // えりの位置（いちばん上の部分の横の位置）に合わせて掛ける
+          t.setTexture(hk).setOrigin(f.flip ? 1 - nx.u : nx.u, nx.v).setFlipX(!!f.flip);
           const k = hw * 1.25 / t.width;
           t.setScale(k);
         } else { // まだ掛けた姿の絵が無いとき：たたんだ絵を細くして、つるす
@@ -1159,6 +1160,22 @@ function artOpaqueAt(scene, f, wx, wy) {
   px = Math.round(px);
   if (px < 0 || py < 0 || px >= a.w || py >= a.h) return false;
   return a.d[(py * a.w + px) * 4 + 3] > 60;
+}
+
+// 掛けた服の絵の「えり」の位置：透明でないいちばん上から少し下までの、横のまん中（割合 u, v）
+// 生成した絵でえりが真ん中からずれていても、ハンガーの首に合うようにする
+function neckX(scene, key) {
+  const im = scene.textures.get(key).getSourceImage();
+  const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+  const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+  const d = cx.getImageData(0, 0, im.width, im.height).data;
+  let top = -1, sx = 0, n = 0;
+  for (let y = 0; y < im.height; y++) {
+    for (let x = 0; x < im.width; x++) if (d[(y * im.width + x) * 4 + 3] > 60) { if (top < 0) top = y; sx += x; n++; }
+    if (top >= 0 && y > top + im.height * 0.04) break;
+  }
+  if (!n) return { u: 0.5, v: 0.02 };
+  return { u: sx / n / im.width, v: top / im.height };
 }
 
 // 絵の透明でない範囲（ピクセル）を調べる（結果は覚えておく）
