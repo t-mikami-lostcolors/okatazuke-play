@@ -57,9 +57,9 @@ const STAGES = [
     ],
     items: [
       // 本棚（6）
-      { e: '📕', img: 'it_book_red', to: 'shelf', color: 0xd9534f }, { e: '📘', img: 'it_book_blue', to: 'shelf', color: 0x3b7dd8 },
-      { e: '📗', img: 'it_book_green', to: 'shelf', color: 0x5cb85c }, { e: '📒', img: 'it1_book_yellow', to: 'shelf', color: 0xe8c040 },
-      { e: '📔', img: 'it1_book_pink', to: 'shelf', color: 0xe890a8 }, { e: '📓', img: 'it1_book_purple', to: 'shelf', color: 0x8a6ab0 },
+      { e: '📕', img: 'it_book_red', to: 'shelf', book: 'face', color: 0xd9534f }, { e: '📘', img: 'it_book_blue', to: 'shelf', book: 'face', color: 0x3b7dd8 },
+      { e: '📗', img: 'it_book_green', to: 'shelf', book: 'face', color: 0x5cb85c }, { e: '📒', img: 'it1_book_yellow', to: 'shelf', book: 'face', color: 0xe8c040 },
+      { e: '📔', img: 'it1_book_pink', to: 'shelf', book: 'face', color: 0xe890a8 }, { e: '📓', img: 'it1_book_purple', to: 'shelf', book: 'face', color: 0x8a6ab0 },
       // ベッド（4）
       { e: '🧸', img: 'it_teddy', to: 'bed', size: 46 }, { e: '🐰', img: 'it_bunny', to: 'bed', size: 46 },
       { e: '🐼', img: 'it1_panda', to: 'bed', size: 44, box: 'cardboard' }, { e: '🐶', img: 'it1_dog', to: 'bed', size: 44 },
@@ -118,8 +118,8 @@ const STAGES = [
         slots: [[6.35, 5.15, 76]] },
     ],
     items: [
-      { e: '📗', img: 'it2_textbook_jp', to: 'shelf', color: 0x6aa86a }, { e: '📘', img: 'it2_textbook_math', to: 'shelf', color: 0x4a86c8 },
-      { e: '📙', img: 'it2_zukan', to: 'shelf', color: 0xe39a3c }, { e: '📕', img: 'it_book_red', to: 'shelf', color: 0xd9534f },
+      { e: '📗', img: 'it2_textbook_jp', to: 'shelf', book: 'spine', color: 0x6aa86a }, { e: '📘', img: 'it2_textbook_math', to: 'shelf', book: 'spine', color: 0x4a86c8 },
+      { e: '📙', img: 'it2_zukan', to: 'shelf', book: 'spine', color: 0xe39a3c }, { e: '📕', img: 'it_book_red', to: 'shelf', book: 'face', color: 0xd9534f },
       { e: '✏️', img: 'it2_pencilcase', to: 'desk', size: 40 }, { e: '📓', img: 'it2_notebook', to: 'desk', size: 40 }, { e: '🖍️', img: 'it2_colorpencils', to: 'desk' },
       { e: '🎒', img: 'it2_randoseru', to: 'hook', size: 52 }, { e: '🧢', img: 'it2_hat', to: 'hook', size: 40 }, { e: '🎽', img: 'it2_gymbag', to: 'hook', size: 42 },
       { e: '👕', img: 'it2_pajamas', to: 'tansu', color: 0xf2c4d0, slot: 2 }, { e: '👗', img: 'it2_skirt', to: 'tansu', color: 0x9a6fb0, slot: 1 },
@@ -162,7 +162,7 @@ const STAGES = [
       { e: '🟠', img: 'it3_cushion_orange', to: 'sofa', size: 42 }, { e: '🟢', img: 'it3_cushion_green', to: 'sofa', size: 42 }, { e: '🧣', img: 'it3_blanket', to: 'sofa', size: 46 },
       { e: '☕', img: 'it3_mug_papa', to: 'table', size: 34 }, { e: '🍵', img: 'it3_mug_mama', to: 'table', size: 34 }, { e: '🍪', img: 'it3_snack', to: 'table', size: 38 },
       { e: '🎮', img: 'it3_controller', to: 'tvboard', size: 38 }, { e: '📟', img: 'it3_remote', to: 'tvboard', size: 34 },
-      { e: '📔', img: 'it3_album', to: 'shelf', color: 0x8a5a44 }, { e: '📙', img: 'it3_cookbook', to: 'shelf', color: 0xe0a040 }, { e: '📗', img: 'it3_zukan', to: 'shelf', color: 0x5a9a6a },
+      { e: '📔', img: 'it3_album', to: 'shelf', book: 'spine', color: 0x8a5a44 }, { e: '📙', img: 'it3_cookbook', to: 'shelf', book: 'spine', color: 0xe0a040 }, { e: '📗', img: 'it3_zukan', to: 'shelf', book: 'spine', color: 0x5a9a6a },
       { e: '📰', img: 'it3_newspaper', to: 'rack', size: 42 }, { e: '📖', img: 'it3_magazine', to: 'rack', size: 40 },
       { e: '🎲', img: 'it3_boardgame', to: 'toybox', size: 44 }, { e: '⚽', img: 'it_ball', to: 'toybox', size: 34 }, { e: '🏸', img: 'it3_badminton', to: 'toybox', size: 44 },
       { e: '👒', img: 'it3_strawhat', to: 'hook', size: 44 }, { e: '👜', img: 'it3_ecobag', to: 'hook', size: 42 }, { e: '🧥', img: 'it3_jacket', to: 'hook', size: 48 },
