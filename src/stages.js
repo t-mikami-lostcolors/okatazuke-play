@@ -135,7 +135,7 @@ const STAGES = [
       { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.2, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
         slots: [[6.45, 0.22, 91], [6.9, 0.22, 91], [7.35, 0.22, 91]] },
       // コルクボード（左の壁、タンスの上）：図工でかいた絵を貼る
-      { id: 'board', name: 'コルクボード', kind: 'board', side: 'L', wall: true, x: 0, y: 2.9, w: 0.1, d: 1.1, h: 40, z0: 116, mode: 'on', pin: true, pinW: 40,
+      { id: 'board', name: 'コルクボード', kind: 'board', art: 'f_corkboard', flip: true, side: 'L', wall: true, x: 0.02, y: 2.9, w: 0.15, d: 1.1, h: 40, z0: 116, uv: [[0.5, 0.5]], mode: 'on', pin: true, pinW: 40,
         slots: [[0.02, 3.45, 136]] },
       { id: 'bed', name: 'ベッド', soft: true, art: 'f_bed', x: 5.9, y: 0, w: 2.0, d: 3.0, h: 24, color: 0xf2b8c0, mode: 'on',
         uv: [[0.637, 0.286], [0.754, 0.334], [0.503, 0.401], [0.637, 0.458]],
