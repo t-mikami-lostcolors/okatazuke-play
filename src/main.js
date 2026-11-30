@@ -1,5 +1,6 @@
 // おかたづけゲーム 試作（仮の絵・ステージ1）
-const W = 390, H = 760;
+// 横幅は 390 で固定。縦は端末の画面の縦横比に合わせる（縦長のスマホで上下に余白が出ないように）
+const W = 390, H = Math.round(Math.min(940, Math.max(680, W * (window.innerHeight / window.innerWidth || 1.95))));
 const TW = 62, WALL_H = 168;
 let TH = 31; // 部屋の背景の絵に合わせて少し変わることがある
 // 部屋の広さ（タイル数）はステージごとに変わる。部屋の位置（OX, OY）もそれに合わせて決める
@@ -7,7 +8,7 @@ let RW = 6, RD = 6, OX = W / 2, OY = 300;
 // 部屋の外側の四角（部屋の中の座標）。全体表示のときはこれが画面に収まる
 let ROOM_BOX = { x0: 0, y0: 0, x1: W, y1: H };
 // 部屋を表示する画面の範囲（上の文字と下の案内の間）
-const VIEW = { top: 54, bottom: H - 190 };
+const VIEW = { top: 54, bottom: H - 112 };
 function setRoomSize(w, d) {
   RW = w; RD = d;
   OX = RD * TW / 2 + 10;
@@ -21,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.3.9';
+const VERSION = '0.4.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -84,6 +85,15 @@ class RoomScene extends Phaser.Scene {
     TH = ((bg.C[1] - bg.A[1]) * s) / ((RW + RD) / 2); // 絵の床の傾きに合わせる
     const ox = A0.x - bg.A[0] * s, oy = A0.y - bg.A[1] * s;
     this.add.image(ox, oy, key).setOrigin(0, 0).setScale(s).setDepth(-10);
+    // 部屋の絵のまわりの色（左上の角）を、画面の地の色にする（絵の四角いふちが見えないように）
+    try {
+      const im = this.textures.get(key).getSourceImage(), cv = document.createElement('canvas'); cv.width = cv.height = 8;
+      const g = cv.getContext('2d'); g.drawImage(im, 4, 4, 8, 8, 0, 0, 8, 8);
+      const d = g.getImageData(0, 0, 8, 8).data; let r = 0, gg = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+      const n = d.length / 4, hex = '#' + [r, gg, b].map((v) => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+      this.cameras.main.setBackgroundColor(hex); document.body.style.background = hex;
+    } catch (e) { /* 色が取れなくても遊べる */ }
     const top = oy + (bg.top != null ? bg.top : bg.A[1] - 200) * s;
     ROOM_BOX = { x0: ox + bg.D[0] * s - 10, y0: top - 10, x1: ox + bg.B[0] * s + 10, y1: oy + bg.C[1] * s + 12 };
     this.floorPoly = new Phaser.Geom.Polygon([iso(0, 0), iso(RW, 0), iso(RW, RD), iso(0, RD)]);
@@ -958,9 +968,9 @@ class RoomScene extends Phaser.Scene {
     const st = { fontFamily: 'sans-serif', color: '#8a7462', resolution: DPR };
     ui.add.text(18, 26, this.stage.title, { ...st, fontSize: '14px' });
     this.left = ui.add.text(W - 18, 26, '', { ...st, fontSize: '14px' }).setOrigin(1, 0);
-    this.hint = ui.add.text(W / 2, H - 148, '床に散らかった物を\nしまう場所へ運ぼう' + ((this.stage.boxes || []).length ? '\n箱はタップで開けられます' : '') + '\n\n2本指で拡大・移動できます', { ...st, fontSize: '15px', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
+    this.hint = ui.add.text(W / 2, H - 88, '散らかった物を、しまう場所へ運ぼう' + ((this.stage.boxes || []).length ? '\n箱はタップで開けられます' : '') + '\n2本指で拡大・移動できます', { ...st, fontSize: '13px', align: 'center', lineSpacing: 5 }).setOrigin(0.5);
     this.msg = ui.add.text(W / 2, H - 92, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setAlpha(0);
-    this.heldLabel = ui.add.text(W / 2, H - 128, '', { ...st, fontSize: '16px', color: '#6f5a48' }).setOrigin(0.5).setAlpha(0).setDepth(20);
+    this.heldLabel = ui.add.text(W / 2, H - 92, '', { ...st, fontSize: '16px', color: '#6f5a48' }).setOrigin(0.5).setAlpha(0).setDepth(20);
     this.memBox = ui.add.text(W - 40, H - 50, '📦', { fontSize: '30px', padding: { top: 6 }, resolution: DPR }).setOrigin(0.5);
     ui.add.text(W - 40, H - 22, 'おもいで箱', { ...st, fontSize: '10px' }).setOrigin(0.5);
     this.memBox.setInteractive({ useHandCursor: true }).on('pointerup', () => { Sound.play('ui_tap'); Box.open(); });
@@ -977,6 +987,8 @@ class RoomScene extends Phaser.Scene {
     // 全体が見える倍率（広い部屋ほど小さくなる）
     const bw = ROOM_BOX.x1 - ROOM_BOX.x0, bh = ROOM_BOX.y1 - ROOM_BOX.y0;
     this.zf = Math.min(1.15, W / bw, (VIEW.bottom - VIEW.top) / bh);
+    // 遊びはじめの倍率：縦長の画面では全体表示だと小さいので、少し拡大して始める（左右は指でずらす）
+    this.zs = Math.max(this.zf, Math.min(1.6, (VIEW.bottom - VIEW.top) / bh, this.zf * 1.7));
     this.z = this.zf;
     this.touches = new Map();
     this.input.addPointer(1);
@@ -1053,6 +1065,11 @@ class RoomScene extends Phaser.Scene {
     if (this.btnFit) this.btnFit.setAlpha(z > this.zf * 1.05 ? 1 : 0);
   }
 
+  startView(ms) {
+    const b = ROOM_BOX;
+    if (this.zs <= this.zf * 1.01) return;
+    this.zoomTo(this.zs, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2 + (b.y1 - b.y0) * 0.08, ms);
+  }
   fitView(ms) {
     const b = ROOM_BOX;
     if (!ms) return this.setZoomAt(this.zf, 0, 0, 0, 0);
@@ -1076,11 +1093,13 @@ class RoomScene extends Phaser.Scene {
   // 物を持って画面の端に近づいたら、部屋を少しずつ動かす
   update() {
     if (!this.dragging || this.z <= this.zf * 1.01) return;
-    const p = this.input.activePointer, cam = this.cameras.main, m = 36 * DPR, sp = 5 / this.z;
+    // 画面の端から 90px 以内に持っていくと、その方向へ動く（端に近いほど速い。スマホケースで端が反応しにくくても届くように）
+    const p = this.input.activePointer, cam = this.cameras.main, m = 90 * DPR, sp = 10 / this.z;
     const cw = W * DPR, ch = H * DPR;
+    const f = (d) => Math.min(1, Math.max(0, (m - d) / m)) ** 1.4;
     let dx = 0, dy = 0;
-    if (p.x < m) dx = -sp; else if (p.x > cw - m) dx = sp;
-    if (p.y < m) dy = -sp; else if (p.y > ch - m) dy = sp;
+    if (p.x < m) dx = -sp * f(p.x); else if (p.x > cw - m) dx = sp * f(cw - p.x);
+    if (p.y < m) dy = -sp * f(p.y); else if (p.y > ch - m) dy = sp * f(ch - p.y);
     if (dx || dy) {
       cam.scrollX += dx; cam.scrollY += dy; this.clampView();
       const w = this.wp(p); this.dragging.setPosition(w.x, w.y - 34);
@@ -1117,7 +1136,7 @@ class RoomScene extends Phaser.Scene {
       Music.playEra(this.stage.era);
       Music.playAmb(this.stage.amb);
       ov.classList.remove('show');
-      this.snapRoom((img) => { this.before = img.src; });
+      this.snapRoom((img) => { this.before = img.src; this.startView(600); }); // 片付け前の写真は全体で撮ってから、遊ぶ倍率へ
       this.started = true;
       Save.set('started', true);
     };
