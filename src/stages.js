@@ -14,7 +14,8 @@ const STAGES = [
     endingImg: 'sc_s1_ending',
     // bg：部屋の背景の絵（A奥・B右・C手前・D左の角の位置は、絵が届いてから合わせる）
     room: { w: 8, d: 8, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
-      bg: { key: 'room_s1', A: [763, 390], B: [1316, 618], C: [773, 846], D: [220, 618], top: 54 },
+      bg: { key: 'room_s1', A: [763, 390], B: [1316, 618], C: [773, 846], D: [220, 618], top: 54,
+        floor: [[763, 392], [1362, 648], [768, 922], [173, 645]] }, // floor：絵の床の外周（奥・右・手前・左）。壁より手前に広く描かれている
       windows: [{ x0: 2.0, x1: 3.7, view: 'sakura' }], pictures: [{ y0: 6.5, y1: 7.5 }], rugs: [{ x0: 2.0, y0: 2.0, x1: 5.6, y1: 5.8 }] },
     catStart: [4.6, 3.4],
     furniture: [

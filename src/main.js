@@ -21,7 +21,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.3.8';
+const VERSION = '0.3.9';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -66,7 +66,7 @@ class RoomScene extends Phaser.Scene {
     this.drawRoom();
     this.furniture = this.stage.furniture.map((f) => this.makeFurniture(f));
     this.boxes = (this.stage.boxes || []).map((b) => this.makeBox(b));
-    const sc = this.stage.scatter || autoScatter(this.stage, (x, y) => this.hiddenAt(x, y));
+    const sc = this.stage.scatter || autoScatter(this.stage, (x, y) => this.hiddenAt(x, y), (x, y) => this.onFloor(x, y));
     this.items = this.stage.items.map((it, i) => this.makeItem(it, it.box ? this.boxSpot(it.box) : sc[i]));
     this.makeCat();
     this.setupView(); // 2本指で拡大・移動（画面上の表示は UIScene に分けてある）
@@ -87,6 +87,16 @@ class RoomScene extends Phaser.Scene {
     const top = oy + (bg.top != null ? bg.top : bg.A[1] - 200) * s;
     ROOM_BOX = { x0: ox + bg.D[0] * s - 10, y0: top - 10, x1: ox + bg.B[0] * s + 10, y1: oy + bg.C[1] * s + 12 };
     this.floorPoly = new Phaser.Geom.Polygon([iso(0, 0), iso(RW, 0), iso(RW, RD), iso(0, RD)]);
+    // 絵の床が、壁の四隅で決めた床より大きく描かれているとき（floor：絵の床の外周の4点）は、絵の床全体を使う
+    if (bg.floor) {
+      const pts = bg.floor.map(([px, py]) => ({ x: ox + px * s, y: oy + py * s }));
+      this.floorPoly = new Phaser.Geom.Polygon(pts);
+      const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+      this.floorIn = new Phaser.Geom.Polygon(pts.map((p) => ({ x: cx + (p.x - cx) * 0.9, y: cy + (p.y - cy) * 0.9 }))); // 床のふちから少し内側
+      ROOM_BOX.x0 = Math.min(ROOM_BOX.x0, Math.min(...pts.map((p) => p.x)) - 10);
+      ROOM_BOX.x1 = Math.max(ROOM_BOX.x1, Math.max(...pts.map((p) => p.x)) + 10);
+      ROOM_BOX.y1 = Math.max(ROOM_BOX.y1, Math.max(...pts.map((p) => p.y)) + 12);
+    }
   }
 
   // 飾り（さわれない小物）：x, y, z（床からの高さ）の点に絵の下のまん中を合わせ、幅 w にする
@@ -445,9 +455,12 @@ class RoomScene extends Phaser.Scene {
     for (let tries = 0; tries < 300; tries++) {
       const r = 0.8 + (tries / 300) * 2.6, a = Math.random() * Math.PI * 2;
       const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-      if (x < 0.6 || y < 0.6 || x > RW - 0.4 || y > RD - 0.4) continue;
+      if (x < 0.6 || y < 0.6 || !this.onFloor(x, y)) continue;
       if (F.some((f) => f.kind !== 'hook' && !f.wall && x > f.x - 0.3 && x < f.x + f.w + 0.4 && y > f.y - 0.3 && y < f.y + f.d + 0.4)) continue;
       if (taken.some((q) => q[0] != null && Math.hypot(q[0] - x, q[1] - y) < 0.7)) continue;
+      // 床に出ている物とも重ねない（はじめのうちは広めにあける）
+      const gap = tries < 150 ? 0.6 : 0.35;
+      if (this.items.some((o) => !o.done && (!o.box || o.out) && o.tx != null && Math.hypot(o.tx - x, o.ty - y) < gap)) continue;
       if (this.hiddenAt(x, y)) continue;
       return [x, y];
     }
@@ -461,6 +474,13 @@ class RoomScene extends Phaser.Scene {
       if (!f.isArt || f.c.depth <= p.y + 1) return false;
       return pts.filter(([dx, dy]) => artOpaqueAt(this, f, p.x + dx, p.y + dy)).length >= 3;
     });
+  }
+
+  // 床の (x, y) が、物を置ける床の上か（絵の床があればその少し内側）
+  onFloor(x, y) {
+    const p = iso(x, y);
+    if (this.floorIn) return Phaser.Geom.Polygon.Contains(this.floorIn, p.x, p.y);
+    return x < RW - 0.4 && y < RD - 0.4;
   }
 
   // 「透かす」：家具と飾りを半透明にして、うしろに隠れた物を見えるようにする
@@ -1219,32 +1239,38 @@ function alphaBounds(scene, key) {
 
 // 物を散らかす位置を自動で決める（ステージごとに毎回同じ並び）
 // 家具の下・すぐ前と、物どうしが近すぎる所、部屋の真ん中の家具のうしろ（隠れて見えない所）はさける
-function autoScatter(stage, hidden) {
+function autoScatter(stage, hidden, onFloor) {
   let seed = (stage.id * 2654435761) >>> 0; // ステージごとに決まった乱数（mulberry32）
   const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const F = stage.furniture.concat(stage.boxes || []), pts = [];
   const items = stage.items.map((it, i) => ({ it, i })).sort((a, b) => (b.it.memory ? 1 : 0) - (a.it.memory ? 1 : 0)); // 思い出の品を先に
-  const ok = (x, y, gap) => {
+  const ok = (x, y) => {
     for (const f of F) {
       if (f.kind === 'hook') continue;
-      const fm = f.kind === 'case' || f.kind === 'cardboard' ? 1.2 : 0.45; // 箱の手前は広めにあけて、箱をタップしやすく
+      const fm = f.kind === 'case' || f.kind === 'cardboard' ? 0.65 : 0.45; // 箱の手前は少し広めにあけて、箱をタップしやすく
       if (x > f.x - 0.35 && x < f.x + f.w + fm && y > f.y - 0.35 && y < f.y + f.d + fm) return false;
       const mid = f.x > 0.5 && f.y > 0.5 && f.h > 18; // 部屋の真ん中にある家具
       if (mid && x < f.x + f.w && y < f.y + f.d && x > f.x - 1.4 && y > f.y - 1.4) return false;
     }
     if (hidden && hidden(x, y)) return false; // 家具の絵のうしろに隠れて見えない所
-    return pts.every((q) => Math.hypot(q[0] - x, q[1] - y) >= Math.max(gap, q[2] || 0));
+    return true;
   };
+  // 置ける所の候補をいくつか出し、いちばん周りがあいている所を選ぶ（床全体にばらける）
   const out = [];
   items.forEach(({ it, i }) => {
     if (it.box) return; // 箱の中の物は、開けたときに置き場所を決める
-    let gap = it.memory ? 1.1 : 0.95, p = null;
-    for (let t = 0; t < 400 && !p; t++) {
-      const x = 0.9 + rnd() * (RW - 1.5), y = 0.9 + rnd() * (RD - 1.4);
-      if (ok(x, y, gap)) p = [x, y];
-      if (t % 100 === 99) gap *= 0.88; // 置けないときは少しずつ間をつめる
+    let best = null, bs = -1;
+    for (let t = 0; t < 140; t++) {
+      const ext = onFloor ? 1.35 : 1; // 絵の床が広いときは、その範囲まで
+      const x = 0.7 + rnd() * (RW * ext - 1.1), y = 0.7 + rnd() * (RD * ext - 1.1);
+      if (onFloor ? !onFloor(x, y) : (x > RW - 0.4 || y > RD - 0.4)) continue;
+      if (!ok(x, y)) continue;
+      let d = 9;
+      pts.forEach((q) => { d = Math.min(d, Math.hypot(q[0] - x, q[1] - y) - (q[2] || 0) * 0.5); });
+      d += rnd() * 0.15; // 少しだけゆらぎ（きれいに並びすぎないように）
+      if (d > bs) { bs = d; best = [x, y]; }
     }
-    p = p || [RW / 2, RD / 2];
+    const p = best || [RW / 2 + rnd() - 0.5, RD / 2 + rnd() - 0.5];
     pts.push([p[0], p[1], it.memory ? 1.45 : 0]); out[i] = p; // 思い出の品のまわりは広めにあけて、タップしやすく
   });
   return out;
