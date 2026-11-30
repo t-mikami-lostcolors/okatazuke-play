@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.4.5';
+const VERSION = '0.5.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -572,11 +572,13 @@ class RoomScene extends Phaser.Scene {
     this.tweens.add({ targets: item.c, x: t.x, y: t.y + 10, scale: 0.35, alpha: 0, duration: 280, ease: 'Quad.in',
       onComplete: () => {
         item.c.setVisible(false); Sound.play('toy_in'); this.sparkle(t.x, t.y + 6);
-        const key = r >= 1 ? '_full' : r >= 0.75 ? '_full' : r >= 0.3 ? '_half' : '';
-        if (key && this.textures.exists('art_' + f.art + key)) f.img.setTexture('art_' + f.art + key);
+        // 絵の名前：fillArt があればそれ（例：衣装ケース）、無ければ <家具の絵>_half／_full／_closed
+        const fa = f.fillArt || { half: f.art + '_half', full: f.art + '_full', closed: f.art + '_closed' };
+        const key = r >= 0.75 ? fa.full : r >= 0.3 ? fa.half : null;
+        if (key && this.textures.exists('art_' + key)) f.img.setTexture('art_' + key);
         this.bounce(f);
-        if (r >= 1 && this.textures.exists('art_' + f.art + '_closed')) {
-          this.time.delayedCall(550, () => { f.img.setTexture('art_' + f.art + '_closed'); Sound.play('box_fold', 0.8); this.bounce(f); this.sparkle(t.x, t.y); });
+        if (r >= 1 && this.textures.exists('art_' + fa.closed)) {
+          this.time.delayedCall(550, () => { f.img.setTexture('art_' + fa.closed); Sound.play('box_fold', 0.8); this.bounce(f); this.sparkle(t.x, t.y); });
         }
       } });
     this.countDown();
@@ -724,7 +726,7 @@ class RoomScene extends Phaser.Scene {
     item.shadow.setVisible(false);
     if (f.isArt && f.mode === 'drawer') return this.placeArtInside(item, f);
     if (f.isArt && item.inDrawer && this.textures.exists('art_' + f.art + '_open')) return this.placeArtInside(item, f);
-    if (f.isArt && f.mode === 'pile' && this.textures.exists('art_' + f.art + '_full')) return this.placeFill(item, f);
+    if (f.isArt && f.mode === 'pile' && (f.fillArt || this.textures.exists('art_' + f.art + '_full'))) return this.placeFill(item, f);
     if (f.isArt && f.mode === 'pile') return this.placeArtPile(item, f);
     if (f.isArt && f.hang && item.hang && (f.hangN || 0) < f.hang.length) return this.placeHang(item, f);
     if (f.isArt && f.mode === 'books' && item.book && this.textures.exists(`art_${item.img}_${item.book}`)) return this.placeShelfBook(item, f);
@@ -753,6 +755,9 @@ class RoomScene extends Phaser.Scene {
       f.used++;
       c.setDepth(f.c.depth + 1 + f.used * 0.01);
       if (f.isArt) item.t.setAngle(0);
+      if (f.pegs) { // フック：物の上のはしをフックに掛けて、下にたらす
+        item.t.setOrigin(0.5, 0.08); item.shadow.setVisible(false);
+      }
       this.tweens.add({ targets: c, x: p.x, y: p.y, scale: f.placeScale || 0.72, duration: 260, ease: 'Back.out',
         onComplete: () => { this.sparkle(p.x, p.y - 12); Sound.play(f.soft ? 'place_soft' : 'place_wood'); } });
       if (f.catRest) this.catTo(p, true); // ねこベッド・キャットタワーにおもちゃを置くと、ミケがそこへ行く

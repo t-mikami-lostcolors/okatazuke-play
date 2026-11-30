@@ -708,5 +708,155 @@
   "file": "f_desk_open.png",
   "w": 768,
   "h": 768
+ },
+ "room_s2": {
+  "file": "room_s2.jpg",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_hook": {
+  "file": "f_hook.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_cattower": {
+  "file": "f_cattower.png",
+  "w": 768,
+  "h": 768
+ },
+ "box_case_half": {
+  "file": "box_case_half.png",
+  "w": 768,
+  "h": 768
+ },
+ "it2_textbook_sci": {
+  "file": "it2_textbook_sci.png",
+  "w": 328,
+  "h": 262
+ },
+ "it2_drill": {
+  "file": "it2_drill.png",
+  "w": 308,
+  "h": 222
+ },
+ "it2_renrakucho": {
+  "file": "it2_renrakucho.png",
+  "w": 268,
+  "h": 191
+ },
+ "it2_eraser": {
+  "file": "it2_eraser.png",
+  "w": 208,
+  "h": 160
+ },
+ "it2_drawing": {
+  "file": "it2_drawing.png",
+  "w": 328,
+  "h": 254
+ },
+ "it2_lunchbag": {
+  "file": "it2_lunchbag.png",
+  "w": 288,
+  "h": 279
+ },
+ "it2_summer_tee": {
+  "file": "it2_summer_tee.png",
+  "w": 308,
+  "h": 219
+ },
+ "it2_summer_dress": {
+  "file": "it2_summer_dress.png",
+  "w": 328,
+  "h": 216
+ },
+ "it2_strawhat": {
+  "file": "it2_strawhat.png",
+  "w": 328,
+  "h": 211
+ },
+ "it2_swimsuit": {
+  "file": "it2_swimsuit.png",
+  "w": 268,
+  "h": 201
+ },
+ "it2_summer_shorts": {
+  "file": "it2_summer_shorts.png",
+  "w": 288,
+  "h": 188
+ },
+ "it2_yukata": {
+  "file": "it2_yukata.png",
+  "w": 348,
+  "h": 260
+ },
+ "it2_longtee": {
+  "file": "it2_longtee.png",
+  "w": 308,
+  "h": 211
+ },
+ "it2_jacket": {
+  "file": "it2_jacket.png",
+  "w": 358,
+  "h": 291
+ },
+ "it2_gym_used": {
+  "file": "it2_gym_used.png",
+  "w": 328,
+  "h": 247
+ },
+ "it2_dirtysocks": {
+  "file": "it2_dirtysocks.png",
+  "w": 248,
+  "h": 185
+ },
+ "it2_printball": {
+  "file": "it2_printball.png",
+  "w": 228,
+  "h": 214
+ },
+ "it2_snackbag": {
+  "file": "it2_snackbag.png",
+  "w": 248,
+  "h": 242
+ },
+ "it2_brokenpencil": {
+  "file": "it2_brokenpencil.png",
+  "w": 228,
+  "h": 99
+ },
+ "it2_kendama": {
+  "file": "it2_kendama.png",
+  "w": 281,
+  "h": 308
+ },
+ "it2_cattoy": {
+  "file": "it2_cattoy.png",
+  "w": 308,
+  "h": 282
+ },
+ "it2_acorns": {
+  "file": "it2_acorns.png",
+  "w": 230,
+  "h": 288
+ },
+ "it2_textbook_sci_spine": {
+  "file": "it2_textbook_sci_spine.png",
+  "w": 223,
+  "h": 348
+ },
+ "it2_drill_spine": {
+  "file": "it2_drill_spine.png",
+  "w": 172,
+  "h": 348
+ },
+ "it2_cardigan_hang": {
+  "file": "it2_cardigan_hang.png",
+  "w": 378,
+  "h": 408
+ },
+ "it2_jacket_hang": {
+  "file": "it2_jacket_hang.png",
+  "w": 403,
+  "h": 408
  }
 }

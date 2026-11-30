@@ -98,37 +98,96 @@ const STAGES = [
     id: 2,
     chapter: 'ステージ 2',
     title: '8歳の秋　子ども部屋',
-    intro: 'ミケはすこし大きくなって、\nわたしのランドセルが\nお気に入りの場所になった。\n\n宿題のあとの部屋を\nかたづけよう。',
+    intro: 'ミケはすこし大きくなって、\nわたしのランドセルが\nお気に入りの場所になった。\n\n夏の服をしまって、\n秋の服を出そう。',
     ending: 'ランドセルの上で、\nミケがまるくなっている。\n\nあしたの準備は、\nミケが起きてからにしよう。',
     era: 'child', amb: 'amb_autumn', cat: 'mike_young',
     introImg: 'sc_s2_intro', endingImg: 'sc_s2_ending',
-    room: { w: 7, d: 6.5, floor: 0xe6cfae, floorLine: 0xd8bd98, wallL: 0xf1e8d8, wallR: 0xf7efe2, trim: 0xd4bc9c,
-      windows: [{ x0: 1.4, x1: 3.0, view: 'autumn', curtain: 0xc9d9b8 }], pictures: [{ y0: 4.2, y1: 5.1 }],
-      rugs: [{ x0: 1.5, y0: 1.6, x1: 4.6, y1: 4.8, color: 0xf3e3d0, border: 0xdcc0a0 }] },
+    // ステージ1と同じ部屋（窓の外が秋）。絵が少しずれているので四隅は合わせ直してある
+    room: { w: 8, d: 8, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
+      bg: { key: 'room_s2', A: [765, 400], B: [1316, 621], C: [771, 845], D: [220, 624], top: 54,
+        floor: [[765, 402], [1354, 643], [768, 911], [183, 643]] },
+      windows: [{ x0: 2.0, x1: 3.7, view: 'autumn' }], rugs: [] },
+    catStart: [4.6, 3.4],
     furniture: [
-      { id: 'shelf', name: '本棚', x: 0, y: 0.2, w: 0.7, d: 2.2, h: 104, color: 0xb08260, mode: 'books', open: true },
-      { id: 'tansu', name: 'タンス', x: 0, y: 2.8, w: 0.9, d: 1.1, h: 104, color: 0xc29a76, mode: 'drawer' },
-      { id: 'desk', name: '学習机', kind: 'desk', x: 1.2, y: 0, w: 2.0, d: 0.9, h: 46, color: 0xcfa97e, mode: 'on',
-        slots: [[1.7, 0.45, 46], [2.4, 0.45, 46], [2.0, 0.65, 46], [2.8, 0.6, 46]] },
-      { id: 'hook', name: 'フック', kind: 'hook', x: 3.4, y: 0, w: 1.3, d: 0.35, h: 72, z0: 62, color: 0xc8a27a, mode: 'on',
-        slots: [[3.65, 0.22, 34], [4.05, 0.22, 34], [4.45, 0.22, 34]] },
-      { id: 'bed', name: 'ベッド', soft: true, x: 5.1, y: 0, w: 1.9, d: 2.9, h: 24, color: 0xb9cfe8, mode: 'on',
-        slots: [[5.8, 0.6, 30], [5.9, 1.3, 28]] },
-      { id: 'toybox', name: 'おもちゃ箱', x: 0.15, y: 5.2, w: 1.1, d: 1.1, h: 30, color: 0xe9b65a, mode: 'pile' },
-      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, x: 5.9, y: 4.7, w: 0.9, d: 0.9, h: 76, color: 0xc9b08a, mode: 'on',
-        slots: [[6.35, 5.15, 76]] },
+      // 左の壁ぞい
+      { id: 'shelf', name: '本棚', art: 'f_shelf', flip: true, x: 0, y: 0.3, w: 0.7, d: 2.2, h: 104, color: 0xb98a62, mode: 'books', open: true, placeScale: 0.5,
+        uv: [[0.17, 0.335], [0.31, 0.36], [0.45, 0.39], [0.218, 0.562], [0.436, 0.602], [0.218, 0.778], [0.436, 0.819]],
+        slots: [[0.5, 0.7, 36], [0.5, 1.05, 36], [0.5, 1.4, 36], [0.5, 1.75, 36], [0.5, 0.8, 70], [0.5, 1.2, 70], [0.5, 1.6, 70]] },
+      { id: 'tansu', name: 'タンス', art: 'f_tansu', flip: true, x: 0, y: 2.9, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
+      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.2, w: 0.85, d: 2.15, h: 110, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
+        hang: [[0.351, 0.178], [0.500, 0.217], [0.638, 0.237]],
+        uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
+        slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34]] },
+      { id: 'toybox', name: 'おもちゃ箱', art: 'f_toybox', flip: true, x: 0.15, y: 6.5, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
+      // ランドセル掛けのフック（左の壁、おもちゃ箱の上）。pegs：絵の中のフックの位置。物はフックからつるす
+      { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_hook', flip: true, x: 0.02, y: 6.55, w: 0.25, d: 1.4, h: 120, z0: 100, color: 0xd9a066, mode: 'on', placeScale: 0.6,
+        uv: [[0.044, 0.38], [0.265, 0.515], [0.469, 0.64], [0.690, 0.785]], pegs: true,
+        slots: [[0.2, 6.4, 100], [0.2, 6.8, 100], [0.2, 7.2, 100], [0.2, 7.6, 100]] },
+      // 右の壁ぞい
+      { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 1.0, y: 0.15, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
+      { id: 'desk', name: '学習机', kind: 'desk', art: 'f_desk', x: 1.7, y: 0, w: 2.1, d: 0.9, h: 46, color: 0xd2ae84, mode: 'on', placeScale: 0.62,
+        uv: [[0.196, 0.354], [0.343, 0.397], [0.490, 0.440], [0.637, 0.489], [0.425, 0.322], [0.572, 0.369]],
+        slots: [[2.1, 0.4, 46], [2.6, 0.45, 46], [3.1, 0.4, 46], [2.3, 0.65, 46], [2.85, 0.65, 46], [3.45, 0.6, 46]] },
+      { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.2, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
+        slots: [[6.45, 0.22, 91], [6.9, 0.22, 91], [7.35, 0.22, 91]] },
+      { id: 'bed', name: 'ベッド', soft: true, art: 'f_bed', x: 5.9, y: 0, w: 2.0, d: 3.0, h: 24, color: 0xf2b8c0, mode: 'on',
+        uv: [[0.637, 0.286], [0.754, 0.334], [0.503, 0.401], [0.637, 0.458]],
+        slots: [[6.7, 0.6, 30], [7.3, 0.6, 30], [6.6, 1.3, 28], [7.3, 1.4, 28]] },
+      // 床
+      { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.7, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
+      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, art: 'f_cattower', artScale: 1.45, x: 6.7, y: 6.4, w: 1.0, d: 1.0, h: 110, color: 0xe8d8b8, mode: 'on', placeScale: 0.55,
+        uv: [[0.633, 0.125], [0.339, 0.389], [0.296, 0.822]],
+        slots: [[7.2, 6.9, 100], [7.0, 6.7, 60], [7.2, 7.0, 10]] },
+      // 夏服をしまう衣装ケース（ふたが開いたまま置いてある）。入れると「半分」→ 全部でふたが閉まる
+      { id: 'summercase', name: '衣装ケース（夏服）', art: 'box_case_open', x: 4.6, y: 4.9, w: 1.3, d: 0.8, h: 26, color: 0xdfe7ea, mode: 'pile',
+        fillArt: { half: 'box_case_half', full: 'box_case_half', closed: 'box_case' } },
+    ],
+    boxes: [
+      { id: 'cardboard', name: '秋服と学校の物の段ボール', kind: 'cardboard', art: 'box_cardboard', x: 2.4, y: 6.3, w: 1.0, d: 1.0, h: 32 },
+    ],
+    decor: [
+      { key: 'd_plant', x: 4.75, y: 0.4, z: 0, w: 32 },
+      { key: 'd_clock', x: 0.02, y: 3.45, z: 114, w: 24, wall: true, flip: true },
+      { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
     ],
     items: [
+      // 本棚（7）：教科書・ドリルは背表紙を前に、絵本は表紙を前に
       { e: '📗', img: 'it2_textbook_jp', to: 'shelf', book: 'spine', color: 0x6aa86a }, { e: '📘', img: 'it2_textbook_math', to: 'shelf', book: 'spine', color: 0x4a86c8 },
-      { e: '📙', img: 'it2_zukan', to: 'shelf', book: 'spine', color: 0xe39a3c }, { e: '📕', img: 'it_book_red', to: 'shelf', book: 'face', color: 0xd9534f },
-      { e: '✏️', img: 'it2_pencilcase', to: 'desk', size: 40 }, { e: '📓', img: 'it2_notebook', to: 'desk', size: 40 }, { e: '🖍️', img: 'it2_colorpencils', to: 'desk' },
-      { e: '🎒', img: 'it2_randoseru', to: 'hook', size: 52 }, { e: '🧢', img: 'it2_hat', to: 'hook', size: 40 }, { e: '🎽', img: 'it2_gymbag', to: 'hook', size: 42 },
+      { e: '📒', img: 'it2_textbook_sci', to: 'shelf', book: 'spine', color: 0xe8d070, box: 'cardboard' }, { e: '📕', img: 'it2_drill', to: 'shelf', book: 'spine', color: 0xe8a0b0, box: 'cardboard' },
+      { e: '📙', img: 'it2_zukan', to: 'shelf', book: 'spine', color: 0xe39a3c },
+      { e: '📕', img: 'it_book_red', to: 'shelf', book: 'face', color: 0xd9534f }, { e: '📒', img: 'it1_book_yellow', to: 'shelf', book: 'face', color: 0xf0c040 },
+      // 学習机：引き出し（4）・机の上に重ねる（2）
+      { e: '✏️', img: 'it2_pencilcase', to: 'desk', inDrawer: true, size: 40 }, { e: '🖍️', img: 'it2_colorpencils', to: 'desk', inDrawer: true },
+      { e: '📗', img: 'it2_renrakucho', to: 'desk', inDrawer: true, size: 32, box: 'cardboard' }, { e: '⬜', img: 'it2_eraser', to: 'desk', inDrawer: true, size: 24, box: 'cardboard' },
+      { e: '📓', img: 'it2_notebook', to: 'desk', spot: 0, size: 40 }, { e: '🖼️', img: 'it2_drawing', to: 'desk', spot: 0, size: 42 },
+      // フック（4）
+      { e: '🎒', img: 'it2_randoseru', to: 'hook', size: 52 }, { e: '🧢', img: 'it2_hat', to: 'hook', size: 40 },
+      { e: '👝', img: 'it2_lunchbag', to: 'hook', size: 36, box: 'cardboard' }, { e: '🎽', img: 'it2_gymbag', to: 'hook', size: 42 },
+      // 衣装ケース＝夏服をしまう（6）
+      { e: '👕', img: 'it2_summer_tee', to: 'summercase', size: 38 }, { e: '👗', img: 'it2_summer_dress', to: 'summercase', size: 42 },
+      { e: '👒', img: 'it2_strawhat', to: 'summercase', size: 44 }, { e: '🩱', img: 'it2_swimsuit', to: 'summercase', size: 34 },
+      { e: '🩳', img: 'it2_summer_shorts', to: 'summercase', size: 36 }, { e: '👘', img: 'it2_yukata', to: 'summercase', size: 44 },
+      // タンス（6）
       { e: '👕', img: 'it2_pajamas', to: 'tansu', color: 0xf2c4d0, slot: 2 }, { e: '👗', img: 'it2_skirt', to: 'tansu', color: 0x9a6fb0, slot: 1 },
-      { e: '🧦', img: 'it_socks', to: 'tansu', color: 0xeeeeee, slot: 0 }, { e: '🧥', img: 'it2_cardigan', to: 'tansu', color: 0xd9a35a, slot: 2 },
+      { e: '👕', img: 'it2_longtee', to: 'tansu', color: 0xc8c8c8, slot: 1, box: 'cardboard' }, { e: '🧦', img: 'it_socks', to: 'tansu', color: 0xeeeeee, slot: 0 },
+      { e: '🧦', img: 'it1_tights', to: 'tansu', color: 0xe8e0f0, slot: 0 }, { e: '🧣', img: 'it1_hanky', to: 'tansu', color: 0xf0c0c8, slot: 0 },
+      // ハンガー（2）：上着
+      { e: '🧥', img: 'it2_cardigan', to: 'hanger', hang: true, size: 46 }, { e: '🧥', img: 'it2_jacket', to: 'hanger', hang: true, size: 48, box: 'cardboard' },
+      // 洗濯かご（3）
+      { e: '👕', img: 'it2_gym_used', to: 'basket', size: 42 }, { e: '🧦', img: 'it2_dirtysocks', to: 'basket', size: 30 }, { e: '🛁', img: 'it1_bathtowel', to: 'basket', size: 44 },
+      // ごみ箱（4）
+      { e: '📄', img: 'it2_printball', to: 'trash', size: 28 }, { e: '🍬', img: 'it2_snackbag', to: 'trash', size: 30 },
+      { e: '✏️', img: 'it2_brokenpencil', to: 'trash', size: 26 }, { e: '🧻', img: 'it1_tissuebox', to: 'trash', size: 34 },
+      // おもちゃ箱（6）
       { e: '🪢', img: 'it2_jumprope', to: 'toybox', size: 40 }, { e: '🪀', img: 'it2_yoyo', to: 'toybox', size: 34 }, { e: '🪆', img: 'it2_doll', to: 'toybox', size: 42 },
-      { e: '🃏', img: 'it2_cards', to: 'toybox', size: 36 },
-      { e: '🧸', img: 'it_teddy', to: 'bed', size: 46 },
-      { e: '🐭', img: 'it2_mousetoy', to: 'tower', size: 34 },
+      { e: '🃏', img: 'it2_cards', to: 'toybox', size: 36 }, { e: '🎯', img: 'it2_kendama', to: 'toybox', size: 38, box: 'cardboard' }, { e: '🧱', img: 'it_blocks', to: 'toybox' },
+      // ベッド（2）
+      { e: '🧸', img: 'it_teddy', to: 'bed', size: 46 }, { e: '🐰', img: 'it_bunny', to: 'bed', size: 46 },
+      // キャットタワー（3）：ミケのおもちゃ
+      { e: '🐭', img: 'it2_mousetoy', to: 'tower', size: 34 }, { e: '🪶', img: 'it2_cattoy', to: 'tower', size: 40 }, { e: '🔔', img: 'it1_bellball', to: 'tower', size: 28 },
+      // 壁の棚（3）
+      { e: '🌰', img: 'it2_acorns', to: 'wallshelf', size: 34 }, { e: '🎵', img: 'it1_musicbox', to: 'wallshelf', size: 34 }, { e: '🐷', img: 'it1_piggybank', to: 'wallshelf', size: 34 },
+      // 思い出の品
       { e: '🎁', img: 'it2_whisker', memory: true, name: 'ミケのひげ',
         text: 'ミケのひげが一本、落ちていた。\nなんだかもったいなくて、\n小さな箱にしまっておいた。' },
     ],
@@ -198,6 +257,7 @@ const STAGE_LIST = [
 
 // 物の名前（持っているときに表示する）。絵の名前 → 名前。items に name があればそちらを使う
 const ITEM_NAMES = {
+  it2_textbook_sci: '理科の教科書', it2_drill: '漢字ドリル', it2_renrakucho: '連絡帳', it2_eraser: '消しゴム', it2_drawing: '図工でかいた絵', it2_lunchbag: '給食袋', it2_summer_tee: '半そでTシャツ', it2_summer_dress: '夏のワンピース', it2_strawhat: '麦わら帽子', it2_swimsuit: '水着', it2_summer_shorts: '短パン', it2_yukata: 'ゆかた', it2_longtee: '長そでシャツ', it2_jacket: '秋のジャンパー', it2_gym_used: '着た体操服', it2_dirtysocks: 'よごれたくつ下', it2_printball: 'くしゃくしゃのプリント', it2_snackbag: 'お菓子の袋', it2_brokenpencil: '折れた色えんぴつ', it2_kendama: 'けん玉', it2_cattoy: 'ねこじゃらし', it2_acorns: 'どんぐりのびん',
   it1_bathtowel: 'バスタオル', it1_bellball: 'すずのボール', it1_blouse: 'ブラウス', it1_book_pink: 'ピンクの絵本',
   it1_book_purple: 'むらさきの絵本', it1_book_yellow: '黄色い絵本', it1_candy: 'おかしの袋', it1_cardigan: 'カーディガン',
   it1_coat: '春のコート', it1_dino: 'きょうりゅう', it1_dirtyshirt: '着たシャツ', it1_dog: 'いぬのぬいぐるみ',
