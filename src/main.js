@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -59,7 +59,7 @@ class RoomScene extends Phaser.Scene {
     this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
     const want = +(sessionStorage.getItem('okatazuke_play') || Progress.current());
     sessionStorage.removeItem('okatazuke_play');
-    this.stage = STAGES.find((x) => x.id === want) || STAGES[0];
+    this.stage = STAGES.find((x) => x.id === want && Progress.playable(x.id)) || STAGES.find((x) => x.id === Progress.current()) || STAGES[0];
     lastStage = this.stage.id;
     setRoomSize(this.stage.room.w || 6, this.stage.room.d || 6);
     window.__scene = this; // 動作確認用
@@ -1226,7 +1226,7 @@ class RoomScene extends Phaser.Scene {
       this.sceneImg('endImg', this.stage.endingImg);
       const next = Progress.clear(this.stage.id, img);
       $('btnNext').style.display = next ? '' : 'none';
-      $('nextNote').textContent = next ? '' : (this.stage.id < STAGE_LIST.length ? 'つぎのお話は、ただいま準備中です' : '');
+      $('nextNote').textContent = next ? '' : (this.stage.id < STAGE_LIST.length ? `ステージ${this.stage.id + 1}を作成中です。\nできあがるまで、まっててね` : '');
       this.time.delayedCall(500, () => $('ending').classList.add('show'));
     });
   }
@@ -1373,12 +1373,26 @@ const Save = (() => {
 })();
 
 // ---------- 進み具合 ----------
+// 開発モード：作成中のステージも遊べる（?dev=hidamari で入る、?dev=0 で出る。その端末に覚える）
+const DEV = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('dev');
+    if (q === 'hidamari') localStorage.setItem('okatazuke_dev', '1');
+    if (q === '0') localStorage.removeItem('okatazuke_dev');
+    return localStorage.getItem('okatazuke_dev') === '1';
+  } catch (e) { return false; }
+})();
+// 公開されているか（作成中のステージは開発モードでだけ遊べる）
+const isPublished = (id) => DEV || id <= PUBLISHED_UPTO;
+// いま遊べるいちばん先のステージ
+const maxPlayable = () => Math.max(1, ...STAGES.filter((x) => isPublished(x.id)).map((x) => x.id));
+
 const Progress = {
-  current: () => Save.get('current') || 1,
+  current: () => Math.min(Save.get('current') || 1, maxPlayable()), // 作成中のステージは「つづきから」にしない
   setCurrent: (id) => Save.set('current', id),
   cleared: () => Save.get('cleared') || [],
   isCleared: (id) => (Save.get('cleared') || []).includes(id),
-  playable: (id) => STAGES.some((x) => x.id === id), // 中身ができているか
+  playable: (id) => STAGES.some((x) => x.id === id) && isPublished(id), // 中身ができていて、公開されているか
   unlocked: (id) => id === 1 || Progress.isCleared(id) || Progress.isCleared(id - 1),
   // クリアを記録し、つぎに遊べるステージがあれば「いま」をそこへ進める（返り値：つぎのステージ）
   clear(id, img) {
@@ -1409,10 +1423,11 @@ function makeThumb(img, cb) {
 const Album = {
   open() {
     const thumbs = Save.get('thumbs') || {}, cur = Progress.current();
+    $('albumNote').textContent = `いまはステージ${maxPlayable()}まで遊べます` + (DEV ? '（開発モード）' : '');
     $('albumList').innerHTML = STAGE_LIST.map((s) => {
       const done = Progress.isCleared(s.id), open = Progress.unlocked(s.id), ready = Progress.playable(s.id);
       const can = open && ready;
-      const st = done ? 'クリア' : !ready ? '準備中' : !open ? '🔒' : s.id === cur ? 'いまここ' : '';
+      const st = done ? 'クリア' : !ready ? '作成中' : !open ? '🔒' : s.id === cur ? 'いまここ' : '';
       const th = thumbs[s.id] ? `style="background-image:url(${thumbs[s.id]})"` : '';
       const name = open ? `${s.title}　${s.room}` : '？？？';
       return `<div class="srow ${done ? 'done' : ''} ${can ? 'tap' : 'lock'}" data-id="${s.id}" data-can="${can ? 1 : 0}">
@@ -1503,7 +1518,8 @@ const Title = (() => {
     ready(sc) {
       scene = sc;
       dust();
-      $('verText').textContent = 'ver. ' + VERSION;
+      $('verText').textContent = 'ver. ' + VERSION + (DEV ? '　開発モード' : '');
+      $('availNote').textContent = `いまはステージ${maxPlayable()}まで遊べます`;
       // クソゲーパーティ（汚部屋おかたづけの「ひとりでプレイ」）から来たときは、もどるボタンを出す
       // ?back=<もどる先>。night-lab の https のページだけ受け付ける（ほかのサイトへは飛ばさない）
       try {
