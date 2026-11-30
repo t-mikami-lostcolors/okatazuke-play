@@ -688,5 +688,25 @@
   "file": "it1_holesocks.png",
   "w": 268,
   "h": 221
+ },
+ "f_toybox_half": {
+  "file": "f_toybox_half.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_toybox_full": {
+  "file": "f_toybox_full.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_toybox_closed": {
+  "file": "f_toybox_closed.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_desk_open": {
+  "file": "f_desk_open.png",
+  "w": 768,
+  "h": 768
  }
 }
