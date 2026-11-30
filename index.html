@@ -42,7 +42,7 @@
   .opt { display: inline-flex; align-items: center; gap: 4px; margin-right: 14px; font-size: 15px; }
   .opt input { accent-color: #c98f6a; }
   #splash, #title { background: rgba(250, 245, 238, .78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 15; overflow: hidden; }
-  #splash .tap { font-size: 15px; letter-spacing: .2em; }
+  #splash .tap { font-size: 15px; letter-spacing: .2em; white-space: pre-line; text-align: center; }
   #splash .hint { font-size: 11px; color: #b09a82; margin-top: 10px; }
   #title .logo { margin: -40px 0 56px; animation: rise 1.6s ease both; }
   #title .sub { font-size: 12px; letter-spacing: .25em; color: #b09a82; margin-bottom: 12px; }
@@ -94,7 +94,7 @@
 <!-- タップしてはじめる（音を鳴らすには一度タップが必要） -->
 <div id="splash" class="overlay show">
   <div class="dust" aria-hidden="true"></div>
-  <div class="tap">タップしてはじめる</div>
+  <div class="tap" id="splashTap">よみこみ中…</div>
   <div class="hint">音が出ます</div>
 </div>
 
@@ -122,7 +122,7 @@
   <img id="introImg" class="scene" alt="">
   <div class="title" id="introTitle"></div>
   <div class="story" id="introStory"></div>
-  <div class="tap">タップしてはじめる</div>
+  <div class="tap" id="splashTap">よみこみ中…</div>
 </div>
 
 <div id="memory" class="overlay">

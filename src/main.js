@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.4.4';
+const VERSION = '0.4.5';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -49,6 +49,8 @@ class RoomScene extends Phaser.Scene {
 
   preload() {
     Object.entries(ART).forEach(([k, v]) => this.load.image('art_' + k, 'assets/art/' + v.file));
+    // 読み込みのようすをはじめの画面に出す（無反応に見えないように）
+    this.load.on('progress', (v) => { if (!Title.isReady()) $('splashTap').textContent = `よみこみ中…　${Math.round(v * 100)}%` + (window.__wantStart ? '\nもうすぐ始まります' : ''); });
   }
 
   create() {
@@ -1461,6 +1463,7 @@ $('bdClose').onclick = () => { Sound.play('ui_tap'); $('boxDetail').classList.re
 
 // ---------- タイトル画面 ----------
 const Title = (() => {
+  let readyNow = false;
   let scene = null;
   const dust = () => document.querySelectorAll('.dust').forEach((el) => {
     for (let i = 0; i < 18; i++) {
@@ -1491,6 +1494,7 @@ const Title = (() => {
     setTimeout(() => scene.showIntro(), 400);
   }
   return {
+    isReady: () => readyNow,
     ready(sc) {
       scene = sc;
       dust();
@@ -1501,7 +1505,10 @@ const Title = (() => {
         scene.showIntro();
         return;
       }
+      readyNow = true;
+      $('splashTap').textContent = 'タップしてはじめる';
       $('splash').onclick = () => { Sound.unlock(); Sound.play('page'); showTitle(); };
+      if (window.__wantStart) { Sound.play('page'); showTitle(); } // 読み込み中にタップしていたら、そのまま進む
       $('btnContinue').onclick = start;
       $('btnNew').onclick = () => {
         if (Save.get('started') && !confirm('はじめからにすると、今までの記録（おもいで箱の中身も）が消えます。よいですか？')) return;
@@ -1561,3 +1568,11 @@ fetch('assets/art/art.json', { cache: 'no-cache' })
   .then((r) => (r.ok ? r.json() : {}))
   .catch(() => ({}))
   .then((j) => { ART = j || {}; startGame(); });
+
+// 読み込みが終わる前にタップしたとき：音を使えるようにしておき、読み込みが終わったらそのまま始める
+$('splash').onclick = () => {
+  if (Title.isReady()) return;
+  window.__wantStart = true;
+  try { Sound.unlock(); } catch (e) { /* 音の準備ができなくても進める */ }
+  $('splashTap').textContent = 'よみこみ中…　もうすぐ始まります';
+};
