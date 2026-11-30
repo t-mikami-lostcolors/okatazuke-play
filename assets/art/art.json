@@ -623,5 +623,65 @@
   "file": "it1_cardigan_hang.png",
   "w": 408,
   "h": 398
+ },
+ "it_book_red_face": {
+  "file": "it_book_red_face.png",
+  "w": 292,
+  "h": 348
+ },
+ "it_book_blue_face": {
+  "file": "it_book_blue_face.png",
+  "w": 283,
+  "h": 348
+ },
+ "it_book_green_face": {
+  "file": "it_book_green_face.png",
+  "w": 305,
+  "h": 348
+ },
+ "it1_book_yellow_face": {
+  "file": "it1_book_yellow_face.png",
+  "w": 289,
+  "h": 348
+ },
+ "it1_book_pink_face": {
+  "file": "it1_book_pink_face.png",
+  "w": 267,
+  "h": 348
+ },
+ "it1_book_purple_face": {
+  "file": "it1_book_purple_face.png",
+  "w": 270,
+  "h": 348
+ },
+ "it2_textbook_jp_spine": {
+  "file": "it2_textbook_jp_spine.png",
+  "w": 179,
+  "h": 348
+ },
+ "it2_textbook_math_spine": {
+  "file": "it2_textbook_math_spine.png",
+  "w": 218,
+  "h": 348
+ },
+ "it2_zukan_spine": {
+  "file": "it2_zukan_spine.png",
+  "w": 230,
+  "h": 348
+ },
+ "it3_album_spine": {
+  "file": "it3_album_spine.png",
+  "w": 216,
+  "h": 348
+ },
+ "it3_cookbook_spine": {
+  "file": "it3_cookbook_spine.png",
+  "w": 230,
+  "h": 348
+ },
+ "it3_zukan_spine": {
+  "file": "it3_zukan_spine.png",
+  "w": 227,
+  "h": 348
  }
 }
