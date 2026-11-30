@@ -858,5 +858,10 @@
   "file": "it2_jacket_hang.png",
   "w": 403,
   "h": 408
+ },
+ "f_corkboard": {
+  "file": "f_corkboard.png",
+  "w": 768,
+  "h": 768
  }
 }
