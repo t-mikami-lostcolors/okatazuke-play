@@ -608,5 +608,20 @@
   "file": "it1_bellball.png",
   "w": 228,
   "h": 226
+ },
+ "it_dress_hang": {
+  "file": "it_dress_hang.png",
+  "w": 383,
+  "h": 408
+ },
+ "it1_coat_hang": {
+  "file": "it1_coat_hang.png",
+  "w": 392,
+  "h": 408
+ },
+ "it1_cardigan_hang": {
+  "file": "it1_cardigan_hang.png",
+  "w": 408,
+  "h": 398
  }
 }

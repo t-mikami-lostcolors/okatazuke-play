@@ -21,7 +21,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.3.1';
+const VERSION = '0.3.2';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -697,7 +697,7 @@ class RoomScene extends Phaser.Scene {
         if (has) {
           const nx = neckX(this, hk); // えりの位置（いちばん上の部分の横の位置）に合わせて掛ける
           t.setTexture(hk).setOrigin(f.flip ? 1 - nx.u : nx.u, nx.v).setFlipX(!!f.flip);
-          const k = hw * 1.25 / t.width;
+          const k = hw * 1.02 / t.width;
           t.setScale(k);
         } else { // まだ掛けた姿の絵が無いとき：たたんだ絵を細くして、つるす
           t.setOrigin(0.5, 0.06);
