@@ -16,7 +16,18 @@ const Sound = (() => {
   let ctx = null;
   const buf = {};
   const SFX_NAMES = ['pick', 'drop_floor', 'place_wood', 'place_soft', 'book_in', 'drawer_open', 'drawer_close', 'cloth_in',
-    'toy_in', 'box_open', 'box_fold', 'wrong', 'sparkle', 'meow_kitten', 'meow_happy', 'purr', 'memory_open', 'keep', 'letgo', 'clear', 'page', 'ui_tap'];
+    'toy_in', 'box_open', 'box_fold', 'wrong', 'sparkle', 'meow_kitten', 'meow_happy', 'purr', 'memory_open', 'keep', 'letgo', 'clear', 'page', 'ui_tap',
+    // 物の素材・しまう先ごとの音（2026-12-01 見直し）
+    'pick_cloth', 'pick_soft', 'pick_paper', 'pick_hard', 'pick_bell', 'drop_soft',
+    'put_cloth', 'put_paper', 'put_glass', 'put_ceramic', 'put_metal', 'bell_put',
+    'in_trash', 'in_trash_paper', 'in_basket', 'in_drawer_small', 'toy_soft_in',
+    'hang_hanger', 'hang_hook', 'hang_heavy', 'book_lean', 'pin_board', 'lid_close', 'case_open', 'case_close'];
+  // 新しい音がまだ無いときに、代わりに鳴らす今ある音
+  const FALLBACK = { pick_cloth: 'pick', pick_soft: 'pick', pick_paper: 'pick', pick_hard: 'pick', pick_bell: 'pick', drop_soft: 'place_soft',
+    put_cloth: 'cloth_in', put_paper: 'page', put_glass: 'place_wood', put_ceramic: 'place_wood', put_metal: 'place_wood', bell_put: 'place_wood',
+    in_trash: 'drop_floor', in_trash_paper: 'drop_floor', in_basket: 'cloth_in', in_drawer_small: 'drawer_close', toy_soft_in: 'place_soft',
+    hang_hanger: 'cloth_in', hang_hook: 'place_soft', hang_heavy: 'place_soft', book_lean: 'book_in', pin_board: 'place_wood',
+    lid_close: 'drawer_close', case_open: 'box_open', case_close: 'drawer_close' };
 
   function ac() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -76,6 +87,7 @@ const Sound = (() => {
 
   function play(n, vol = 1) {
     if (playFile(n, vol)) return;
+    if (FALLBACK[n]) return play(FALLBACK[n], vol);
     const s = synth[n] || (alias[n] && synth[alias[n]]);
     if (s) s();
   }

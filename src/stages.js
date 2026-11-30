@@ -289,3 +289,14 @@ const ITEM_NAMES = {
   it_crayons: 'クレヨン', it_dress: 'ワンピース', it1_holesocks: '穴のあいたくつ下', it_pencil: 'えんぴつ', it_socks: 'くつ下',
   it_teddy: 'くまのぬいぐるみ', it_tshirt: 'Tシャツ', it_yarn: '毛糸玉',
 };
+
+// 物の素材（効果音を選ぶのに使う）。ここに無い物は、しまう先から決める（タンス・ハンガー・洗濯かご→布、ベッド→やわらかい、本棚→本、ほか→かたい物）
+// cloth 布／soft ぬいぐるみ・やわらかい物／paper 紙／book 本／hard プラ・木のかたい物／glass ガラス／ceramic 陶器／metal 金属／bell 鈴
+const ITEM_MAT = {
+  it1_hat: 'cloth', it1_pochette: 'cloth', it2_hat: 'cloth', it2_lunchbag: 'cloth', it2_gymbag: 'cloth', it2_strawhat: 'cloth',
+  it_teddy: 'soft', it_bunny: 'soft', it1_panda: 'soft', it1_dog: 'soft', it1_dino: 'soft', it2_doll: 'soft', it2_mousetoy: 'soft', it2_cattoy: 'soft', it_yarn: 'soft',
+  it_towel: 'cloth', it1_holesocks: 'cloth',
+  it1_paperball: 'paper', it2_printball: 'paper', it1_candy: 'paper', it2_snackbag: 'paper', it1_tissuebox: 'paper',
+  it1_origami: 'paper', it1_sketchbook: 'paper', it2_drawing: 'paper', it2_renrakucho: 'paper', it2_notebook: 'paper', it2_cards: 'paper',
+  it1_snowglobe: 'glass', it2_acorns: 'glass', it1_piggybank: 'ceramic', it1_scissors: 'metal', it1_xylophone: 'metal', it1_bellball: 'bell',
+};

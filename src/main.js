@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.5.9';
+const VERSION = '0.6.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -443,7 +443,7 @@ class RoomScene extends Phaser.Scene {
   openBox(box) {
     box.opened = true;
     box.hop.remove();
-    Sound.play('box_open');
+    Sound.play(box.kind === 'case' ? 'case_open' : 'box_open');
     if (hasArt(box.art + '_open')) box.img.setTexture('art_' + box.art + '_open');
     else { // ふたが開いた形（中を暗く）
       box.g.fillStyle(0x3a2a1c, 0.55).fillPoints([P(box.x + 0.06, box.y + 0.06, box.h), P(box.x + box.w - 0.06, box.y + 0.06, box.h), P(box.x + box.w - 0.06, box.y + box.d - 0.06, box.h), P(box.x + 0.06, box.y + box.d - 0.06, box.h)], true);
@@ -472,7 +472,7 @@ class RoomScene extends Phaser.Scene {
     });
     // 空になった箱はたたんで片付く
     this.time.delayedCall(700 + inBox.length * 110, () => {
-      Sound.play('box_fold');
+      Sound.play(box.kind === 'case' ? 'case_close' : 'box_fold');
       this.tweens.add({ targets: box.c, alpha: 0, y: '+=8', duration: 420, ease: 'Quad.in', onComplete: () => box.c.destroy() });
       this.sparkle(box.top.x, box.top.y);
     });
@@ -597,7 +597,7 @@ class RoomScene extends Phaser.Scene {
     const t = f.top;
     this.tweens.add({ targets: item.c, x: t.x, y: t.y + 18, scale: 0.4, alpha: 0, duration: 260, ease: 'Quad.in',
       onComplete: () => {
-        item.c.setVisible(false); Sound.play('cloth_in'); this.sparkle(t.x, t.y + 10);
+        item.c.setVisible(false); Sound.play(putSnd(item, f)); this.sparkle(t.x, t.y + 10);
         this.time.delayedCall(450, () => { if (this.artOpenF !== f) this.artOpen(f, false); this.bounce(f); });
       } });
     this.countDown();
@@ -610,14 +610,14 @@ class RoomScene extends Phaser.Scene {
     const r = f.filled / total;
     this.tweens.add({ targets: item.c, x: t.x, y: t.y + 10, scale: 0.35, alpha: 0, duration: 280, ease: 'Quad.in',
       onComplete: () => {
-        item.c.setVisible(false); Sound.play('toy_in'); this.sparkle(t.x, t.y + 6);
+        item.c.setVisible(false); Sound.play(putSnd(item, f)); this.sparkle(t.x, t.y + 6);
         // 絵の名前：fillArt があればそれ（例：衣装ケース）、無ければ <家具の絵>_half／_full／_closed
         const fa = f.fillArt || { half: f.art + '_half', full: f.art + '_full', closed: f.art + '_closed' };
         const key = r >= 0.75 ? fa.full : r >= 0.3 ? fa.half : null;
         if (key && this.textures.exists('art_' + key)) f.img.setTexture('art_' + key);
         this.bounce(f);
         if (r >= 1 && this.textures.exists('art_' + fa.closed)) {
-          this.time.delayedCall(550, () => { f.img.setTexture('art_' + fa.closed); Sound.play('box_fold', 0.8); this.bounce(f); this.sparkle(t.x, t.y); });
+          this.time.delayedCall(550, () => { f.img.setTexture('art_' + fa.closed); Sound.play(lidSnd(f), 0.9); this.bounce(f); this.sparkle(t.x, t.y); });
         }
       } });
     this.countDown();
@@ -631,7 +631,7 @@ class RoomScene extends Phaser.Scene {
     item.t.setAngle(Phaser.Math.Between(-15, 15));
     this.tweens.add({ targets: item.c, x: p.x, y: p.y - 26, scale: f.placeScale || 0.55, duration: 180, ease: 'Quad.out',
       onComplete: () => this.tweens.add({ targets: item.c, y: p.y, duration: 160, ease: 'Bounce.out',
-        onComplete: () => { f.parts.push(item.c); Sound.play('toy_in'); this.bounce(f); this.sparkle(p.x, p.y - 10); } }) });
+        onComplete: () => { f.parts.push(item.c); Sound.play(putSnd(item, f)); this.bounce(f); this.sparkle(p.x, p.y - 10); } }) });
     this.countDown();
   }
 
@@ -694,7 +694,7 @@ class RoomScene extends Phaser.Scene {
       c.item.t.setAngle(0);
       this.tweens.add({ targets: c, scale: 1.15, duration: 120 });
       c.item.shadow.setPosition(0, LIFT * 0.4).setAlpha(0.6);
-      Sound.pick();
+      Sound.play(pickSnd(c.item));
       this.hint.setAlpha(0);
       this.showHeld();
     });
@@ -722,7 +722,7 @@ class RoomScene extends Phaser.Scene {
         this.tweens.add({ targets: c, x: c.from.x, y: c.from.y, duration: 380, ease: 'Back.out', onComplete: () => c.setDepth(c.y + 1) });
         this.say(`${f.name}じゃないみたい`);
       } else if (Phaser.Geom.Polygon.Contains(this.floorPoly, c.x, c.y)) {
-        Sound.drop(); c.setDepth(c.y + 1);
+        Sound.play(dropSnd(c.item)); c.setDepth(c.y + 1);
       } else {
         this.tweens.add({ targets: c, x: c.from.x, y: c.from.y, duration: 300, ease: 'Quad.out', onComplete: () => c.setDepth(c.y + 1) });
       }
@@ -796,7 +796,7 @@ class RoomScene extends Phaser.Scene {
       if (f.isArt) item.t.setAngle(0);
       if (f.pin && hasArt(item.img)) { // 壁に貼る物（コルクボードの絵など）
         this.pinToWall(item, f, p);
-        this.tweens.add({ targets: c, x: p.x, y: p.y, duration: 240, ease: 'Back.out', onComplete: () => { this.sparkle(p.x, p.y); Sound.play('place_soft'); } });
+        this.tweens.add({ targets: c, x: p.x, y: p.y, duration: 240, ease: 'Back.out', onComplete: () => { this.sparkle(p.x, p.y); Sound.play(putSnd(item, f)); } });
         this.countDown();
         return;
       }
@@ -804,7 +804,7 @@ class RoomScene extends Phaser.Scene {
         item.t.setOrigin(0.5, 0.08); item.shadow.setVisible(false);
       }
       this.tweens.add({ targets: c, x: p.x, y: p.y, scale: f.placeScale || 0.72, duration: 260, ease: 'Back.out',
-        onComplete: () => { this.sparkle(p.x, p.y - 12); Sound.play(f.soft ? 'place_soft' : 'place_wood'); } });
+        onComplete: () => { this.sparkle(p.x, p.y - 12); Sound.play(putSnd(item, f)); } });
       if (f.catRest) this.catTo(p, true); // ねこベッド・キャットタワーにおもちゃを置くと、ミケがそこへ行く
     }
     this.countDown();
@@ -825,7 +825,7 @@ class RoomScene extends Phaser.Scene {
         t.setScale(bh / t.height);
         c.setPosition(p.x, p.y - 6).setScale(1).setDepth(f.c.depth + 1 + u[1] * 0.1 + u[0] * 0.01);
         this.tweens.add({ targets: c, y: p.y, duration: 160, ease: 'Bounce.out' });
-        this.sparkle(p.x, p.y - bh * 0.6); Sound.play('book_in');
+        this.sparkle(p.x, p.y - bh * 0.6); Sound.play(putSnd(item, f));
       } });
     this.countDown();
   }
@@ -845,7 +845,7 @@ class RoomScene extends Phaser.Scene {
         t.setAngle(0).setPosition((f.flip ? 1 : -1) * hw * 0.1, hw * 0.04);
         c.setPosition(p.x, p.y).setScale(1).setDepth(f.c.depth + 0.5 + u[1]);
         this.tweens.add({ targets: t, angle: { from: f.flip ? -9 : 9, to: 0 }, duration: 900, ease: 'Elastic.out' });
-        this.sparkle(p.x, p.y + hw * 0.4); Sound.play('cloth_in');
+        this.sparkle(p.x, p.y + hw * 0.4); Sound.play(putSnd(item, f));
       } });
     this.countDown();
   }
@@ -916,7 +916,7 @@ class RoomScene extends Phaser.Scene {
           item.c.setVisible(false);
           d.contents.push(item.color);
           this.drawDrawer(f, d);
-          Sound.play('cloth_in'); this.sparkle(p.x, p.y - 6);
+          Sound.play(putSnd(item, f)); this.sparkle(p.x, p.y - 6);
           this.time.delayedCall(420, () => this.moveDrawer(f, d, 0, 200, () => { Sound.play('drawer_close'); this.bounce(f); }));
         } });
     };
@@ -934,7 +934,7 @@ class RoomScene extends Phaser.Scene {
     item.t.setAngle(Phaser.Math.Between(-20, 20) * (hasArt(item.img) ? 0.4 : 1));
     this.tweens.add({ targets: item.c, x: p.x, y: ty - 26, scale: 0.62, duration: 180, ease: 'Quad.out',
       onComplete: () => this.tweens.add({ targets: item.c, y: ty, duration: 160, ease: 'Bounce.out',
-        onComplete: () => { f.parts.push(item.c); Sound.play('toy_in'); this.bounce(f); this.sparkle(p.x, p.y - 14); } }) });
+        onComplete: () => { f.parts.push(item.c); Sound.play(putSnd(item, f)); this.bounce(f); this.sparkle(p.x, p.y - 14); } }) });
     this.countDown();
   }
 
@@ -1289,6 +1289,43 @@ function uvToWorld(f, u, v) {
   if (m.flip) px = m.tw - px;
   return { x: m.ox + px * m.k, y: m.oy + py * m.k };
 }
+
+// ---------- 効果音の選び方 ----------
+// 物の素材：items の mat → ITEM_MAT（絵の名前ごと）→ しまう先から決める
+function matOf(it) {
+  if (it.mat) return it.mat;
+  if (ITEM_MAT[it.img]) return ITEM_MAT[it.img];
+  if (it.book) return 'book';
+  return ({ tansu: 'cloth', hanger: 'cloth', basket: 'cloth', summercase: 'cloth', bed: 'soft', shelf: 'book' })[it.to] || 'hard';
+}
+// 持ち上げたときの音
+function pickSnd(it) {
+  const m = matOf(it);
+  return ({ cloth: 'pick_cloth', soft: 'pick_soft', paper: 'pick_paper', book: 'pick_paper', bell: 'pick_bell' })[m] || 'pick_hard';
+}
+// 床に置いたときの音
+function dropSnd(it) {
+  const m = matOf(it);
+  return (m === 'cloth' || m === 'soft') ? 'drop_soft' : m === 'paper' ? 'put_paper' : m === 'bell' ? 'bell_put' : 'drop_floor';
+}
+// しまったときの音（しまう先と素材で決める）
+function putSnd(it, f) {
+  const m = matOf(it), id = f.kind || f.id;
+  if (f.id === 'trash') return m === 'paper' ? 'in_trash_paper' : 'in_trash';
+  if (f.id === 'basket') return 'in_basket';
+  if (f.id === 'toybox') return m === 'soft' ? 'toy_soft_in' : 'toy_in';
+  if (f.hang || id === 'hanger') return it.hang ? 'hang_hanger' : (m === 'cloth' ? 'put_cloth' : 'place_wood');
+  if (f.pegs) return it.img === 'it2_randoseru' ? 'hang_heavy' : 'hang_hook';
+  if (f.pin) return 'pin_board';
+  if (m === 'bell') return 'bell_put';
+  if (f.mode === 'drawer' || f.id === 'summercase') return 'cloth_in';
+  if (it.inDrawer) return 'in_drawer_small';
+  if (it.book) return it.book === 'face' ? 'book_lean' : 'book_in';
+  if (f.soft) return 'place_soft';
+  return ({ cloth: 'put_cloth', soft: 'place_soft', paper: 'put_paper', glass: 'put_glass', ceramic: 'put_ceramic', metal: 'put_metal', bell: 'bell_put', book: 'book_in' })[m] || 'place_wood';
+}
+// ふたが閉まる音
+function lidSnd(f) { return f.id === 'summercase' ? 'case_close' : 'lid_close'; }
 
 // 物の名前（items の name → 絵の名前から ITEM_NAMES → 無ければ空）
 function itemName(it) { return it.name || ITEM_NAMES[it.img] || ''; }
