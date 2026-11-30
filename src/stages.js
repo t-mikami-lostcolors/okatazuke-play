@@ -23,7 +23,7 @@ const STAGES = [
         uv: [[0.218, 0.345], [0.436, 0.385], [0.218, 0.562], [0.436, 0.602], [0.218, 0.778], [0.436, 0.819]],
         slots: [[0.5, 0.7, 36], [0.5, 1.05, 36], [0.5, 1.4, 36], [0.5, 1.75, 36], [0.5, 0.8, 70], [0.5, 1.2, 70]] },
       { id: 'tansu', name: 'タンス', art: 'f_tansu', flip: true, x: 0, y: 2.9, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
-      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.4, w: 0.7, d: 1.6, h: 82, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
+      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.2, w: 0.85, d: 2.15, h: 110, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
         // hang：絵の中のハンガーの首の位置（服を掛ける）。uv：下の棚（ぼうし・ポシェット）
         hang: [[0.351, 0.178], [0.500, 0.217], [0.638, 0.237]],
         uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
