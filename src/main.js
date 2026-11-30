@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.5.4';
+const VERSION = '0.5.5';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -236,6 +236,7 @@ class RoomScene extends Phaser.Scene {
 
   makeFurniture(f) {
     if (hasArt(f.art)) return this.makeArtFurniture(f);
+    if (f.kind === 'board') return this.makeBoard(f);
     const g = this.add.graphics();
     const A = iso(f.x, f.y), B = iso(f.x + f.w, f.y), C = iso(f.x + f.w, f.y + f.d), D = iso(f.x, f.y + f.d);
     const prism = (a, b, c, d, h, col) => {
@@ -520,6 +521,38 @@ class RoomScene extends Phaser.Scene {
     $('btnSee').classList.toggle('on', on);
   }
 
+  // 右の壁のコルクボード（絵がまだ無いときの、手描きの仮の見た目）。x〜x+w、高さ z0〜z0+h の壁の面
+  makeBoard(f) {
+    // side 'L'：左の壁（y にそって f.y〜f.y+f.d）、無ければ右の壁（x にそって f.x〜f.x+f.w）
+    const L = f.side === 'L';
+    const q = L ? (t, z) => P(0.02, t, z) : (t, z) => P(t, 0.02, z);
+    if (L) f = { ...f, x: f.y, w: f.d, _y: f.y }; // 下の計算を共通にするため、左の壁では y を x として使う
+    const o = [q(f.x, f.z0 + f.h), q(f.x + f.w, f.z0 + f.h), q(f.x + f.w, f.z0), q(f.x, f.z0)];
+    const g = this.add.graphics();
+    g.fillStyle(0xb98d5e).fillPoints(o, true); // わく
+    const i = 0.07, ih = 5;
+    g.fillStyle(0xd6aa74).fillPoints([q(f.x + i, f.z0 + f.h - ih), q(f.x + f.w - i, f.z0 + f.h - ih), q(f.x + f.w - i, f.z0 + ih), q(f.x + i, f.z0 + ih)], true); // コルク
+    [[0.25, 0.75], [0.7, 0.3]].forEach(([u, v]) => { const p = q(f.x + f.w * u, f.z0 + f.h * v); g.fillStyle(0xe06060).fillCircle(p.x, p.y, 2); });
+    const c = this.add.container(0, 0, [g]).setDepth(-5);
+    const cx = o.reduce((a, p) => a + p.x, 0) / 4, cy = o.reduce((a, p) => a + p.y, 0) / 4, pad = 12;
+    const big = o.map((p) => { const dx = p.x - cx, dy = p.y - cy, l = Math.hypot(dx, dy) || 1; return { x: p.x + dx / l * pad, y: p.y + dy / l * pad }; });
+    const glow = this.add.graphics().setDepth(4000).setVisible(false);
+    glow.lineStyle(3, 0xffffff, 0.9).strokePoints(o, true);
+    const ff = L ? { ...f, x: 0, y: f._y, w: 0.1, d: f.w } : f;
+    return { ...ff, c, outline: o, poly: new Phaser.Geom.Polygon(big), glow, top: { x: cx, y: cy - 10 }, used: 0, parts: [c] };
+  }
+
+  // 壁に貼る：絵を壁の面に合わせて斜めにゆがめて貼る（右の壁 dir=1）
+  pinToWall(item, f, p) {
+    const sk = skewHang(this, 'art_' + item.img, f.side === 'L' ? -1 : 1, false);
+    const t = item.t;
+    t.setTexture(sk.key).setOrigin(0.5, 0.5).setAngle(0).setPosition(0, 0);
+    t.setScale((f.pinW || 40) / sk.w0);
+    item.shadow.setVisible(false);
+    item.c.setScale(1);
+    return p;
+  }
+
   // ---------- 絵の家具 ----------
   // 絵の透明でない範囲から、家具の置き場所（床の四角）の幅に合わせて縮め、いちばん下を床の手前の角にそろえる
   // flip：左の壁ぞいの家具は、右の壁向きに描いた絵を左右反転して使う
@@ -761,6 +794,12 @@ class RoomScene extends Phaser.Scene {
       f.used++;
       c.setDepth(f.c.depth + 1 + f.used * 0.01);
       if (f.isArt) item.t.setAngle(0);
+      if (f.pin && hasArt(item.img)) { // 壁に貼る物（コルクボードの絵など）
+        this.pinToWall(item, f, p);
+        this.tweens.add({ targets: c, x: p.x, y: p.y, duration: 240, ease: 'Back.out', onComplete: () => { this.sparkle(p.x, p.y); Sound.play('place_soft'); } });
+        this.countDown();
+        return;
+      }
       if (f.pegs) { // フック：物の上のはしをフックに掛けて、下にたらす
         item.t.setOrigin(0.5, 0.08); item.shadow.setVisible(false);
       }

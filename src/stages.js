@@ -134,24 +134,26 @@ const STAGES = [
         slots: [[2.1, 0.4, 46], [2.6, 0.45, 46], [3.1, 0.4, 46], [2.3, 0.65, 46], [2.85, 0.65, 46], [3.45, 0.6, 46]] },
       { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.2, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
         slots: [[6.45, 0.22, 91], [6.9, 0.22, 91], [7.35, 0.22, 91]] },
+      // コルクボード（左の壁、タンスの上）：図工でかいた絵を貼る
+      { id: 'board', name: 'コルクボード', kind: 'board', side: 'L', wall: true, x: 0, y: 2.9, w: 0.1, d: 1.1, h: 40, z0: 116, mode: 'on', pin: true, pinW: 40,
+        slots: [[0.02, 3.45, 136]] },
       { id: 'bed', name: 'ベッド', soft: true, art: 'f_bed', x: 5.9, y: 0, w: 2.0, d: 3.0, h: 24, color: 0xf2b8c0, mode: 'on',
         uv: [[0.637, 0.286], [0.754, 0.334], [0.503, 0.401], [0.637, 0.458]],
         slots: [[6.7, 0.6, 30], [7.3, 0.6, 30], [6.6, 1.3, 28], [7.3, 1.4, 28]] },
       // 床
       { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.7, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
-      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, art: 'f_cattower', artScale: 1.45, x: 6.7, y: 6.4, w: 1.0, d: 1.0, h: 110, color: 0xe8d8b8, mode: 'on', placeScale: 0.55,
+      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, art: 'f_cattower', artScale: 1.45, x: 6.9, y: 6.7, w: 1.0, d: 1.0, h: 110, color: 0xe8d8b8, mode: 'on', placeScale: 0.55,
         uv: [[0.633, 0.125], [0.339, 0.389], [0.296, 0.822]],
-        slots: [[7.2, 6.9, 100], [7.0, 6.7, 60], [7.2, 7.0, 10]] },
+        slots: [[7.4, 7.2, 100], [7.2, 7.0, 60], [7.4, 7.3, 10]] },
       // 夏服をしまう衣装ケース（ふたが開いたまま置いてある）。入れると「半分」→ 全部でふたが閉まる
-      { id: 'summercase', name: '衣装ケース（夏服）', art: 'box_case_open', x: 4.6, y: 4.9, w: 1.3, d: 0.8, h: 26, color: 0xdfe7ea, mode: 'pile',
+      { id: 'summercase', name: '衣装ケース（夏服）', art: 'box_case_open', x: 2.3, y: 4.3, w: 1.3, d: 0.8, h: 26, color: 0xdfe7ea, mode: 'pile',
         fillArt: { half: 'box_case_half', full: 'box_case_half', closed: 'box_case' } },
     ],
     boxes: [
       { id: 'cardboard', name: '秋服と学校の物の段ボール', kind: 'cardboard', art: 'box_cardboard', x: 2.4, y: 6.3, w: 1.0, d: 1.0, h: 32 },
     ],
     decor: [
-      { key: 'd_plant', x: 4.75, y: 0.4, z: 0, w: 32 },
-      { key: 'd_clock', x: 0.02, y: 3.45, z: 114, w: 24, wall: true, flip: true },
+      { key: 'd_clock', x: 6.55, y: 0.02, z: 150, w: 24, wall: true }, // ステージ2：タンスの上はコルクボードにしたので、右の壁へ
       { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
     ],
     items: [
@@ -163,7 +165,7 @@ const STAGES = [
       // 学習机：引き出し（4）・机の上に重ねる（2）
       { e: '✏️', img: 'it2_pencilcase', to: 'desk', inDrawer: true, size: 40 }, { e: '🖍️', img: 'it2_colorpencils', to: 'desk', inDrawer: true },
       { e: '📗', img: 'it2_renrakucho', to: 'desk', inDrawer: true, size: 32, box: 'cardboard' }, { e: '⬜', img: 'it2_eraser', to: 'desk', inDrawer: true, size: 24, box: 'cardboard' },
-      { e: '📓', img: 'it2_notebook', to: 'desk', spot: 0, size: 40 }, { e: '🖼️', img: 'it2_drawing', to: 'desk', spot: 0, size: 42 },
+      { e: '📓', img: 'it2_notebook', to: 'desk', spot: 0, size: 40 }, { e: '🖼️', img: 'it2_drawing', to: 'board', size: 42 },
       // フック（4）
       { e: '🎒', img: 'it2_randoseru', to: 'hook', size: 52 }, { e: '🧢', img: 'it2_hat', to: 'hook', size: 40 },
       { e: '👝', img: 'it2_lunchbag', to: 'hook', size: 36, box: 'cardboard' }, { e: '🎽', img: 'it2_gymbag', to: 'hook', size: 42 },
