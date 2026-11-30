@@ -157,12 +157,12 @@
  "it2_pajamas": {
   "file": "it2_pajamas.png",
   "w": 348,
-  "h": 236
+  "h": 213
  },
  "it2_skirt": {
   "file": "it2_skirt.png",
   "w": 328,
-  "h": 211
+  "h": 212
  },
  "it2_cardigan": {
   "file": "it2_cardigan.png",
@@ -656,17 +656,17 @@
  },
  "it2_textbook_jp_spine": {
   "file": "it2_textbook_jp_spine.png",
-  "w": 179,
+  "w": 187,
   "h": 348
  },
  "it2_textbook_math_spine": {
   "file": "it2_textbook_math_spine.png",
-  "w": 218,
+  "w": 148,
   "h": 348
  },
  "it2_zukan_spine": {
   "file": "it2_zukan_spine.png",
-  "w": 230,
+  "w": 148,
   "h": 348
  },
  "it3_album_spine": {
