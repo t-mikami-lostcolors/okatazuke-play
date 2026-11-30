@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1504,6 +1504,18 @@ const Title = (() => {
       scene = sc;
       dust();
       $('verText').textContent = 'ver. ' + VERSION;
+      // クソゲーパーティ（汚部屋おかたづけの「ひとりでプレイ」）から来たときは、もどるボタンを出す
+      // ?back=<もどる先>。night-lab の https のページだけ受け付ける（ほかのサイトへは飛ばさない）
+      try {
+        const q = new URLSearchParams(location.search).get('back') || sessionStorage.getItem('okatazuke_back');
+        if (q) {
+          const u = new URL(q);
+          if (u.protocol === 'https:' && /(^|\.)night-lab\.workers\.dev$/.test(u.hostname)) {
+            sessionStorage.setItem('okatazuke_back', u.href);
+            $('btnBack').href = u.href; $('btnBack').style.display = 'inline-block';
+          }
+        }
+      } catch (e) { /* もどる先がおかしいときは出さない */ }
       if (sessionStorage.getItem('okatazuke_skip_title')) { // 「もう一度あそぶ」はタイトルを飛ばす
         sessionStorage.removeItem('okatazuke_skip_title');
         $('splash').classList.remove('show');
