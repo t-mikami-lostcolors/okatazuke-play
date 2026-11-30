@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.5.7';
+const VERSION = '0.5.8';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -765,7 +765,7 @@ class RoomScene extends Phaser.Scene {
     item.shadow.setVisible(false);
     if (f.isArt && f.mode === 'drawer') return this.placeArtInside(item, f);
     if (f.isArt && item.inDrawer && this.textures.exists('art_' + f.art + '_open')) return this.placeArtInside(item, f);
-    if (f.isArt && f.mode === 'pile' && (f.fillArt || this.textures.exists('art_' + f.art + '_full'))) return this.placeFill(item, f);
+    if (f.isArt && f.mode === 'pile' && this.textures.exists('art_' + ((f.fillArt && f.fillArt.full) || f.art + '_full'))) return this.placeFill(item, f);
     if (f.isArt && f.mode === 'pile') return this.placeArtPile(item, f);
     if (f.isArt && f.hang && item.hang && (f.hangN || 0) < f.hang.length) return this.placeHang(item, f);
     if (f.isArt && f.mode === 'books' && item.book && this.textures.exists(`art_${item.img}_${item.book}`)) return this.placeShelfBook(item, f);
@@ -812,14 +812,18 @@ class RoomScene extends Phaser.Scene {
 
   // 本：本棚に立てる（book: 'face' 絵本は表紙を前に立てかける／'spine' ふつうの本は背表紙を前に立てる）
   placeShelfBook(item, f) {
-    const n = f.uvN = (f.uvN || 0) + 1, u = f.uv[Math.min(n - 1, f.uv.length - 1)], p = uvToWorld(f, u[0], u[1]);
+    // 背表紙の本・絵本で置き場所の列を分ける（uvSpine：背表紙をすきまなく1列に／uvFace：表紙を前に）。無ければ uv を順に
+    const L = (item.book === 'spine' && f.uvSpine) || (item.book === 'face' && f.uvFace) || f.uv;
+    f.uvCnt = f.uvCnt || new Map();
+    const n = (f.uvCnt.get(L) || 0) + 1; f.uvCnt.set(L, n);
+    const u = L[Math.min(n - 1, L.length - 1)], p = uvToWorld(f, u[0], u[1]);
     const c = item.c, t = item.t, m = f.artMap;
     const bh = (f.bookH || 0.17) * (m.b0.b - m.b0.t) * m.k; // 本の高さ（棚の段の高さの8割くらい）
     this.tweens.add({ targets: c, x: p.x, y: p.y - 10, scale: 0.6, duration: 180, ease: 'Quad.in',
       onComplete: () => {
         t.setTexture(`art_${item.img}_${item.book}`).setOrigin(0.5, 0.95).setFlipX(!!f.flip).setAngle(0).setPosition(0, 0);
         t.setScale(bh / t.height);
-        c.setPosition(p.x, p.y - 6).setScale(1).setDepth(f.c.depth + 1 + n * 0.01);
+        c.setPosition(p.x, p.y - 6).setScale(1).setDepth(f.c.depth + 1 + u[1] * 0.1 + u[0] * 0.01);
         this.tweens.add({ targets: c, y: p.y, duration: 160, ease: 'Bounce.out' });
         this.sparkle(p.x, p.y - bh * 0.6); Sound.play('book_in');
       } });
