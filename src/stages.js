@@ -73,7 +73,7 @@ const STAGES = [
       { e: '🖍️', img: 'it_crayons', to: 'desk' }, { e: '✏️', img: 'it_pencil', to: 'desk', size: 40 }, { e: '🟥', img: 'it1_origami', to: 'desk', size: 38 },
       { e: '✂️', img: 'it1_scissors', to: 'desk', size: 36 }, { e: '🧴', img: 'it1_glue', to: 'desk', size: 32 }, { e: '📒', img: 'it1_sketchbook', to: 'desk', size: 42 },
       // ハンガーラック（5・衣装ケースの中）
-      { e: '👗', img: 'it_dress', to: 'hanger', hang: true, box: 'case' }, { e: '🧥', img: 'it1_coat', to: 'hanger', hang: true, size: 48, box: 'case' },
+      { e: '👗', img: 'it_dress', to: 'tansu', box: 'case' }, { e: '🧥', img: 'it1_coat', to: 'hanger', hang: true, size: 48, box: 'case' },
       { e: '🧶', img: 'it1_cardigan', to: 'hanger', hang: true, size: 46, box: 'case' }, { e: '👒', img: 'it1_hat', to: 'hanger', size: 40, box: 'case' },
       { e: '👜', img: 'it1_pochette', to: 'hanger', size: 36, box: 'case' },
       // タンス（7）
@@ -84,7 +84,7 @@ const STAGES = [
       // 洗濯かご（3）
       { e: '🛁', img: 'it1_bathtowel', to: 'basket', size: 44 }, { e: '👕', img: 'it1_dirtyshirt', to: 'basket', size: 40 }, { e: '🧤', img: 'it1_handtowel', to: 'basket', size: 34 },
       // ごみ箱（3）
-      { e: '📄', img: 'it1_paperball', to: 'trash', size: 28 }, { e: '🍬', img: 'it1_candy', to: 'trash', size: 28 }, { e: '🧻', img: 'it1_tissuebox', to: 'trash', size: 34 },
+      { e: '📄', img: 'it1_paperball', to: 'trash', size: 28 }, { e: '🍬', img: 'it1_candy', to: 'trash', size: 28 }, { e: '🧻', img: 'it1_tissuebox', to: 'trash', size: 34 }, { e: '🧦', img: 'it1_holesocks', to: 'trash', size: 30 },
       // 壁の棚（3）
       { e: '🎵', img: 'it1_musicbox', to: 'wallshelf', size: 34 }, { e: '🐷', img: 'it1_piggybank', to: 'wallshelf', size: 34 }, { e: '🔮', img: 'it1_snowglobe', to: 'wallshelf', size: 32 },
       // ねこベッド（2）
@@ -217,6 +217,6 @@ const ITEM_NAMES = {
   it3_newspaper: '新聞', it3_remote: 'テレビのリモコン', it3_snack: 'お菓子の箱', it3_strawhat: '麦わら帽子',
   it3_zukan: '魚の図鑑', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
   it_book_green: '緑の絵本', it_book_red: '赤い絵本', it_bunny: 'うさぎのぬいぐるみ', it_car: 'おもちゃの車',
-  it_crayons: 'クレヨン', it_dress: 'ワンピース', it_pencil: 'えんぴつ', it_socks: 'くつ下',
+  it_crayons: 'クレヨン', it_dress: 'ワンピース', it1_holesocks: '穴のあいたくつ下', it_pencil: 'えんぴつ', it_socks: 'くつ下',
   it_teddy: 'くまのぬいぐるみ', it_tshirt: 'Tシャツ', it_yarn: '毛糸玉',
 };

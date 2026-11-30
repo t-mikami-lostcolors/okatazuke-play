@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -593,8 +593,18 @@ class RoomScene extends Phaser.Scene {
     c.item = item;
     if (it.box) { c.setVisible(false); c.disableInteractive(); } // 箱の中：開けるまで見えない
     if (it.memory) {
-      // 思い出の品は少し光らせる
+      // 思い出の品は、ほんのり光らせて、ときどききらっとさせる（ふつうの物と見分けやすく）
       this.tweens.add({ targets: t, scale: t.scale * 1.08, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      if (t.preFX) {
+        const gl = t.preFX.addGlow(0xffe9a8, 3, 0, false, 0.1, 10);
+        this.tweens.add({ targets: gl, outerStrength: 7, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      }
+      this.time.addEvent({ delay: 2600, loop: true, callback: () => {
+        if (item.done || !c.visible) return;
+        const st = this.add.text(c.x + Phaser.Math.Between(-16, 16), c.y - Phaser.Math.Between(12, 34), '✦', { fontSize: '13px', color: '#fff3b8' })
+          .setOrigin(0.5).setDepth(c.depth + 1).setScale(0.2).setAlpha(0); // 音なしの小さなきらめき
+        this.tweens.add({ targets: st, scale: 1, alpha: 1, angle: 45, duration: 380, yoyo: true, ease: 'Sine.out', onComplete: () => st.destroy() });
+      } });
       c.on('pointerup', () => { if (this.started && !item.done) this.openMemory(item); });
     } else {
       this.input.setDraggable(c);
