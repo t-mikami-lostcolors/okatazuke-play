@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.5.3';
+const VERSION = '0.5.4';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -57,6 +57,12 @@ class RoomScene extends Phaser.Scene {
     this.cameras.main.setOrigin(0, 0).setZoom(DPR);
     const addText = this.add.text.bind(this.add); // 文字も高精細で
     this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
+    // 開発モードで ?stage=N を付けて開くと、そのステージからすぐ始める（テストプレイ用のリンク）
+    const qs = DEV ? +(new URLSearchParams(location.search).get('stage') || 0) : 0;
+    if (qs && !sessionStorage.getItem('okatazuke_play') && !sessionStorage.getItem('okatazuke_used_qs')) {
+      sessionStorage.setItem('okatazuke_play', String(qs)); sessionStorage.setItem('okatazuke_skip_title', '1');
+      sessionStorage.setItem('okatazuke_used_qs', '1'); // 同じタブで読み込み直したときに、何度も飛ばないように
+    }
     const want = +(sessionStorage.getItem('okatazuke_play') || Progress.current());
     sessionStorage.removeItem('okatazuke_play');
     this.stage = STAGES.find((x) => x.id === want && Progress.playable(x.id)) || STAGES.find((x) => x.id === Progress.current()) || STAGES[0];
