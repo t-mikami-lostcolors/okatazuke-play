@@ -21,7 +21,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.3.2';
+const VERSION = '0.3.3';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -639,17 +639,12 @@ class RoomScene extends Phaser.Scene {
   // 部屋の中の位置 → 画面の位置（画面表示のシーンの座標）
   toScreen(x, y) { const c = this.cameras.main; return { x: (x - c.scrollX) * c.zoom / DPR, y: (y - c.scrollY) * c.zoom / DPR }; }
 
-  // 持っている物の名前を、物の上に出す（家具の上にいるときは「→ 家具の名前」も）
+  // 持っている物の名前を、部屋の下の決まった場所に出す
   showHeld() {
     const c = this.dragging, L = this.heldLabel;
     if (!L) return;
     if (!c) { L.setAlpha(0); return; }
-    const name = itemName(c.item), f = this.hover;
-    L.setText(f ? `${name}  →  ${f.name}` : name);
-    L.setBackgroundColor(f ? (f.id === c.item.to ? '#8fae6e' : '#b98a72') : '#7a6452');
-    const s = this.toScreen(c.x, c.y), zs = this.cameras.main.zoom / DPR;
-    const hgt = (c.item.size || 44) * 1.15 * zs;
-    L.setPosition(Phaser.Math.Clamp(s.x, L.width / 2 + 6, W - L.width / 2 - 6), Math.max(L.height + 4, s.y - hgt - 6)).setAlpha(1);
+    L.setText(itemName(c.item)).setAlpha(1);
   }
 
   place(item, f) {
@@ -934,8 +929,7 @@ class RoomScene extends Phaser.Scene {
     this.left = ui.add.text(W - 18, 26, '', { ...st, fontSize: '14px' }).setOrigin(1, 0);
     this.hint = ui.add.text(W / 2, H - 148, '床に散らかった物を\nしまう場所へ運ぼう' + ((this.stage.boxes || []).length ? '\n箱はタップで開けられます' : '') + '\n\n2本指で拡大・移動できます', { ...st, fontSize: '15px', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
     this.msg = ui.add.text(W / 2, H - 92, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setAlpha(0);
-    this.heldLabel = ui.add.text(0, 0, '', { ...st, fontSize: '14px', color: '#ffffff', backgroundColor: '#7a6452', padding: { x: 10, y: 5 } })
-      .setOrigin(0.5, 1).setAlpha(0).setDepth(20);
+    this.heldLabel = ui.add.text(W / 2, H - 128, '', { ...st, fontSize: '16px', color: '#6f5a48' }).setOrigin(0.5).setAlpha(0).setDepth(20);
     this.memBox = ui.add.text(W - 40, H - 50, '📦', { fontSize: '30px', padding: { top: 6 }, resolution: DPR }).setOrigin(0.5);
     ui.add.text(W - 40, H - 22, 'おもいで箱', { ...st, fontSize: '10px' }).setOrigin(0.5);
     this.memBox.setInteractive({ useHandCursor: true }).on('pointerup', () => { Sound.play('ui_tap'); Box.open(); });
