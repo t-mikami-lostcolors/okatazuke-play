@@ -23,8 +23,10 @@ const STAGES = [
         uv: [[0.218, 0.345], [0.436, 0.385], [0.218, 0.562], [0.436, 0.602], [0.218, 0.778], [0.436, 0.819]],
         slots: [[0.5, 0.7, 36], [0.5, 1.05, 36], [0.5, 1.4, 36], [0.5, 1.75, 36], [0.5, 0.8, 70], [0.5, 1.2, 70]] },
       { id: 'tansu', name: 'タンス', art: 'f_tansu', flip: true, x: 0, y: 2.9, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
-      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.4, w: 0.7, d: 1.6, h: 82, color: 0xd2b48c, mode: 'on', placeScale: 0.9,
-        uv: [[0.255, 0.598], [0.382, 0.619], [0.510, 0.641], [0.637, 0.664], [0.743, 0.682]],
+      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.4, w: 0.7, d: 1.6, h: 82, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
+        // hang：絵の中のハンガーの首の位置（服を掛ける）。uv：下の棚（ぼうし・ポシェット）
+        hang: [[0.351, 0.178], [0.500, 0.217], [0.638, 0.237]],
+        uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
         slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34], [0.4, 5.5, 34], [0.4, 5.8, 34]] },
       { id: 'toybox', name: 'おもちゃ箱', art: 'f_toybox', flip: true, x: 0.15, y: 6.5, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
       // 右の壁ぞい
@@ -70,8 +72,8 @@ const STAGES = [
       { e: '🖍️', img: 'it_crayons', to: 'desk' }, { e: '✏️', img: 'it_pencil', to: 'desk', size: 40 }, { e: '🟥', img: 'it1_origami', to: 'desk', size: 38 },
       { e: '✂️', img: 'it1_scissors', to: 'desk', size: 36 }, { e: '🧴', img: 'it1_glue', to: 'desk', size: 32 }, { e: '📒', img: 'it1_sketchbook', to: 'desk', size: 42 },
       // ハンガーラック（5・衣装ケースの中）
-      { e: '👗', img: 'it_dress', to: 'hanger', box: 'case' }, { e: '🧥', img: 'it1_coat', to: 'hanger', size: 48, box: 'case' },
-      { e: '🧶', img: 'it1_cardigan', to: 'hanger', size: 46, box: 'case' }, { e: '👒', img: 'it1_hat', to: 'hanger', size: 40, box: 'case' },
+      { e: '👗', img: 'it_dress', to: 'hanger', hang: true, box: 'case' }, { e: '🧥', img: 'it1_coat', to: 'hanger', hang: true, size: 48, box: 'case' },
+      { e: '🧶', img: 'it1_cardigan', to: 'hanger', hang: true, size: 46, box: 'case' }, { e: '👒', img: 'it1_hat', to: 'hanger', size: 40, box: 'case' },
       { e: '👜', img: 'it1_pochette', to: 'hanger', size: 36, box: 'case' },
       // タンス（7）
       { e: '👕', img: 'it_tshirt', to: 'tansu', color: 0x8fd3f4, slot: 2 }, { e: '🧦', img: 'it_socks', to: 'tansu', color: 0xeeeeee, slot: 0 },
@@ -192,3 +194,28 @@ const STAGE_LIST = [
   { id: 17, age: 23, title: '23歳', room: 'ワンルーム' },
   { id: 18, age: 24, title: '24歳', room: 'あたらしい部屋' },
 ];
+
+// 物の名前（持っているときに表示する）。絵の名前 → 名前。items に name があればそちらを使う
+const ITEM_NAMES = {
+  it1_bathtowel: 'バスタオル', it1_bellball: 'すずのボール', it1_blouse: 'ブラウス', it1_book_pink: 'ピンクの絵本',
+  it1_book_purple: 'むらさきの絵本', it1_book_yellow: '黄色い絵本', it1_candy: 'おかしの袋', it1_cardigan: 'カーディガン',
+  it1_coat: '春のコート', it1_dino: 'きょうりゅう', it1_dirtyshirt: '着たシャツ', it1_dog: 'いぬのぬいぐるみ',
+  it1_glue: 'のり', it1_handtowel: '手ぬぐい', it1_hanky: 'ハンカチ', it1_hat: 'ぼうし',
+  it1_musicbox: 'オルゴール', it1_origami: 'おりがみ', it1_pajamas: 'パジャマ', it1_panda: 'パンダのぬいぐるみ',
+  it1_paperball: '丸めた紙', it1_piggybank: 'ぶたの貯金箱', it1_pochette: 'ポシェット', it1_puzzle: 'パズル',
+  it1_scissors: '子ども用はさみ', it1_shorts: '半ズボン', it1_sketchbook: 'らくがき帳', it1_snowglobe: 'スノードーム',
+  it1_stacker: 'わなげのおもちゃ', it1_tights: 'タイツ', it1_tissuebox: 'からのティッシュ箱', it1_train: 'きしゃのおもちゃ',
+  it1_xylophone: 'もっきん', it2_cardigan: 'カーディガン', it2_cards: 'トランプ', it2_colorpencils: '色えんぴつ',
+  it2_doll: 'お人形', it2_gymbag: '体操服袋', it2_hat: '黄色い通学帽', it2_jumprope: 'なわとび',
+  it2_mousetoy: 'ねずみのおもちゃ', it2_notebook: '自由帳', it2_pajamas: 'パジャマ', it2_pencilcase: 'ふでばこ',
+  it2_randoseru: 'ランドセル', it2_skirt: 'スカート', it2_textbook_jp: '国語の教科書', it2_textbook_math: '算数の教科書',
+  it2_yoyo: 'ヨーヨー', it2_zukan: '図鑑', it3_album: 'アルバム', it3_badminton: 'バドミントンのラケット',
+  it3_blanket: 'ひざかけ', it3_boardgame: 'ボードゲーム', it3_cattoy: 'ねこじゃらし', it3_controller: 'ゲームのコントローラー',
+  it3_cookbook: '料理の本', it3_cushion_green: '緑のクッション', it3_cushion_orange: 'オレンジのクッション', it3_ecobag: 'エコバッグ',
+  it3_jacket: 'パパの上着', it3_magazine: '雑誌', it3_mug_mama: 'ママのマグカップ', it3_mug_papa: 'パパのマグカップ',
+  it3_newspaper: '新聞', it3_remote: 'テレビのリモコン', it3_snack: 'お菓子の箱', it3_strawhat: '麦わら帽子',
+  it3_zukan: '魚の図鑑', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
+  it_book_green: '緑の絵本', it_book_red: '赤い絵本', it_bunny: 'うさぎのぬいぐるみ', it_car: 'おもちゃの車',
+  it_crayons: 'クレヨン', it_dress: 'ワンピース', it_pencil: 'えんぴつ', it_socks: 'くつ下',
+  it_teddy: 'くまのぬいぐるみ', it_tshirt: 'Tシャツ', it_yarn: '毛糸玉',
+};

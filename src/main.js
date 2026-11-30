@@ -21,9 +21,14 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.3.0';
-// 高精細の画面でもくっきり描くため、内部の解像度を画面の細かさに合わせる（座標は W×H のまま）
-const DPR = Math.min(Math.max(1, Math.round(window.devicePixelRatio || 1)), 3);
+const VERSION = '0.3.1';
+// くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
+// 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
+const DPR = (() => {
+  const fit = Math.min(window.innerWidth / W, window.innerHeight / H) || 1;
+  const r = Math.min(3.5, Math.max(1, (window.devicePixelRatio || 1) * fit));
+  return Math.round(r * W) / W;
+})();
 const $ = (id) => document.getElementById(id);
 let ART = {}; // 生成した画像の一覧（assets/art/art.json）。無いときは仮の絵で動く
 const hasArt = (k) => !!(k && ART[k]);
@@ -61,12 +66,11 @@ class RoomScene extends Phaser.Scene {
     this.drawRoom();
     this.furniture = this.stage.furniture.map((f) => this.makeFurniture(f));
     this.boxes = (this.stage.boxes || []).map((b) => this.makeBox(b));
-    const sc = this.stage.scatter || autoScatter(this.stage);
+    const sc = this.stage.scatter || autoScatter(this.stage, (x, y) => this.hiddenAt(x, y));
     this.items = this.stage.items.map((it, i) => this.makeItem(it, it.box ? this.boxSpot(it.box) : sc[i]));
     this.makeCat();
     this.setupView(); // 2本指で拡大・移動（画面上の表示は UIScene に分けてある）
     this.scene.launch('ui'); // 画面上の表示のシーン（設定の scene 配列では最初のシーンしか自動で始まらない）
-    this.label = this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '12px', color: '#ffffff', backgroundColor: '#a88b70', padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(7000).setAlpha(0);
     this.setupDrag();
     $('loading').style.display = 'none';
     Title.ready(this); // タイトル画面から始める
@@ -95,6 +99,7 @@ class RoomScene extends Phaser.Scene {
       const cxPix = d.flip ? tw - (bb.l + bb.r) / 2 : (bb.l + bb.r) / 2;
       im.setOrigin(cxPix / tw, bb.b / this.textures.get(key).getSourceImage().height);
       im.setDepth(d.depth != null ? d.depth : (d.wall ? -6 : p.y));
+      (this.decorImgs = this.decorImgs || []).push(im);
     });
   }
 
@@ -443,9 +448,28 @@ class RoomScene extends Phaser.Scene {
       if (x < 0.6 || y < 0.6 || x > RW - 0.4 || y > RD - 0.4) continue;
       if (F.some((f) => f.kind !== 'hook' && !f.wall && x > f.x - 0.3 && x < f.x + f.w + 0.4 && y > f.y - 0.3 && y < f.y + f.d + 0.4)) continue;
       if (taken.some((q) => q[0] != null && Math.hypot(q[0] - x, q[1] - y) < 0.7)) continue;
+      if (this.hiddenAt(x, y)) continue;
       return [x, y];
     }
     return [cx + 1, cy + 1];
+  }
+
+  // 床の (x, y) に置いた物が、手前の家具の絵に隠れて見えなくなるか（絵の透明でない所で調べる）
+  hiddenAt(x, y) {
+    const p = iso(x, y), pts = [[0, -8], [0, -22], [-12, -15], [12, -15], [0, -34]];
+    return (this.furniture || []).some((f) => {
+      if (!f.isArt || f.c.depth <= p.y + 1) return false;
+      return pts.filter(([dx, dy]) => artOpaqueAt(this, f, p.x + dx, p.y + dy)).length >= 3;
+    });
+  }
+
+  // 「透かす」：家具と飾りを半透明にして、うしろに隠れた物を見えるようにする
+  setSeeThrough(on) {
+    this.seeThrough = on;
+    const a = on ? 0.28 : 1;
+    this.furniture.forEach((f) => f.c.setAlpha(a));
+    (this.decorImgs || []).forEach((im) => im.setAlpha(a));
+    $('btnSee').classList.toggle('on', on);
   }
 
   // ---------- 絵の家具 ----------
@@ -561,6 +585,7 @@ class RoomScene extends Phaser.Scene {
       c.item.shadow.setPosition(0, LIFT * 0.4).setAlpha(0.6);
       Sound.pick();
       this.hint.setAlpha(0);
+      this.showHeld();
     });
     this.input.on('drag', (p, c) => {
       if (!this.started || c.item.done) return;
@@ -568,6 +593,7 @@ class RoomScene extends Phaser.Scene {
       const w = this.wp(p);
       c.setPosition(w.x, w.y - LIFT);
       this.setHover(this.furnitureAt(c.x, c.y, c.item.to), c.item);
+      this.showHeld();
     });
     this.input.on('dragend', (p, c) => {
       this.dragging = null;
@@ -575,6 +601,7 @@ class RoomScene extends Phaser.Scene {
       const f = this.furnitureAt(c.x, c.y, c.item.to);
       if (f && f.id === c.item.to && f.preview) { c.item.drawer = f.preview; f.preview = null; } // 開いた引き出しはそのまま使う
       this.setHover(null);
+      this.heldLabel.setAlpha(0);
       c.item.shadow.setPosition(0, 2).setAlpha(1);
       if (f && f.id === c.item.to) return this.place(c.item, f);
       this.tweens.add({ targets: c, scale: 1, duration: 120 });
@@ -605,8 +632,24 @@ class RoomScene extends Phaser.Scene {
       f.preview = this.pickDrawer(f, item);
       this.moveDrawer(f, f.preview, 0.42, 180);
     }
-    if (f) { f.glow.setVisible(true); this.label.setText(f.name).setPosition(f.top.x, f.top.y - 18).setAlpha(1); }
-    else this.label.setAlpha(0);
+    if (f) f.glow.setVisible(true);
+    this.showHeld();
+  }
+
+  // 部屋の中の位置 → 画面の位置（画面表示のシーンの座標）
+  toScreen(x, y) { const c = this.cameras.main; return { x: (x - c.scrollX) * c.zoom / DPR, y: (y - c.scrollY) * c.zoom / DPR }; }
+
+  // 持っている物の名前を、物の上に出す（家具の上にいるときは「→ 家具の名前」も）
+  showHeld() {
+    const c = this.dragging, L = this.heldLabel;
+    if (!L) return;
+    if (!c) { L.setAlpha(0); return; }
+    const name = itemName(c.item), f = this.hover;
+    L.setText(f ? `${name}  →  ${f.name}` : name);
+    L.setBackgroundColor(f ? (f.id === c.item.to ? '#8fae6e' : '#b98a72') : '#7a6452');
+    const s = this.toScreen(c.x, c.y), zs = this.cameras.main.zoom / DPR;
+    const hgt = (c.item.size || 44) * 1.15 * zs;
+    L.setPosition(Phaser.Math.Clamp(s.x, L.width / 2 + 6, W - L.width / 2 - 6), Math.max(L.height + 4, s.y - hgt - 6)).setAlpha(1);
   }
 
   place(item, f) {
@@ -616,6 +659,7 @@ class RoomScene extends Phaser.Scene {
     item.shadow.setVisible(false);
     if (f.isArt && f.mode === 'drawer') return this.placeArtInside(item, f);
     if (f.isArt && f.mode === 'pile') return this.placeArtPile(item, f);
+    if (f.isArt && f.hang && item.hang && (f.hangN || 0) < f.hang.length) return this.placeHang(item, f);
     if (f.mode === 'books' && !f.isArt) return this.placeBook(item, f);
     if (f.mode === 'drawer') return this.placeDrawer(item, f);
     if (f.mode === 'pile') return this.placePile(item, f);
@@ -625,7 +669,8 @@ class RoomScene extends Phaser.Scene {
     } else {
       let p;
       if (f.isArt && f.uv) { // 絵の家具：絵の中の位置（割合）で置く
-        const u = f.uv[Math.min(f.used, f.uv.length - 1)], extra = Math.max(0, f.used - f.uv.length + 1) * 5;
+        const n = f.uvN = (f.uvN || 0) + 1;
+        const u = f.uv[Math.min(n - 1, f.uv.length - 1)], extra = Math.max(0, n - f.uv.length) * 5;
         p = uvToWorld(f, u[0], u[1]); p.y -= extra;
       } else {
         const s = f.slots[Math.min(f.used, f.slots.length - 1)];
@@ -639,6 +684,31 @@ class RoomScene extends Phaser.Scene {
         onComplete: () => { this.sparkle(p.x, p.y - 12); Sound.play(f.soft ? 'place_soft' : 'place_wood'); } });
       if (f.catRest) this.catTo(p, true); // ねこベッド・キャットタワーにおもちゃを置くと、ミケがそこへ行く
     }
+    this.countDown();
+  }
+
+  // 服：ハンガーラックのハンガーに掛ける（掛けた姿の絵 <名前>_hang があればそれを使う）
+  placeHang(item, f) {
+    const n = f.hangN = (f.hangN || 0) + 1, u = f.hang[n - 1], p = uvToWorld(f, u[0], u[1]);
+    const c = item.c, t = item.t, hk = 'art_' + item.img + '_hang', has = this.textures.exists(hk);
+    const hw = (f.hangW || 150) * f.artMap.k; // ハンガーの幅（部屋の中の大きさ）
+    this.tweens.add({ targets: c, x: p.x, y: p.y + hw * 0.6, scale: 0.6, duration: 200, ease: 'Quad.in',
+      onComplete: () => {
+        if (has) {
+          t.setTexture(hk).setOrigin(0.5, 0.02).setFlipX(!!f.flip);
+          const k = hw * 1.25 / t.width;
+          t.setScale(k);
+        } else { // まだ掛けた姿の絵が無いとき：たたんだ絵を細くして、つるす
+          t.setOrigin(0.5, 0.06);
+          const k = hw * 1.4 / t.width;
+          t.setScale(k * 0.62, k * 1.05);
+        }
+        // ハンガーの腕は手前へ斜めにのびているので、服の中心を少しそちらへずらす
+        t.setAngle(0).setPosition((f.flip ? 1 : -1) * hw * 0.18, hw * 0.08);
+        c.setPosition(p.x, p.y).setScale(1).setDepth(f.c.depth + 0.5 + u[1]);
+        this.tweens.add({ targets: t, angle: { from: f.flip ? -9 : 9, to: 0 }, duration: 900, ease: 'Elastic.out' });
+        this.sparkle(p.x, p.y + hw * 0.4); Sound.play('cloth_in');
+      } });
     this.countDown();
   }
 
@@ -863,11 +933,13 @@ class RoomScene extends Phaser.Scene {
     this.left = ui.add.text(W - 18, 26, '', { ...st, fontSize: '14px' }).setOrigin(1, 0);
     this.hint = ui.add.text(W / 2, H - 148, '床に散らかった物を\nしまう場所へ運ぼう' + ((this.stage.boxes || []).length ? '\n箱はタップで開けられます' : '') + '\n\n2本指で拡大・移動できます', { ...st, fontSize: '15px', align: 'center', lineSpacing: 8 }).setOrigin(0.5);
     this.msg = ui.add.text(W / 2, H - 92, '', { ...st, fontSize: '14px' }).setOrigin(0.5).setAlpha(0);
+    this.heldLabel = ui.add.text(0, 0, '', { ...st, fontSize: '14px', color: '#ffffff', backgroundColor: '#7a6452', padding: { x: 10, y: 5 } })
+      .setOrigin(0.5, 1).setAlpha(0).setDepth(20);
     this.memBox = ui.add.text(W - 40, H - 50, '📦', { fontSize: '30px', padding: { top: 6 }, resolution: DPR }).setOrigin(0.5);
     ui.add.text(W - 40, H - 22, 'おもいで箱', { ...st, fontSize: '10px' }).setOrigin(0.5);
     this.memBox.setInteractive({ useHandCursor: true }).on('pointerup', () => { Sound.play('ui_tap'); Box.open(); });
     // 拡大中だけ出る「全体を見る」
-    this.btnFit = ui.add.text(W / 2, H - 34, '⤢ 全体を見る', { ...st, fontSize: '13px', color: '#ffffff', backgroundColor: '#b9906d', padding: { x: 12, y: 7 } })
+    this.btnFit = ui.add.text(W / 2, 64, '⤢ 全体を見る', { ...st, fontSize: '13px', color: '#ffffff', backgroundColor: '#b9906d', padding: { x: 12, y: 7 } })
       .setOrigin(0.5).setAlpha(0).setInteractive({ useHandCursor: true });
     this.btnFit.on('pointerup', () => { if (this.btnFit.alpha > 0.5) { Sound.play('ui_tap'); this.fitView(350); } });
     this.updateLeft();
@@ -987,6 +1059,7 @@ class RoomScene extends Phaser.Scene {
       cam.scrollX += dx; cam.scrollY += dy; this.clampView();
       const w = this.wp(p); this.dragging.setPosition(w.x, w.y - 34);
       this.setHover(this.furnitureAt(this.dragging.x, this.dragging.y, this.dragging.item.to), this.dragging.item);
+      this.showHeld();
     }
   }
 
@@ -1040,6 +1113,7 @@ class RoomScene extends Phaser.Scene {
 
   finish() {
     this.started = false;
+    if (this.seeThrough) this.setSeeThrough(false);
     this.fitView(0); // 比較写真は全体で撮る
     Sound.done();
     Music.fadeOut(2500);
@@ -1066,6 +1140,27 @@ function uvToWorld(f, u, v) {
   return { x: m.ox + px * m.k, y: m.oy + py * m.k };
 }
 
+// 物の名前（items の name → 絵の名前から ITEM_NAMES → 無ければ空）
+function itemName(it) { return it.name || ITEM_NAMES[it.img] || ''; }
+
+// 絵の家具の、部屋の中の位置 (wx, wy) が透明でないか
+const ALPHA = {};
+function artOpaqueAt(scene, f, wx, wy) {
+  const m = f.artMap, key = 'art_' + f.art;
+  let a = ALPHA[key];
+  if (!a) {
+    const im = scene.textures.get(key).getSourceImage();
+    const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+    a = ALPHA[key] = { w: im.width, h: im.height, d: cx.getImageData(0, 0, im.width, im.height).data };
+  }
+  let px = (wx - m.ox) / m.k; const py = Math.round((wy - m.oy) / m.k);
+  if (m.flip) px = m.tw - px;
+  px = Math.round(px);
+  if (px < 0 || py < 0 || px >= a.w || py >= a.h) return false;
+  return a.d[(py * a.w + px) * 4 + 3] > 60;
+}
+
 // 絵の透明でない範囲（ピクセル）を調べる（結果は覚えておく）
 const BOUNDS = {};
 function alphaBounds(scene, key) {
@@ -1084,7 +1179,7 @@ function alphaBounds(scene, key) {
 
 // 物を散らかす位置を自動で決める（ステージごとに毎回同じ並び）
 // 家具の下・すぐ前と、物どうしが近すぎる所、部屋の真ん中の家具のうしろ（隠れて見えない所）はさける
-function autoScatter(stage) {
+function autoScatter(stage, hidden) {
   let seed = (stage.id * 2654435761) >>> 0; // ステージごとに決まった乱数（mulberry32）
   const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const F = stage.furniture.concat(stage.boxes || []), pts = [];
@@ -1097,6 +1192,7 @@ function autoScatter(stage) {
       const mid = f.x > 0.5 && f.y > 0.5 && f.h > 18; // 部屋の真ん中にある家具
       if (mid && x < f.x + f.w && y < f.y + f.d && x > f.x - 1.4 && y > f.y - 1.4) return false;
     }
+    if (hidden && hidden(x, y)) return false; // 家具の絵のうしろに隠れて見えない所
     return pts.every((q) => Math.hypot(q[0] - x, q[1] - y) >= Math.max(gap, q[2] || 0));
   };
   const out = [];
@@ -1198,6 +1294,8 @@ const Album = {
 };
 // ゲーム中のステージ選択ボタン（閉じれば、そのまま続きを遊べる）
 $('btnStageSel').onclick = () => { Sound.play('ui_tap'); Album.open(); };
+// 家具を透かして、うしろに隠れた物を見る（もう一度押すと戻る）
+$('btnSee').onclick = () => { Sound.play('ui_tap'); const sc = window.__scene; if (sc && sc.furniture) sc.setSeeThrough(!sc.seeThrough); };
 $('albumClose').onclick = () => { Sound.play('ui_tap'); $('album').classList.remove('show'); };
 
 // ---------- おもいで箱 ----------
@@ -1246,6 +1344,7 @@ const Title = (() => {
     $('btnContinue').disabled = !Save.get('started');
     $('btnSettings').style.display = 'none';
     $('btnStageSel').style.display = 'none';
+    $('btnSee').style.display = 'none';
     Music.playEra('title');
   }
   function start() {
@@ -1253,6 +1352,7 @@ const Title = (() => {
     $('title').classList.remove('show');
     $('btnSettings').style.display = '';
     $('btnStageSel').style.display = '';
+    $('btnSee').style.display = '';
     Music.fadeOut(1200);
     setTimeout(() => scene.showIntro(), 400);
   }

@@ -32,6 +32,9 @@
     border-radius: 50%; border: none; background: rgba(255,255,255,.7); color: #8a7462; font-size: 22px; box-shadow: 0 1px 6px rgba(0,0,0,.1); }
   #btnStageSel { position: fixed; left: 64px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 5; height: 36px; padding: 0 14px;
     border-radius: 999px; border: none; background: rgba(255,255,255,.7); color: #8a7462; font-size: 13px; font-family: inherit; box-shadow: 0 1px 6px rgba(0,0,0,.1); }
+  #btnSee { position: fixed; left: 152px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 5; height: 36px; padding: 0 14px;
+    border-radius: 999px; border: none; background: rgba(255,255,255,.7); color: #8a7462; font-size: 13px; font-family: inherit; box-shadow: 0 1px 6px rgba(0,0,0,.1); }
+  #btnSee.on { background: #b9906d; color: #fff; }
   #settings { z-index: 20; }
   .setrow { width: 100%; max-width: 320px; margin-bottom: 22px; text-align: left; }
   .setrow .label { font-size: 13px; color: #8a7462; margin-bottom: 8px; }
@@ -134,6 +137,7 @@
 
 <button id="btnSettings" aria-label="設定">⚙</button>
 <button id="btnStageSel" aria-label="ステージ選択">ステージ</button>
+<button id="btnSee" aria-label="家具を透かす">透かす</button>
 
 <div id="settings" class="overlay">
   <div class="title">設定</div>
