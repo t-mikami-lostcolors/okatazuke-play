@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.6.2';
+const VERSION = '0.6.3';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1326,7 +1326,8 @@ function putSnd(it, f) {
   if (f.pegs) return it.img === 'it2_randoseru' ? 'hang_heavy' : 'hang_hook';
   if (f.pin) return 'pin_board';
   if (m === 'bell') return 'bell_put';
-  if (f.mode === 'drawer' || f.id === 'summercase') return 'cloth_in';
+  if (f.id === 'summercase') return 'in_case';
+  if (f.mode === 'drawer') return 'cloth_in';
   if (it.inDrawer) return 'in_drawer_small';
   if (it.book) return it.book === 'face' ? 'book_lean' : 'book_in';
   if (f.soft) return 'place_soft';
