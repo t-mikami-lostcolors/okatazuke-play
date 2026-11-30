@@ -21,7 +21,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.3.3';
+const VERSION = '0.3.4';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -689,18 +689,12 @@ class RoomScene extends Phaser.Scene {
     const hw = (f.hangW || 150) * f.artMap.k; // ハンガーの幅（部屋の中の大きさ）
     this.tweens.add({ targets: c, x: p.x, y: p.y + hw * 0.6, scale: 0.6, duration: 200, ease: 'Quad.in',
       onComplete: () => {
-        if (has) {
-          const nx = neckX(this, hk); // えりの位置（いちばん上の部分の横の位置）に合わせて掛ける
-          t.setTexture(hk).setOrigin(f.flip ? 1 - nx.u : nx.u, nx.v).setFlipX(!!f.flip);
-          const k = hw * 1.02 / t.width;
-          t.setScale(k);
-        } else { // まだ掛けた姿の絵が無いとき：たたんだ絵を細くして、つるす
-          t.setOrigin(0.5, 0.06);
-          const k = hw * 1.4 / t.width;
-          t.setScale(k * 0.62, k * 1.05);
-        }
-        // ハンガーの腕は手前へ斜めにのびているので、服の中心を少しそちらへずらす
-        t.setAngle(0).setPosition((f.flip ? 1 : -1) * hw * 0.18, hw * 0.08);
+        // 服はハンガーと同じ向き（ラックの棒と直角）の面にあるので、アイソメの斜めにゆがめた絵にして掛ける
+        const sk = skewHang(this, has ? hk : 'art_' + item.img, f.flip ? 1 : -1, has);
+        t.setTexture(sk.key).setOrigin(sk.u, sk.v).setFlipX(false);
+        t.setScale(hw * (has ? 1.2 : 1.3) / sk.w0);
+        // 絵の中のハンガーは首から先（手前）へ腕が長くのびているので、服を少しそちらへ寄せて腕をかくす
+        t.setAngle(0).setPosition((f.flip ? 1 : -1) * hw * 0.1, hw * 0.04);
         c.setPosition(p.x, p.y).setScale(1).setDepth(f.c.depth + 0.5 + u[1]);
         this.tweens.add({ targets: t, angle: { from: f.flip ? -9 : 9, to: 0 }, duration: 900, ease: 'Elastic.out' });
         this.sparkle(p.x, p.y + hw * 0.4); Sound.play('cloth_in');
@@ -1154,6 +1148,24 @@ function artOpaqueAt(scene, f, wx, wy) {
   px = Math.round(px);
   if (px < 0 || py < 0 || px >= a.w || py >= a.h) return false;
   return a.d[(py * a.w + px) * 4 + 3] > 60;
+}
+
+// 掛けた服の絵を、ハンガーの向き（右下 dir=1／左下 dir=-1 へ下がる面）にゆがめた絵を作る（作った絵は覚えておく）
+// 横は少し縮め、横に進むほど下がるようにする。えりの位置（u, v）も新しい絵の中の割合で返す
+function skewHang(scene, key, dir, hasHang) {
+  const nk = key + '_sk' + dir;
+  const src = scene.textures.get(key).getSourceImage(), w = src.width, h = src.height;
+  const cx = 0.78, sl = TH / TW, W2 = Math.round(w * cx), H2 = Math.round(h + W2 * sl);
+  const n = hasHang ? neckX(scene, key) : { u: 0.5, v: 0.04 };
+  const nx = n.u * w * cx, ny = n.v * h + (dir > 0 ? nx * sl : (W2 - nx) * sl);
+  if (!scene.textures.exists(nk)) {
+    const cv = document.createElement('canvas'); cv.width = W2; cv.height = H2;
+    const g = cv.getContext('2d');
+    if (dir > 0) g.setTransform(cx, sl * cx, 0, 1, 0, 0); else g.setTransform(cx, -sl * cx, 0, 1, 0, W2 * sl);
+    g.drawImage(src, 0, 0);
+    scene.textures.addCanvas(nk, cv);
+  }
+  return { key: nk, u: nx / W2, v: ny / H2, w0: w };
 }
 
 // 掛けた服の絵の「えり」の位置：透明でないいちばん上から少し下までの、横のまん中（割合 u, v）
