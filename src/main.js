@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.5.2';
+const VERSION = '0.5.3';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1424,6 +1424,7 @@ const Album = {
   open() {
     const thumbs = Save.get('thumbs') || {}, cur = Progress.current();
     $('albumNote').textContent = `いまはステージ${maxPlayable()}まで遊べます` + (DEV ? '（開発モード）' : '');
+    $('btnGoTitle2').style.display = $('title').classList.contains('show') ? 'none' : 'block';
     $('albumList').innerHTML = STAGE_LIST.map((s) => {
       const done = Progress.isCleared(s.id), open = Progress.unlocked(s.id), ready = Progress.playable(s.id);
       const can = open && ready;
@@ -1448,6 +1449,17 @@ const Album = {
     $('album').classList.add('show');
   },
 };
+// ゲーム中から「タイトルへもどる」（片付けの途中なら確かめる。読み込み直して、タイトル画面から始める）
+function goTitle() {
+  Sound.play('ui_tap');
+  const sc = window.__scene;
+  if (sc && sc.started && sc.remaining > 0 && sc.remaining < sc.stage.items.length
+    && !confirm('いまの部屋は片付けの途中です。\nタイトルへもどると、ここまでの片付けは残りません。よいですか？')) return;
+  sessionStorage.setItem('okatazuke_to_title', '1');
+  location.reload();
+}
+$('btnGoTitle').onclick = goTitle;
+$('btnGoTitle2').onclick = goTitle;
 // ゲーム中のステージ選択ボタン（閉じれば、そのまま続きを遊べる）
 $('btnStageSel').onclick = () => { Sound.play('ui_tap'); Album.open(); };
 // 家具を透かして、うしろに隠れた物を見る（もう一度押すと戻る）
@@ -1505,6 +1517,7 @@ const Title = (() => {
     Music.playEra('title');
   }
   function start() {
+    Sound.unlock(); // 「タイトルへもどる」から来たときは、ここが最初のタップになる
     Sound.play('ui_tap');
     $('title').classList.remove('show');
     $('btnSettings').style.display = '';
@@ -1532,7 +1545,12 @@ const Title = (() => {
           }
         }
       } catch (e) { /* もどる先がおかしいときは出さない */ }
-      if (sessionStorage.getItem('okatazuke_skip_title')) { // 「もう一度あそぶ」はタイトルを飛ばす
+      if (sessionStorage.getItem('okatazuke_to_title')) { // ゲーム中の「タイトルへもどる」：はじめの画面を飛ばしてタイトルへ
+        sessionStorage.removeItem('okatazuke_to_title');
+        readyNow = true;
+        $('splash').onclick = null;
+        showTitle();
+      } else if (sessionStorage.getItem('okatazuke_skip_title')) { // 「もう一度あそぶ」はタイトルを飛ばす
         sessionStorage.removeItem('okatazuke_skip_title');
         $('splash').classList.remove('show');
         scene.showIntro();
@@ -1586,7 +1604,7 @@ function setupSettings() {
     document.querySelectorAll('[name=bgmMode]').forEach((r) => { r.checked = r.value === Settings.get('bgmMode'); });
     $('bgmVol').value = Settings.get('bgmVol'); $('seVol').value = Settings.get('seVol');
   };
-  $('btnSettings').onclick = () => { Sound.play('ui_tap'); sync(); ov.classList.add('show'); };
+  $('btnSettings').onclick = () => { Sound.play('ui_tap'); sync(); $('btnGoTitle').style.display = $('title').classList.contains('show') ? 'none' : ''; ov.classList.add('show'); };
   $('btnSettingsClose').onclick = () => { Sound.play('ui_tap'); ov.classList.remove('show'); };
   document.querySelectorAll('[name=bgmMode]').forEach((r) => { r.onchange = () => { Settings.set('bgmMode', r.value); Music.restart(); }; });
   $('bgmVol').oninput = (e) => { Settings.set('bgmVol', +e.target.value); Music.volume(); };
