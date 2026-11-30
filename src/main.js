@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.4.2';
+const VERSION = '0.4.3';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -409,7 +409,11 @@ class RoomScene extends Phaser.Scene {
     }
     const DB = Math.max(B.y, D.y);
     const c = this.add.container(0, 0, img ? [img] : [g]).setDepth(DB);
-    const x0 = D.x, x1 = B.x, y0 = A.y - b.h - 6, y1 = C.y;
+    let x0 = D.x, x1 = B.x, y0 = A.y - b.h - 6, y1 = C.y;
+    if (img) { // 絵の箱：絵の見えている範囲ぜんぶをタップできるように（少し広めに）
+      const bb = alphaBounds(this, 'art_' + b.art), k = img.scaleX;
+      x0 = img.x + bb.l * k - 8; x1 = img.x + bb.r * k + 8; y0 = img.y + bb.t * k - 10; y1 = img.y + bb.b * k + 6;
+    }
     c.setInteractive(new Phaser.Geom.Rectangle(x0, y0, x1 - x0, y1 - y0), Phaser.Geom.Rectangle.Contains);
     const box = { ...b, c, g, img, opened: false, top: { x: (x0 + x1) / 2, y: up(iso(b.x + b.w / 2, b.y + b.d / 2), b.h).y } };
     c.box = box;
@@ -417,7 +421,13 @@ class RoomScene extends Phaser.Scene {
     box.hop = this.time.addEvent({ delay: 2600 + Math.random() * 900, loop: true, callback: () => {
       if (this.started && !box.opened) this.tweens.add({ targets: c, y: -4, duration: 120, yoyo: true, ease: 'Quad.out' });
     } });
-    c.on('pointerup', () => { if (this.started && !box.opened && !this.wasDrag) this.openBox(box); });
+    // タップで開ける。指が少し動いても（22px以内なら）開ける（少しの指のぶれで開かないのを防ぐ）
+    c.on('pointerdown', (p) => { box.downAt = { x: p.x, y: p.y }; });
+    c.on('pointerup', (p) => {
+      if (!this.started || box.opened || this.dragging || !box.downAt) return;
+      if (Math.hypot(p.x - box.downAt.x, p.y - box.downAt.y) < 22 * DPR) this.openBox(box);
+      box.downAt = null;
+    });
     return box;
   }
 
@@ -552,6 +562,24 @@ class RoomScene extends Phaser.Scene {
     this.countDown();
   }
 
+  // おもちゃ箱：中へ入れる。入った数に合わせて箱の絵が「半分」「いっぱい」になり、全部入るとふたが閉まる
+  placeFill(item, f) {
+    const t = f.top, total = this.items.filter((i) => i.to === f.id).length;
+    f.filled = (f.filled || 0) + 1;
+    const r = f.filled / total;
+    this.tweens.add({ targets: item.c, x: t.x, y: t.y + 10, scale: 0.35, alpha: 0, duration: 280, ease: 'Quad.in',
+      onComplete: () => {
+        item.c.setVisible(false); Sound.play('toy_in'); this.sparkle(t.x, t.y + 6);
+        const key = r >= 1 ? '_full' : r >= 0.75 ? '_full' : r >= 0.3 ? '_half' : '';
+        if (key && this.textures.exists('art_' + f.art + key)) f.img.setTexture('art_' + f.art + key);
+        this.bounce(f);
+        if (r >= 1 && this.textures.exists('art_' + f.art + '_closed')) {
+          this.time.delayedCall(550, () => { f.img.setTexture('art_' + f.art + '_closed'); Sound.play('box_fold', 0.8); this.bounce(f); this.sparkle(t.x, t.y); });
+        }
+      } });
+    this.countDown();
+  }
+
   placeArtPile(item, f) { // おもちゃ箱・かご：上から入れて、少しのぞく
     const n = f.used++;
     const jx = [0, -14, 12, -5, 8, -10, 4][n % 7], jy = [0, 4, -3, -5, 5, 2, -2][n % 7];
@@ -667,7 +695,7 @@ class RoomScene extends Phaser.Scene {
     this.hover = f;
     if (this.artOpenF && this.artOpenF !== f) { this.artOpen(this.artOpenF, false); this.artOpenF = null; }
     // 服を持ってタンスに近づくと引き出しが開く（絵の家具は「開いた絵」に切り替え）
-    if (f && f.isArt && f.mode === 'drawer' && item && item.to === f.id) { this.artOpen(f, true); this.artOpenF = f; }
+    if (f && f.isArt && (f.mode === 'drawer' || (item && item.inDrawer)) && item && item.to === f.id) { this.artOpen(f, true); this.artOpenF = f; }
     if (f && !f.isArt && f.mode === 'drawer' && item && item.to === f.id) {
       f.preview = this.pickDrawer(f, item);
       this.moveDrawer(f, f.preview, 0.42, 180);
@@ -693,6 +721,8 @@ class RoomScene extends Phaser.Scene {
     c.disableInteractive();
     item.shadow.setVisible(false);
     if (f.isArt && f.mode === 'drawer') return this.placeArtInside(item, f);
+    if (f.isArt && item.inDrawer && this.textures.exists('art_' + f.art + '_open')) return this.placeArtInside(item, f);
+    if (f.isArt && f.mode === 'pile' && this.textures.exists('art_' + f.art + '_full')) return this.placeFill(item, f);
     if (f.isArt && f.mode === 'pile') return this.placeArtPile(item, f);
     if (f.isArt && f.hang && item.hang && (f.hangN || 0) < f.hang.length) return this.placeHang(item, f);
     if (f.isArt && f.mode === 'books' && item.book && this.textures.exists(`art_${item.img}_${item.book}`)) return this.placeShelfBook(item, f);
@@ -705,9 +735,14 @@ class RoomScene extends Phaser.Scene {
     } else {
       let p;
       if (f.isArt && f.uv) { // 絵の家具：絵の中の位置（割合）で置く
-        const n = f.uvN = (f.uvN || 0) + 1;
-        const u = f.uv[Math.min(n - 1, f.uv.length - 1)], extra = Math.max(0, n - f.uv.length) * 5;
-        p = uvToWorld(f, u[0], u[1]); p.y -= extra;
+        if (item.spot != null) { // 決まった場所に重ねて置く（スケッチブックの上に折り紙、など）
+          f.spotN = f.spotN || {}; const k = f.spotN[item.spot] = (f.spotN[item.spot] || 0) + 1;
+          const u = f.uv[item.spot]; p = uvToWorld(f, u[0], u[1]); p.y -= (k - 1) * 4;
+        } else {
+          const n = f.uvN = (f.uvN || 0) + 1;
+          const u = f.uv[Math.min(n - 1, f.uv.length - 1)], extra = Math.max(0, n - f.uv.length) * 5;
+          p = uvToWorld(f, u[0], u[1]); p.y -= extra;
+        }
       } else {
         const s = f.slots[Math.min(f.used, f.slots.length - 1)];
         const extra = Math.max(0, f.used - f.slots.length + 1) * 6;
@@ -1006,6 +1041,7 @@ class RoomScene extends Phaser.Scene {
     this.wp = (p) => cam.getWorldPoint(p.x, p.y); // 画面の位置 → 部屋の中の位置
     this.input.on('pointerdown', (p, over) => {
       this.touches.set(p.id, { x: p.x, y: p.y });
+      this.downAt = { x: p.x, y: p.y }; this.panning = false;
       this.onItem = over.some((o) => o.item) && this.touches.size === 1;
       if (this.touches.size === 2) this.beginPinch();
       // ダブルタップ（何もないところ）で拡大／元に戻す
@@ -1025,6 +1061,9 @@ class RoomScene extends Phaser.Scene {
       if (this.touches.size >= 2 && this.pinch) return this.movePinch();
       // 1本指：物をつかんでいないときは、拡大中なら部屋を動かす
       if (this.touches.size === 1 && !this.onItem && !this.dragging && this.z > this.zf * 1.01) {
+        // 指が少しぶれただけでは動かさない（箱などのタップが効かなくなるのを防ぐ）
+        if (!this.panning && Math.hypot(p.x - this.downAt.x, p.y - this.downAt.y) < 14 * DPR) return;
+        this.panning = true;
         cam.scrollX -= (p.x - prev.x) / cam.zoom; cam.scrollY -= (p.y - prev.y) / cam.zoom;
         this.clampView();
         this.wasDrag = true; // 動かしたあとに指を離しても、ミケのタップにしない

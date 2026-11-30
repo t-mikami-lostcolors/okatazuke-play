@@ -70,8 +70,8 @@ const STAGES = [
       { e: '🧩', img: 'it1_puzzle', to: 'toybox', size: 40, box: 'cardboard' }, { e: '🦕', img: 'it1_dino', to: 'toybox', size: 42, box: 'cardboard' },
       { e: '🪀', img: 'it1_stacker', to: 'toybox', size: 38 },
       // 学習机（6）
-      { e: '🖍️', img: 'it_crayons', to: 'desk' }, { e: '✏️', img: 'it_pencil', to: 'desk', size: 40 }, { e: '🟥', img: 'it1_origami', to: 'desk', size: 38 },
-      { e: '✂️', img: 'it1_scissors', to: 'desk', size: 36 }, { e: '🧴', img: 'it1_glue', to: 'desk', size: 32 }, { e: '📒', img: 'it1_sketchbook', to: 'desk', size: 42 },
+      { e: '🖍️', img: 'it_crayons', to: 'desk', inDrawer: true }, { e: '✏️', img: 'it_pencil', to: 'desk', inDrawer: true, size: 40 }, { e: '🟥', img: 'it1_origami', to: 'desk', spot: 0, size: 38 },
+      { e: '✂️', img: 'it1_scissors', to: 'desk', inDrawer: true, size: 36 }, { e: '🧴', img: 'it1_glue', to: 'desk', inDrawer: true, size: 32 }, { e: '📒', img: 'it1_sketchbook', to: 'desk', spot: 0, size: 42 },
       // ハンガーラック（5・衣装ケースの中）
       { e: '👗', img: 'it_dress', to: 'tansu', box: 'case' }, { e: '🧥', img: 'it1_coat', to: 'hanger', hang: true, size: 48, box: 'case' },
       { e: '🧶', img: 'it1_cardigan', to: 'hanger', hang: true, size: 46, box: 'case' }, { e: '👒', img: 'it1_hat', to: 'hanger', size: 40, box: 'case' },
