@@ -683,5 +683,10 @@
   "file": "it3_zukan_spine.png",
   "w": 227,
   "h": 348
+ },
+ "it1_holesocks": {
+  "file": "it1_holesocks.png",
+  "w": 268,
+  "h": 221
  }
 }
