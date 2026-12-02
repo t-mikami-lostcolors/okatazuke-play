@@ -883,5 +883,205 @@
   "file": "f_trash_full.png",
   "w": 768,
   "h": 768
+ },
+ "room_s3": {
+  "file": "room_s3.jpg",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_sofa": {
+  "file": "f_sofa.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_lowtable": {
+  "file": "f_lowtable.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_tvboard": {
+  "file": "f_tvboard.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_tvboard_open": {
+  "file": "f_tvboard_open.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_coatstand": {
+  "file": "f_coatstand.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_magrack": {
+  "file": "f_magrack.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_magrack_half": {
+  "file": "f_magrack_half.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_magrack_full": {
+  "file": "f_magrack_full.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_randoseru": {
+  "file": "f_randoseru.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_randoseru_half": {
+  "file": "f_randoseru_half.png",
+  "w": 768,
+  "h": 768
+ },
+ "f_randoseru_closed": {
+  "file": "f_randoseru_closed.png",
+  "w": 768,
+  "h": 768
+ },
+ "it3_dolphin": {
+  "file": "it3_dolphin.png",
+  "w": 348,
+  "h": 200
+ },
+ "it3_tissue": {
+  "file": "it3_tissue.png",
+  "w": 288,
+  "h": 261
+ },
+ "it3_vase": {
+  "file": "it3_vase.png",
+  "w": 241,
+  "h": 308
+ },
+ "it3_gamesoft": {
+  "file": "it3_gamesoft.png",
+  "w": 248,
+  "h": 204
+ },
+ "it3_dvd": {
+  "file": "it3_dvd.png",
+  "w": 268,
+  "h": 205
+ },
+ "it3_battery": {
+  "file": "it3_battery.png",
+  "w": 208,
+  "h": 163
+ },
+ "it3_guidebook": {
+  "file": "it3_guidebook.png",
+  "w": 318,
+  "h": 244
+ },
+ "it3_picturebook": {
+  "file": "it3_picturebook.png",
+  "w": 328,
+  "h": 239
+ },
+ "it3_flyer": {
+  "file": "it3_flyer.png",
+  "w": 288,
+  "h": 188
+ },
+ "it3_pamphlet": {
+  "file": "it3_pamphlet.png",
+  "w": 288,
+  "h": 181
+ },
+ "it3_insectcage": {
+  "file": "it3_insectcage.png",
+  "w": 307,
+  "h": 308
+ },
+ "it3_watergun": {
+  "file": "it3_watergun.png",
+  "w": 308,
+  "h": 276
+ },
+ "it3_bubbles": {
+  "file": "it3_bubbles.png",
+  "w": 226,
+  "h": 268
+ },
+ "it3_frisbee": {
+  "file": "it3_frisbee.png",
+  "w": 308,
+  "h": 211
+ },
+ "it3_diary": {
+  "file": "it3_diary.png",
+  "w": 328,
+  "h": 233
+ },
+ "it3_drill": {
+  "file": "it3_drill.png",
+  "w": 308,
+  "h": 204
+ },
+ "it3_research": {
+  "file": "it3_research.png",
+  "w": 328,
+  "h": 212
+ },
+ "it3_asagao": {
+  "file": "it3_asagao.png",
+  "w": 308,
+  "h": 250
+ },
+ "it3_can": {
+  "file": "it3_can.png",
+  "w": 248,
+  "h": 200
+ },
+ "it3_icestick": {
+  "file": "it3_icestick.png",
+  "w": 208,
+  "h": 179
+ },
+ "it3_fireworks": {
+  "file": "it3_fireworks.png",
+  "w": 268,
+  "h": 179
+ },
+ "it3_tissueball": {
+  "file": "it3_tissueball.png",
+  "w": 208,
+  "h": 166
+ },
+ "it3_bathtowel": {
+  "file": "it3_bathtowel.png",
+  "w": 348,
+  "h": 233
+ },
+ "it3_swimsuit": {
+  "file": "it3_swimsuit.png",
+  "w": 233,
+  "h": 288
+ },
+ "it3_socks": {
+  "file": "it3_socks.png",
+  "w": 248,
+  "h": 201
+ },
+ "it3_jacket_hang": {
+  "file": "it3_jacket_hang.png",
+  "w": 253,
+  "h": 408
+ },
+ "it3_guidebook_spine": {
+  "file": "it3_guidebook_spine.png",
+  "w": 112,
+  "h": 348
+ },
+ "it3_picturebook_face": {
+  "file": "it3_picturebook_face.png",
+  "w": 265,
+  "h": 348
  }
 }

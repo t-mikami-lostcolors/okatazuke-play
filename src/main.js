@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -802,6 +802,10 @@ class RoomScene extends Phaser.Scene {
         return;
       }
       if (f.pegs) { // フック：物の上のはしをフックに掛けて、下にたらす
+        const hk = 'art_' + item.img + '_hang';
+        if (this.textures.exists(hk)) { // 掛けた姿の絵があれば使う（上着など）。高さは今の絵の1.2倍に
+          const h0 = item.t.displayHeight; item.t.setTexture(hk).setAngle(0); item.t.setScale(h0 * 1.2 / item.t.height);
+        }
         item.t.setOrigin(0.5, 0.08); item.shadow.setVisible(false);
       }
       this.tweens.add({ targets: c, x: p.x, y: p.y, scale: f.placeScale || 0.72, duration: 260, ease: 'Back.out',
