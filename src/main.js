@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1246,7 +1246,7 @@ class RoomScene extends Phaser.Scene {
       ov.onclick = null;
       Sound.unlock();
       Sound.play('page');
-      Music.playEra(this.stage.era);
+      Music.playEra(this.stage.era, this.stage.vo || null);
       Music.playAmb(this.stage.amb);
       ov.classList.remove('show');
       this.snapRoom((img) => { this.before = img.src; this.startView(600); }); // 片付け前の写真は全体で撮ってから、遊ぶ倍率へ
@@ -1609,7 +1609,7 @@ const Title = (() => {
     $('btnSettings').style.display = 'none';
     $('btnStageSel').style.display = 'none';
     $('btnSee').style.display = 'none';
-    Music.playEra('title');
+    Music.playEra('title', null);
   }
   function start() {
     Sound.unlock(); // 「タイトルへもどる」から来たときは、ここが最初のタップになる

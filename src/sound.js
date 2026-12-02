@@ -118,14 +118,17 @@ const Sound = (() => {
 
 // BGMと環境音（HTMLのaudioでループ再生）
 const Music = (() => {
-  let bgm = null, amb = null, era = null, ambName = null, last = null;
+  let bgm = null, amb = null, era = null, voKey = null, ambName = null, last = null;
   const exists = {};
   function check(url) { // ファイルがあるか（結果は覚えておく）
     if (url in exists) return Promise.resolve(exists[url]);
     return fetch(url, { method: 'HEAD' }).then((r) => (exists[url] = r.ok)).catch(() => (exists[url] = false));
   }
   async function pickFile(e) {
-    const inst = `assets/bgm/bgm_${e}.mp3`, vo = `assets/bgm/bgm_${e}_vo.mp3`;
+    // インストは時代ごと（bgm_<時代>.mp3）。ボーカル曲はステージ専用（bgm_<vo>_vo.mp3）があればそれ、無ければ時代の曲
+    const inst = `assets/bgm/bgm_${e}.mp3`;
+    let vo = `assets/bgm/bgm_${e}_vo.mp3`;
+    if (voKey && (await check(`assets/bgm/bgm_${voKey}_vo.mp3`))) vo = `assets/bgm/bgm_${voKey}_vo.mp3`;
     const [hi, hv] = await Promise.all([check(inst), check(vo)]);
     const mode = Settings.get('bgmMode');
     if (mode === 'inst') return hi ? inst : hv ? vo : null;
@@ -135,7 +138,8 @@ const Music = (() => {
     const other = list.filter((u) => u !== last);
     return other.length && last ? other[0] : list[Math.floor(Math.random() * list.length)];
   }
-  async function playEra(e) {
+  async function playEra(e, vk) {
+    if (vk !== undefined) voKey = vk;
     era = e;
     const url = await pickFile(e);
     if (bgm) { bgm.pause(); bgm = null; }

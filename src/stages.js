@@ -104,7 +104,7 @@ const STAGES = [
     title: '8歳の秋　子ども部屋',
     intro: 'ミケはすこし大きくなって、\nわたしのランドセルが\nお気に入りの場所になった。\n\n夏の服をしまって、\n秋の服を出そう。',
     ending: 'ランドセルの上で、\nミケがまるくなっている。\n\nあしたの準備は、\nミケが起きてからにしよう。',
-    era: 'child', amb: 'amb_autumn', cat: 'mike_young',
+    era: 'child', vo: 's2', amb: 'amb_autumn', cat: 'mike_young', // ボーカル曲はステージ専用の bgm_s2_vo.mp3（無ければ bgm_child_vo）
     introImg: 'sc_s2_intro', endingImg: 'sc_s2_ending',
     // ステージ1と同じ部屋（窓の外が秋）。絵が少しずれているので四隅は合わせ直してある
     room: { w: 8, d: 8, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
