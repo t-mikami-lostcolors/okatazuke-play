@@ -133,13 +133,14 @@ const Music = (() => {
     const mode = Settings.get('bgmMode');
     if (mode === 'inst') return hi ? inst : hv ? vo : null;
     if (mode === 'vo') return hv ? vo : hi ? inst : null;
-    const list = [hi && inst, hv && vo].filter(Boolean); // 両方：はじめはランダム、そのあとは1曲ごとに交互
+    const list = [hi && inst, hv && vo].filter(Boolean); // 両方：はじめはボーカル曲、そのあとは1曲ごとに交互
     if (!list.length) return null;
+    if (!last || !list.includes(last)) return hv ? vo : inst;
     const other = list.filter((u) => u !== last);
-    return other.length && last ? other[0] : list[Math.floor(Math.random() * list.length)];
+    return other.length ? other[0] : last;
   }
   async function playEra(e, vk) {
-    if (vk !== undefined) voKey = vk;
+    if (vk !== undefined) { voKey = vk; last = null; } // ステージ・タイトルに入るたびに、ボーカル曲から
     era = e;
     const url = await pickFile(e);
     if (bgm) { bgm.pause(); bgm = null; }
