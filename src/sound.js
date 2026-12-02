@@ -85,7 +85,24 @@ const Sound = (() => {
     cloth_in: 'drop_floor', toy_in: 'place_wood', sparkle: null, meow_happy: 'meow_kitten', purr: null,
     memory_open: 'pick', keep: 'place_wood', letgo: 'pick', page: 'ui_tap', box_open: 'drop_floor', box_fold: 'drop_floor' };
 
+  // プログラムで作る音（src/sfxsynth.js）を使う音：音の名前 → 'A'（マリンバ）／'B'（カリンバ）／'C'（ポップ）。無い音は今までの mp3
+  // 効果音の試聴ページ（sfx_lab.html）で選んだものを、ここに書き写す
+  const SFX_CHOICE = {};
+  function choiceOf(n) {
+    try { // 開発モードの端末では、試聴ページで選んだ音をすぐ使う
+      if (localStorage.getItem('okatazuke_dev') === '1') {
+        const c = JSON.parse(localStorage.getItem('okatazuke_sfx_choice') || '{}');
+        if (c[n]) return c[n];
+      }
+    } catch (e) { /* 読めなければ決まった音 */ }
+    return SFX_CHOICE[n];
+  }
   function play(n, vol = 1) {
+    const ch = choiceOf(n);
+    if (ch && ch !== 'file' && typeof SfxSynth !== 'undefined' && SfxSynth.has(n)) {
+      const c = ac(), g = c.createGain(); g.gain.value = Settings.get('seVol'); g.connect(c.destination);
+      SfxSynth.play(c, g, n, ch, vol); return;
+    }
     if (playFile(n, vol)) return;
     if (FALLBACK[n]) return play(FALLBACK[n], vol);
     const s = synth[n] || (alias[n] && synth[alias[n]]);
