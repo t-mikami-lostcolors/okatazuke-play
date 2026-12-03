@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1589,6 +1589,58 @@ const Box = {
     $('box').classList.add('show');
   },
 };
+// BGM鑑賞（タイトルの「おんがく」）。まだ着いていないステージの曲は「？？？」で、聞けるステージを出す
+const MUSIC_LIST = [
+  { f: 'bgm_title', name: 'ひだまりの部屋', sc: 'タイトル画面', from: 0 },
+  { f: 'bgm_child', name: 'ミケと春のまどべ', sc: 'ステージ1〜6（子ども時代）', from: 1 },
+  { f: 'bgm_child_vo', name: 'ちいさなしっぽ', sc: 'ステージ1・3〜6（子ども時代）', from: 1, vo: true },
+  { f: 'bgm_s2_vo', name: 'ランドセルの上で', sc: 'ステージ2（8歳の秋）', from: 2, vo: true },
+  { f: 'bgm_grandma', name: 'おばあちゃんの縁側', sc: 'ステージ5・15（おばあちゃんの家）', from: 5 },
+  { f: 'bgm_teen', name: '放課後のまどあかり', sc: 'ステージ7〜12（中学・高校）', from: 7 },
+  { f: 'bgm_teen_vo', name: 'まどあかりの帰り道', sc: 'ステージ7〜12（中学・高校）', from: 7, vo: true },
+  { f: 'bgm_adult', name: 'ふたりだけのワンルーム', sc: 'ステージ13〜17（一人暮らし）', from: 13 },
+  { f: 'bgm_adult_vo', name: 'ふたりぶんの灯り', sc: 'ステージ13〜17（一人暮らし）', from: 13, vo: true },
+  { f: 'bgm_ending', name: 'あたらしい窓', sc: 'ステージ18・エンディング', from: 18 },
+  { f: 'bgm_ending_vo', name: 'あたらしい窓で', sc: 'ステージ18・エンディング', from: 18, vo: true },
+];
+const MusicRoom = {
+  cur: -1,
+  reached() { // いままでに着いたステージ（クリアしたステージ・つづきのステージ）。開発モードはぜんぶ
+    if (DEV) return 99;
+    return Math.max(Progress.current(), ...Progress.cleared(), 1);
+  },
+  list() { const r = this.reached(); return MUSIC_LIST.map((m) => ({ ...m, ok: m.from <= r })); },
+  open() {
+    const L = this.list(), n = L.filter((m) => m.ok).length;
+    $('musicNote').textContent = `聞ける曲 ${n} / ${L.length}　（ステージを進めると増えます）`;
+    $('musicList').innerHTML = L.map((m, i) => m.ok
+      ? `<div class="murow${i === this.cur ? ' on' : ''}" data-i="${i}"><div class="pl">${i === this.cur ? '♪' : '▶'}</div><div class="tx"><div class="nm">${m.name}</div><div class="sc">${m.sc}</div></div>${m.vo ? '<div class="tg">うた</div>' : ''}</div>`
+      : `<div class="murow lock"><div class="pl">🔒</div><div class="tx"><div class="nm">？？？</div><div class="sc">ステージ${m.from}で聞けます</div></div></div>`).join('');
+    $('musicList').querySelectorAll('.murow[data-i]').forEach((el) => { el.onclick = () => this.play(+el.dataset.i); });
+    this.bar();
+    $('music').classList.add('show');
+  },
+  play(i) {
+    const L = this.list(); if (!L[i] || !L[i].ok) return;
+    this.cur = i;
+    Music.listen(`assets/bgm/${L[i].f}.mp3`, () => { // 終わったら次の聞ける曲へ
+      const ok = L.map((m, k) => k).filter((k) => L[k].ok);
+      this.play(ok[(ok.indexOf(i) + 1) % ok.length]);
+    });
+    this.open();
+  },
+  bar() {
+    const m = MUSIC_LIST[this.cur];
+    $('muNow').textContent = m ? `♪ ${m.name}` : '曲をえらんでください';
+    $('muStop').style.visibility = m ? 'visible' : 'hidden';
+  },
+  close() { // とじたら、タイトルの曲にもどす
+    $('music').classList.remove('show');
+    this.cur = -1; Music.stop(); Music.playEra('title', null);
+  },
+};
+$('muStop').onclick = () => { Sound.play('ui_tap'); MusicRoom.cur = -1; Music.stop(); MusicRoom.open(); };
+$('musicClose').onclick = () => { Sound.play('ui_tap'); MusicRoom.close(); };
 $('boxClose').onclick = () => { Sound.play('ui_tap'); $('box').classList.remove('show'); };
 $('bdClose').onclick = () => { Sound.play('ui_tap'); $('boxDetail').classList.remove('show'); };
 
@@ -1667,6 +1719,7 @@ const Title = (() => {
         start();
       };
       $('btnTitleSettings').onclick = () => $('btnSettings').onclick();
+      $('btnMusic').onclick = () => { Sound.play('ui_tap'); MusicRoom.open(); };
       $('btnAlbum').onclick = () => { Sound.play('ui_tap'); Album.open(); };
       $('btnBox').onclick = () => { Sound.play('ui_tap'); Box.open(); };
     },

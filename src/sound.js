@@ -160,8 +160,20 @@ const Music = (() => {
     amb = new Audio(url); amb.loop = true; amb.volume = 0.35 * Settings.get('seVol');
     amb.play().catch(() => {});
   }
+  // BGM鑑賞：決まった曲を流す（終わったら onEnd を呼ぶ）。ふだんのBGMは止める
+  function listen(url, onEnd) {
+    if (bgm) { bgm.pause(); bgm = null; }
+    era = null;
+    if (!url) return null;
+    bgm = new Audio(url); bgm.volume = Settings.get('bgmVol'); bgm.loop = false;
+    const me = bgm;
+    bgm.onended = () => { if (bgm === me && onEnd) onEnd(); };
+    bgm.play().catch(() => {});
+    return bgm;
+  }
+  function stop() { if (bgm) { bgm.pause(); bgm = null; } era = null; }
   return {
-    playEra, playAmb,
+    playEra, playAmb, listen, stop,
     restart: () => era && playEra(era), // 設定を変えたとき
     volume: () => { if (bgm) bgm.volume = Settings.get('bgmVol'); if (amb) amb.volume = 0.35 * Settings.get('seVol'); },
     fadeOut: (ms = 1500) => {

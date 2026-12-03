@@ -53,7 +53,7 @@
   #title .btn.sub { width: 140px; margin-top: 10px; }
   #title .btn:disabled { opacity: .35; }
   #title .row2 { display: flex; gap: 6px; margin-top: 10px; }
-  #title .row2 .btn.sub { width: auto; margin: 0; padding: 10px 14px; font-size: 13px; }
+  #title .row2 .btn.sub { width: auto; margin: 0; padding: 10px 11px; font-size: 13px; white-space: nowrap; letter-spacing: .02em; }
   .note { font-size: 12px; color: #b09a82; margin-top: 8px; white-space: pre-line; }
   .panel { justify-content: flex-start; padding: 0; z-index: 18; background: #faf5ee; }
   .phead { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: calc(16px + env(safe-area-inset-top)) 18px 10px; box-sizing: border-box; }
@@ -71,6 +71,19 @@
   .srow.lock { opacity: .45; } .srow.lock .st { background: #c9bcae; } .srow.done .st { background: #8bb28a; }
   .srow.tap { cursor: pointer; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; }
+  .murow { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 12px 14px; margin: 0 0 8px; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; }
+  .murow .pl { width: 34px; height: 34px; border-radius: 50%; background: #f0e2cf; color: #8a6a4e; display: flex; align-items: center; justify-content: center; font-size: 14px; flex: none; }
+  .murow.on { background: #fff4e4; box-shadow: 0 0 0 2px #e6c79f inset; }
+  .murow.on .pl { background: #c79a6e; color: #fff; }
+  .murow .tx { flex: 1; min-width: 0; text-align: left; }
+  .murow .nm { font-size: 15px; color: #5d4a3a; }
+  .murow .sc { font-size: 11px; color: #b09a82; margin-top: 2px; }
+  .murow .tg { font-size: 10px; color: #fff; background: #d8b48c; border-radius: 999px; padding: 2px 8px; flex: none; }
+  .murow.lock { cursor: default; opacity: .55; }
+  .murow.lock .pl { background: #eee4d8; }
+  .mubar { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: #f3e8da; }
+  .mubar .munow { flex: 1; font-size: 13px; color: #6b5340; text-align: left; }
+  .mubar .btn.sub { width: auto; margin: 0; padding: 8px 16px; }
   .mcard { background: #fff; border-radius: 14px; padding: 10px 6px 8px; box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; }
   .mcard .im { height: 64px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
   .mcard img { max-height: 64px; max-width: 100%; }
@@ -112,6 +125,7 @@
     <div class="row2">
       <button class="btn sub" id="btnAlbum">ステージ</button>
       <button class="btn sub" id="btnBox">おもいで箱</button>
+      <button class="btn sub" id="btnMusic">おんがく</button>
       <button class="btn sub" id="btnTitleSettings">せってい</button>
     </div>
     <a class="btn sub" id="btnBack" style="display:none; margin: 12px auto 0; text-decoration:none; white-space:nowrap; width:auto; padding:0 18px;">← クソゲーパーティへ</a>
@@ -168,6 +182,13 @@
   <div class="phead"><div class="title">おもいで箱</div><button class="close" id="boxClose">とじる</button></div>
   <div class="pnote" id="boxNote"></div>
   <div class="grid" id="boxGrid"></div>
+</div>
+<!-- BGM鑑賞（おんがく） -->
+<div id="music" class="overlay panel">
+  <div class="phead"><div class="title">おんがく</div><button class="close" id="musicClose">とじる</button></div>
+  <div class="pnote" id="musicNote"></div>
+  <div class="plist" id="musicList"></div>
+  <div class="mubar"><div class="munow" id="muNow">曲をえらんでください</div><button class="btn sub" id="muStop">とめる</button></div>
 </div>
 <div id="boxDetail" class="overlay">
   <div class="icon" id="bdIcon"></div>
