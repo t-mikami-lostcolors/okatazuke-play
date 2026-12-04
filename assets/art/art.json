@@ -1083,5 +1083,10 @@
   "file": "it3_picturebook_face.png",
   "w": 265,
   "h": 348
+ },
+ "d_rug_s3": {
+  "file": "d_rug_s3.png",
+  "w": 808,
+  "h": 591
  }
 }
