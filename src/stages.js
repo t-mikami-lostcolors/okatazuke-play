@@ -207,7 +207,7 @@ const STAGES = [
     title: '9歳の夏　リビング',
     intro: '夏休み最後の日曜日。\n家族みんなで\nにぎやかに過ごした。\n\nみんなが散らかした\nリビングをかたづけよう。',
     ending: '夕方のリビングに、\nさっきまでの笑い声が\nまだ残っている。\n\nミケはキャットタワーのてっぺんで、\n大きなあくびをした。',
-    era: 'child', amb: 'amb_living', cat: 'mike_young',
+    era: 'child', vo: 's3', amb: 'amb_living', cat: 'mike_young', // ボーカル曲はステージ専用の bgm_s3_vo.mp3（無ければ bgm_child_vo）
     introImg: 'sc_s3_intro', endingImg: 'sc_s3_ending',
     // リビング（ステージ1の部屋の絵を見本に作ったので、四隅はステージ1と同じ）
     room: { w: 8, d: 8, floor: 0xd9a66a, floorLine: 0xc89058, wallL: 0xf6ead2, wallR: 0xf3e4cc, trim: 0xe8d8c0,
@@ -238,8 +238,8 @@ const STAGES = [
       { id: 'rack', name: 'マガジンラック', art: 'f_magrack', flip: true, x: 0.1, y: 5.7, w: 0.6, d: 0.8, h: 30, color: 0xd8b888, mode: 'pile', placeScale: 0.45,
         fillArt: { half: 'f_magrack_half', full: 'f_magrack_full', closed: 'f_magrack_full' } },
       // 床
-      { id: 'table', name: 'ローテーブル', kind: 'table', art: 'f_lowtable', x: 2.3, y: 2.3, w: 1.8, d: 1.0, h: 20, color: 0xd89a5a, mode: 'on', placeScale: 0.6,
-        uv: [[0.33, 0.33], [0.52, 0.41], [0.70, 0.49], [0.50, 0.30]],
+      { id: 'table', name: 'ローテーブル', kind: 'table', art: 'f_lowtable', x: 2.3, y: 2.3, w: 1.8, d: 1.0, h: 20, color: 0xd89a5a, mode: 'on', placeScale: 0.55,
+        uv: [[0.17, 0.33], [0.39, 0.40], [0.61, 0.47], [0.83, 0.54]],
         slots: [[2.7, 2.6, 20], [3.2, 2.8, 20], [3.7, 3.0, 20], [3.2, 2.5, 20]] },
       { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.4, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
       { id: 'toybox', name: 'おもちゃ箱', art: 'f_toybox', x: 6.6, y: 6.4, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },

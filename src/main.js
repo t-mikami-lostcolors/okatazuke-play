@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.9.3';
+const VERSION = '0.10.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -32,7 +32,11 @@ const DPR = (() => {
 })();
 const $ = (id) => document.getElementById(id);
 let ART = {}; // 生成した画像の一覧（assets/art/art.json）。無いときは仮の絵で動く
-const hasArt = (k) => !!(k && ART[k]);
+const HINT_IDLE = 20000, HINT_AGAIN = 12000; // 20秒片付けないと光る。その後は12秒ごと
+// 読み込んだ絵だけを「ある」とする（遊ぶステージの絵だけ読む。ARTSEL が null のときはぜんぶ）
+let ARTSEL = null;
+const hasArt = (k) => !!(k && ART[k] && (!ARTSEL || ARTSEL.has(k)));
+const hasFile = (k) => !!(k && ART[k]); // 画面の <img> 用（読み込みに関係なく、ファイルがあればよい）
 // 生成したミケの絵の向き（-1＝左向きに描かれている絵。歩く向きに合わせて左右反転する）
 const CAT_FACE = { mike_kitten_walk: -1, mike_kitten_stretch: -1, mike_young_walk: 1, mike_young_stretch: -1 };
 function P(x, y, z) { return up(iso(x, y), z); }
@@ -44,11 +48,38 @@ function boxZ(g, x0, y0, x1, y1, z, h, col, f = {}) {
   g.fillStyle(shade(col, t)).fillPoints([P(x0, y0, z + h), P(x1, y0, z + h), P(x1, y1, z + h), P(x0, y1, z + h)], true);
 }
 
+function pickStage(want) {
+  return STAGES.find((x) => x.id === want && Progress.playable(x.id)) || STAGES.find((x) => x.id === Progress.current()) || STAGES[0];
+}
+// そのステージで使う絵：ステージの中に書いてある名前と、その名前で始まる絵（_open・_half・_spine・ミケのポーズなど）。
+// ステージごとに分かれていない絵（ほかの名前）はいつも読む
+const ART_STAGE_ONLY = /^(it\d*_|f_|room_|sc_|box_|d_|mike_)/;
+function artForStage(st) {
+  const tok = new Set((JSON.stringify(st).match(/[a-z][a-z0-9_]+/g) || []));
+  tok.add(st.cat || 'mike_kitten');
+  const need = new Set();
+  Object.keys(ART).forEach((k) => {
+    if (k.startsWith('sc_')) return; // 1枚絵は画面の <img> で出すので、ここでは読まない
+    if (!ART_STAGE_ONLY.test(k)) { need.add(k); return; }
+    for (let i = k.length; i > 0; i = k.lastIndexOf('_', i - 1)) { if (tok.has(k.slice(0, i))) { need.add(k); return; } }
+  });
+  return need;
+}
+
 class RoomScene extends Phaser.Scene {
   constructor() { super('room'); }
 
   preload() {
-    Object.entries(ART).forEach(([k, v]) => this.load.image('art_' + k, 'assets/art/' + v.file));
+    // 開発モードで ?stage=N を付けて開くと、そのステージからすぐ始める（テストプレイ用のリンク）
+    const qs = DEV ? +(new URLSearchParams(location.search).get('stage') || 0) : 0;
+    if (qs && !sessionStorage.getItem('okatazuke_play') && !sessionStorage.getItem('okatazuke_used_qs')) {
+      sessionStorage.setItem('okatazuke_play', String(qs)); sessionStorage.setItem('okatazuke_skip_title', '1');
+      sessionStorage.setItem('okatazuke_used_qs', '1'); // 同じタブで読み込み直したときに、何度も飛ばないように
+    }
+    // 遊ぶステージの絵だけを読む（ステージを変えるときはページを読み込み直すので、そのとき次のステージの絵を読む）
+    const st = pickStage(+(sessionStorage.getItem('okatazuke_play') || Progress.current()));
+    ARTSEL = artForStage(st);
+    Object.entries(ART).forEach(([k, v]) => { if (ARTSEL.has(k)) this.load.image('art_' + k, 'assets/art/' + v.file); });
     // 読み込みのようすをはじめの画面に出す（無反応に見えないように）
     this.load.on('progress', (v) => { if (!Title.isReady()) $('splashTap').textContent = `よみこみ中…　${Math.round(v * 100)}%` + (window.__wantStart ? '\nもうすぐ始まります' : ''); });
   }
@@ -57,15 +88,9 @@ class RoomScene extends Phaser.Scene {
     this.cameras.main.setOrigin(0, 0).setZoom(DPR);
     const addText = this.add.text.bind(this.add); // 文字も高精細で
     this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
-    // 開発モードで ?stage=N を付けて開くと、そのステージからすぐ始める（テストプレイ用のリンク）
-    const qs = DEV ? +(new URLSearchParams(location.search).get('stage') || 0) : 0;
-    if (qs && !sessionStorage.getItem('okatazuke_play') && !sessionStorage.getItem('okatazuke_used_qs')) {
-      sessionStorage.setItem('okatazuke_play', String(qs)); sessionStorage.setItem('okatazuke_skip_title', '1');
-      sessionStorage.setItem('okatazuke_used_qs', '1'); // 同じタブで読み込み直したときに、何度も飛ばないように
-    }
     const want = +(sessionStorage.getItem('okatazuke_play') || Progress.current());
     sessionStorage.removeItem('okatazuke_play');
-    this.stage = STAGES.find((x) => x.id === want && Progress.playable(x.id)) || STAGES.find((x) => x.id === Progress.current()) || STAGES[0];
+    this.stage = pickStage(want);
     lastStage = this.stage.id;
     setRoomSize(this.stage.room.w || 6, this.stage.room.d || 6);
     window.__scene = this; // 動作確認用
@@ -705,6 +730,8 @@ class RoomScene extends Phaser.Scene {
     const LIFT = 34; // 指で隠れないよう少し上に持ち上げる
     this.input.on('dragstart', (p, c) => {
       if (!this.started || c.item.done) return;
+      this.lastAct = this.time.now;
+      this.tweens.killTweensOf(c); // ヒントでぴょんと動いている途中でも、つかんだら止める
       this.wasDrag = true;
       this.dragging = c;
       c.from = { x: c.x, y: c.y };
@@ -976,7 +1003,7 @@ class RoomScene extends Phaser.Scene {
   // ---------- 思い出の品 ----------
   openMemory(item) {
     Sound.play('memory_open');
-    if (hasArt(item.img)) $('memIcon').innerHTML = `<img src="assets/art/${ART[item.img].file}" alt="" style="height:96px">`;
+    if (hasFile(item.img)) $('memIcon').innerHTML = `<img src="assets/art/${ART[item.img].file}" alt="" style="height:96px">`;
     else $('memIcon').textContent = item.e;
     $('memName').textContent = item.name;
     $('memText').textContent = item.text;
@@ -1245,7 +1272,33 @@ class RoomScene extends Phaser.Scene {
 
   updateLeft() { this.left.setText(`のこり ${this.remaining}`); }
 
+  // 見つけにくい物のヒント：しばらく何も片付けないと、残っている物がふわっと光る（家具の陰でも見えるよう、光はいちばん上に描く）
+  startHint() {
+    this.lastAct = this.time.now;
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => {
+      if (!this.started || this.dragging || this.remaining <= 0 || document.querySelector('.overlay.show')) { this.lastAct = Math.max(this.lastAct, this.time.now - HINT_IDLE + 3000); return; }
+      if (this.time.now - this.lastAct < HINT_IDLE) return;
+      this.lastAct = this.time.now - HINT_IDLE + HINT_AGAIN; // 続けて見つからないときは、少し間をあけてまた光る
+      this.showHint();
+    } });
+  }
+  showHint() {
+    const left = this.items.filter((it) => !it.done && it.c.visible && !it.memory);
+    if (!left.length) return;
+    // 家具の陰にかくれている物を先に、多くても3つまで
+    left.sort((a, b) => (this.hiddenAt(b.c.x, b.c.y) ? 1 : 0) - (this.hiddenAt(a.c.x, a.c.y) ? 1 : 0) || Math.random() - 0.5);
+    left.slice(0, 3).forEach((it, i) => this.time.delayedCall(i * 250, () => {
+      const x = it.c.x, y = it.c.y - 10;
+      const g = this.add.circle(x, y, 30, 0xffe27a, 0.75).setDepth(5990).setScale(0.3);
+      const ring = this.add.circle(x, y, 30).setStrokeStyle(3, 0xffffff, 0.95).setDepth(5991).setScale(0.3);
+      this.tweens.add({ targets: [g, ring], scale: 1.3, alpha: 0, duration: 850, repeat: 2, ease: 'Sine.out', onComplete: () => { g.destroy(); ring.destroy(); } });
+      this.sparkle(x, y);
+      this.tweens.add({ targets: it.c, y: it.c.y - 6, duration: 160, yoyo: true, repeat: 1, ease: 'Quad.out' });
+    }));
+  }
+
   countDown() {
+    this.lastAct = this.time.now;
     this.remaining--;
     this.updateLeft();
     // そのしまう先に入る物が、ぜんぶ片付いたら「キラッ」（少しあとで、しまう音と重ならないように）
@@ -1274,6 +1327,7 @@ class RoomScene extends Phaser.Scene {
       this.snapRoom((img) => { this.before = img.src; this.startView(600); }); // 片付け前の写真は全体で撮ってから、遊ぶ倍率へ
       this.started = true;
       Save.set('started', true);
+      this.startHint();
     };
   }
 
@@ -1288,7 +1342,7 @@ class RoomScene extends Phaser.Scene {
   // 物語の1枚絵（あるときだけ出す）
   sceneImg(id, key) {
     const el = $(id);
-    if (hasArt(key)) { el.src = 'assets/art/' + ART[key].file; el.style.display = 'block'; } else el.style.display = 'none';
+    if (hasFile(key)) { el.src = 'assets/art/' + ART[key].file; el.style.display = 'block'; } else el.style.display = 'none';
   }
 
   finish() {
@@ -1588,7 +1642,7 @@ const Box = {
   open() {
     const k = Progress.kept();
     $('boxNote').textContent = k.length ? `しまった思い出 ${k.length}こ` : '';
-    const icon = (m) => (hasArt(m.img) ? `<img src="assets/art/${ART[m.img].file}" alt="">` : (m.e || '🎁'));
+    const icon = (m) => (hasFile(m.img) ? `<img src="assets/art/${ART[m.img].file}" alt="">` : (m.e || '🎁'));
     $('boxGrid').innerHTML = k.length
       ? k.map((m, i) => `<div class="mcard" data-i="${i}"><div class="im">${icon(m)}</div><div class="nm">${m.name}</div><div class="sg">${(STAGE_LIST.find((s) => s.id === m.stage) || {}).title || ''}</div></div>`).join('')
       : '<div class="empty">まだ何も入っていません。<br>片付けの途中で見つけた思い出の品を<br>「残す」と、ここにしまわれます。</div>';
