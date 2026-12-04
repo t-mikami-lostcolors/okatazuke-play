@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.10.0';
+const VERSION = '0.10.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1665,8 +1665,9 @@ const Box = {
 const MUSIC_LIST = [
   { f: 'bgm_title', name: 'ひだまりの部屋', sc: 'タイトル画面', from: 0 },
   { f: 'bgm_child', name: 'ミケと春のまどべ', sc: 'ステージ1〜6（子ども時代）', from: 1 },
-  { f: 'bgm_child_vo', name: 'ちいさなしっぽ', sc: 'ステージ1・3〜6（子ども時代）', from: 1, vo: true },
+  { f: 'bgm_child_vo', name: 'ちいさなしっぽ', sc: 'ステージ1・4〜6（子ども時代）', from: 1, vo: true },
   { f: 'bgm_s2_vo', name: 'ランドセルの上で', sc: 'ステージ2（8歳の秋）', from: 2, vo: true },
+  { f: 'bgm_s3_vo', name: 'さいごの日曜日', sc: 'ステージ3（9歳の夏）', from: 3, vo: true },
   { f: 'bgm_grandma', name: 'おばあちゃんの縁側', sc: 'ステージ5・15（おばあちゃんの家）', from: 5 },
   { f: 'bgm_teen', name: '放課後のまどあかり', sc: 'ステージ7〜12（中学・高校）', from: 7 },
   { f: 'bgm_teen_vo', name: 'まどあかりの帰り道', sc: 'ステージ7〜12（中学・高校）', from: 7, vo: true },
