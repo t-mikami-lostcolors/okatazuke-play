@@ -253,6 +253,7 @@ const STAGES = [
     decor: [
       { key: 'd_clock', x: 4.75, y: 0.02, z: 150, w: 24, wall: true },
       { key: 'd_plant', x: 0.3, y: 7.4, z: 0, w: 34 },
+      { key: 'd_rug_s3', rug: true, x0: 1.5, y0: 1.5, x1: 5.1, y1: 4.7 }, // テーブルの下のラグ（絵が届くまでは出ない）
     ],
     items: [
       // ソファ（4）

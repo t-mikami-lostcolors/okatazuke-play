@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.9.1';
+const VERSION = '0.9.2';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -121,6 +121,7 @@ class RoomScene extends Phaser.Scene {
   drawDecor() {
     (this.stage.decor || []).forEach((d) => {
       if (!hasArt(d.key)) return;
+      if (d.rug) { this.drawRug(d); return; }
       const p = P(d.x, d.y, d.z || 0), key = 'art_' + d.key, bb = alphaBounds(this, key);
       const k = d.w / (bb.r - bb.l), im = this.add.image(p.x, p.y, key).setScale(k).setFlipX(!!d.flip);
       const tw = this.textures.get(key).getSourceImage().width;
@@ -129,6 +130,23 @@ class RoomScene extends Phaser.Scene {
       im.setDepth(d.depth != null ? d.depth : (d.wall ? -6 : p.y));
       (this.decorImgs = this.decorImgs || []).push(im);
     });
+  }
+
+  // 床に敷くラグ：真上から見た絵を、床の四角（x0〜x1, y0〜y1）の向きにゆがめて敷く（ななめの見え方は平行四辺形なので、ずれない）
+  drawRug(d) {
+    const key = 'art_' + d.key, src = this.textures.get(key).getSourceImage(), bb = alphaBounds(this, key);
+    const p00 = P(d.x0, d.y0, 0), p10 = P(d.x1, d.y0, 0), p01 = P(d.x0, d.y1, 0), p11 = P(d.x1, d.y1, 0);
+    const xs = [p00.x, p10.x, p01.x, p11.x], ys = [p00.y, p10.y, p01.y, p11.y];
+    const L = Math.min(...xs), T = Math.min(...ys), Wd = Math.max(...xs) - L, Hd = Math.max(...ys) - T;
+    const R = 2, cv = document.createElement('canvas'); cv.width = Math.ceil(Wd * R); cv.height = Math.ceil(Hd * R);
+    const g = cv.getContext('2d'), bw = bb.r - bb.l, bh = bb.b - bb.t;
+    // 絵の横（u）→ 床の x の向き、絵の縦（v）→ 床の y の向き
+    g.setTransform((p10.x - p00.x) / bw * R, (p10.y - p00.y) / bw * R, (p01.x - p00.x) / bh * R, (p01.y - p00.y) / bh * R, (p00.x - L) * R, (p00.y - T) * R);
+    g.drawImage(src, bb.l, bb.t, bw, bh, 0, 0, bw, bh);
+    const tk = 'rug_' + d.key + '_' + this.stage.id;
+    if (this.textures.exists(tk)) this.textures.remove(tk);
+    this.textures.addCanvas(tk, cv);
+    this.add.image(L, T, tk).setOrigin(0, 0).setScale(1 / R).setDepth(-9);
   }
 
   drawRoom() {
