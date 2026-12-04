@@ -3,7 +3,7 @@
 // scatter（散らかす位置）を書かなければ自動で決まる。kind で家具の見た目が決まる（無ければ id）
 // 公開：みんなが遊べるのは、このステージまで（OKを出したら数字を上げる）。
 // 作成中のステージは、URL に ?dev=hidamari を付けて開くと遊べる（その端末で開発モードになる。?dev=0 で戻る）
-const PUBLISHED_UPTO = 2;
+const PUBLISHED_UPTO = 3;
 
 const STAGES = [
   {
@@ -303,7 +303,7 @@ const STAGES = [
 const STAGE_LIST = [
   { id: 1, age: 7, title: '7歳の春', room: '子ども部屋' },
   { id: 2, age: 8, title: '8歳の秋', room: '子ども部屋' },
-  { id: 3, age: 9, title: '9歳', room: 'リビング' },
+  { id: 3, age: 9, title: '9歳の夏', room: 'リビング' },
   { id: 4, age: 10, title: '10歳', room: '子ども部屋' },
   { id: 5, age: 11, title: '11歳の夏', room: '祖母の家' },
   { id: 6, age: 12, title: '12歳', room: '子ども部屋' },
