@@ -352,6 +352,7 @@ const STAGES = [
       { id: 'cardboard', name: 'プレゼントの箱', kind: 'cardboard', art: 'box_cardboard', x: 2.4, y: 6.3, w: 1.0, d: 1.0, h: 32 },
     ],
     decor: [
+      { key: 'd_rug_s4', rug: true, x0: 1.4, y0: 3.3, x1: 5.2, y1: 6.1 }, // 手前の床に冬のラグ（絵が届くまでは出ない）
       { key: 'd_xmastree', x: 7.35, y: 5.1, z: 0, w: 64 }, // 小さなツリー（右の手前、洗濯かごとキャットタワーのあいだ）
       { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
     ],
