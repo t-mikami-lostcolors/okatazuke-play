@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.12.0';
+const VERSION = '0.12.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1007,6 +1007,9 @@ class RoomScene extends Phaser.Scene {
     else $('memIcon').textContent = item.e;
     $('memName').textContent = item.name;
     $('memText').textContent = item.text;
+    // 捨てられない思い出の物（ユニーク品）は「手放す」を出さない。このあとのステージにもずっと出てくる
+    $('memLet').style.display = item.unique ? 'none' : '';
+    $('memKeep').textContent = item.unique ? 'ずっと大切にする' : '残す';
     $('memory').classList.add('show');
     const close = (keep) => {
       $('memory').classList.remove('show');

@@ -94,7 +94,7 @@ const STAGES = [
       // ねこベッド（2）
       { e: '🧶', img: 'it_yarn', to: 'catbed', size: 34 }, { e: '🔔', img: 'it1_bellball', to: 'catbed', size: 28 },
       // 思い出の品
-      { e: '🧣', img: 'it_towel', memory: true, name: 'ぼろぼろのタオル',
+      { e: '🧣', img: 'it_towel', memory: true, unique: 'towel', name: 'ぼろぼろのタオル', // 捨てられない思い出の物（このあとのステージにもずっとある）
         text: '子猫がくるまれていたタオル。\nまだ少し、あの日のにおいがする。' },
     ],
   },
@@ -192,6 +192,7 @@ const STAGES = [
       { e: '🃏', img: 'it2_cards', to: 'toybox', size: 36 }, { e: '🎯', img: 'it2_kendama', to: 'toybox', size: 38, box: 'cardboard' }, { e: '🧱', img: 'it_blocks', to: 'toybox' },
       // ベッド（2）
       { e: '🧸', img: 'it_teddy', to: 'bed', size: 46 }, { e: '🐰', img: 'it_bunny', to: 'bed', size: 46 },
+      { e: '🧣', img: 'it_towel', to: 'bed', size: 40, unique: 'towel' }, // ステージ1のタオル（ユニーク品）
       // キャットタワー（3）：ミケのおもちゃ
       { e: '🐭', img: 'it2_mousetoy', to: 'tower', size: 34 }, { e: '🪶', img: 'it2_cattoy', to: 'tower', size: 40 }, { e: '🔔', img: 'it1_bellball', to: 'tower', size: 28 },
       // 壁の棚（3）
@@ -282,6 +283,7 @@ const STAGES = [
       { e: '🫧', img: 'it3_bubbles', to: 'toybox', size: 32, box: 'cardboard' }, { e: '🥏', img: 'it3_frisbee', to: 'toybox', size: 38, box: 'cardboard' },
       // キャットタワー（2）：ミケのおもちゃ
       { e: '🪶', img: 'it3_cattoy', to: 'tower', size: 38 }, { e: '🔔', img: 'it1_bellball', to: 'tower', size: 28 },
+      { e: '🧣', img: 'it_towel', to: 'tower', size: 38, unique: 'towel' }, // ステージ1のタオル（ユニーク品）
       // ランドセル（5）：あしたの準備
       { e: '📒', img: 'it3_diary', to: 'randoseru', size: 36 }, { e: '📘', img: 'it3_drill', to: 'randoseru', size: 34 },
       { e: '📜', img: 'it3_research', to: 'randoseru', size: 38 }, { e: '📗', img: 'it3_asagao', to: 'randoseru', size: 34 },
@@ -293,7 +295,7 @@ const STAGES = [
       // 洗濯かご（3）
       { e: '🛁', img: 'it3_bathtowel', to: 'basket', size: 44 }, { e: '🩱', img: 'it3_swimsuit', to: 'basket', size: 34 }, { e: '🧦', img: 'it3_socks', to: 'basket', size: 30 },
       // 思い出の品
-      { e: '🖼️', img: 'it3_photo', memory: true, name: '家族の写真',
+      { e: '🖼️', img: 'it3_photo', memory: true, unique: 'family_photo', name: '家族の写真', // 捨てられない思い出の物（思春期のけんかのステージで、ごみ箱が正解になる）
         text: 'ピクニックの日の写真。\nみんなで笑っているその端に、\nこっそりミケも写っていた。' },
     ],
   },
@@ -362,7 +364,8 @@ const STAGES = [
       { e: '🖍️', img: 'it4_colorpencils', to: 'desk', inDrawer: true, box: 'cardboard' }, { e: '⭐', img: 'it4_stickerbook', to: 'desk', inDrawer: true, size: 34 },
       { e: '📗', img: 'it4_diary', to: 'desk', inDrawer: true, size: 34 }, { e: '🎀', img: 'it4_hairtie', to: 'desk', inDrawer: true, size: 26 },
       { e: '✏️', img: 'it4_pencase', to: 'desk', inDrawer: true, size: 38 },
-      { e: '📷', img: 'it4_camera', to: 'desk', size: 38 }, { e: '🖼️', img: 'it4_frame', to: 'desk', size: 34 },
+      { e: '📷', img: 'it4_camera', to: 'desk', size: 38, unique: 'camera' }, // 捨てられない思い出の物（ここから最後の引っ越しまで）
+      { e: '🖼️', img: 'it3_photo', to: 'desk', size: 36, unique: 'family_photo' }, // ステージ3の家族の写真（ユニーク品）
       // 壁の棚（3）
       { e: '🎵', img: 'it4_musicbox', to: 'wallshelf', size: 34, box: 'cardboard' }, { e: '🎅', img: 'it4_santa', to: 'wallshelf', size: 34 }, { e: '⛄', img: 'it4_snowman', to: 'wallshelf', size: 32 },
       // コルクボード（4）
@@ -378,6 +381,7 @@ const STAGES = [
       { e: '🎅', img: 'it4_santahat', to: 'hook', size: 38 }, { e: '👜', img: 'it4_totebag', to: 'hook', size: 40 },
       // ベッド（2）
       { e: '🧸', img: 'it4_bear', to: 'bed', size: 52, box: 'cardboard' }, { e: '🛏️', img: 'it4_blanket', to: 'bed', size: 48 },
+      { e: '🧣', img: 'it_towel', to: 'tower', size: 38, unique: 'towel' }, // ステージ1のタオル（ユニーク品）：ミケの場所に
       // おもちゃ箱（4）
       { e: '🃏', img: 'it4_cardgame', to: 'toybox', size: 36, box: 'cardboard' }, { e: '🧩', img: 'it4_puzzle', to: 'toybox', size: 40, box: 'cardboard' },
       { e: '🪀', img: 'it4_yoyo', to: 'toybox', size: 30 }, { e: '🟥', img: 'it4_cube', to: 'toybox', size: 30 },
@@ -441,7 +445,7 @@ const ITEM_NAMES = {
   it3_dvd: 'DVD', it3_battery: '電池', it3_guidebook: '旅行ガイド', it3_picturebook: '海の絵本', it3_flyer: 'チラシ', it3_pamphlet: '夏祭りのパンフ',
   it3_insectcage: '虫かご', it3_watergun: '水鉄砲', it3_bubbles: 'シャボン玉', it3_frisbee: 'フリスビー', it3_diary: '絵日記', it3_drill: '夏休みのドリル',
   it3_research: '自由研究', it3_asagao: '朝顔の観察日記', it3_can: 'ジュースの空き缶', it3_icestick: 'アイスの棒', it3_fireworks: '花火のごみ',
-  it3_tissueball: '丸めたティッシュ', it3_bathtowel: '使ったバスタオル', it3_swimsuit: 'ぬれた水着', it3_socks: '脱いだくつ下', it3_photo: '家族の写真', it4_book_gift: 'プレゼントの本', it4_manga1: 'まんが', it4_manga2: 'まんが', it4_zukan: '星の図鑑', it4_novel: '小説',
+  it3_tissueball: '丸めたティッシュ', it3_bathtowel: '使ったバスタオル', it3_swimsuit: 'ぬれた水着', it3_socks: '脱いだくつ下', it3_photo: '家族の写真', it_towel: 'ぼろぼろのタオル', it4_book_gift: 'プレゼントの本', it4_manga1: 'まんが', it4_manga2: 'まんが', it4_zukan: '星の図鑑', it4_novel: '小説',
   it4_colorpencils: '新しい色えんぴつ', it4_stickerbook: 'シール帳', it4_diary: '交換日記', it4_hairtie: 'ヘアゴム', it4_pencase: 'ペンケース',
   it4_camera: 'カメラ', it4_frame: '写真立て', it4_musicbox: 'オルゴール', it4_santa: 'サンタの人形', it4_snowman: '雪だるまの置物',
   it4_xmascard1: 'クリスマスカード', it4_xmascard2: 'クリスマスカード', it4_santaletter: 'サンタからの手紙', it4_schedule: '冬休みの予定表',
