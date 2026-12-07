@@ -432,9 +432,11 @@ const STAGES = [
       { id: 'chabudai', name: 'ちゃぶ台', kind: 'table', art: 'f_chabudai', x: 2.8, y: 2.8, w: 1.5, d: 1.5, h: 22, color: 0x8a4a2c, mode: 'on', placeScale: 0.55,
         uv: [[0.32, 0.30], [0.50, 0.24], [0.68, 0.30], [0.50, 0.38]],
         slots: [[3.2, 3.2, 22], [3.6, 3.0, 22], [3.9, 3.4, 22], [3.5, 3.6, 22]] },
-      { id: 'zabuton', name: 'ミケの座布団', kind: 'catbed', catRest: true, soft: true, art: 'f_zabuton_cat', x: 5.4, y: 2.9, w: 1.1, d: 1.1, h: 8, color: 0x2a3a6a, mode: 'on', placeScale: 0.5,
-        uv: [[0.36, 0.42], [0.56, 0.48], [0.50, 0.36]],
-        slots: [[5.8, 3.2, 8], [6.1, 3.5, 8], [5.9, 3.0, 8]] },
+      // ミケの座布団：ミケが寝ているだけ（片付け先ではない）
+      { id: 'zabuton', name: 'ミケの座布団', kind: 'catbed', catRest: true, soft: true, art: 'f_zabuton_cat', x: 5.4, y: 2.9, w: 1.1, d: 1.1, h: 8, color: 0x2a3a6a, mode: 'on' },
+      // ミケのキャリーバッグ：ミケの物を入れると「入った」→ 全部でふたが閉まる（ミケもいっしょに帰る）
+      { id: 'carrier', name: 'ミケのキャリーバッグ', art: 'f_carrier', x: 3.7, y: 6.4, w: 0.8, d: 0.6, h: 30, color: 0xf2c4b4, mode: 'pile', placeScale: 0.45,
+        fillArt: { half: 'f_carrier_half', full: 'f_carrier_half', closed: 'f_carrier_closed' } },
       { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 4.2, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
       // 旅行かばん：荷物を入れると「入った」→ 全部でファスナーが閉まる
       { id: 'bag', name: '旅行かばん', art: 'f_tabibag', x: 2.2, y: 6.3, w: 1.0, d: 0.6, h: 30, color: 0x2a3a6a, mode: 'pile', placeScale: 0.45,
@@ -473,9 +475,9 @@ const STAGES = [
       // ごみ箱（5）
       { e: '🍉', img: 'it5_suika', to: 'trash', size: 32 }, { e: '🍦', img: 'it5_icebag', to: 'trash', size: 26 },
       { e: '🎇', img: 'it3_fireworks', to: 'trash', size: 30 }, { e: '🌽', img: 'it5_corn', to: 'trash', size: 30 }, { e: '📄', img: 'it5_flyer', to: 'trash', size: 26 },
-      // ミケの座布団（3）
-      { e: '🧣', img: 'it_towel', to: 'zabuton', size: 38, unique: 'towel' }, // ユニーク品：ステージ1のタオル
-      { e: '🪶', img: 'it3_cattoy', to: 'zabuton', size: 34 }, { e: '🔔', img: 'it1_bellball', to: 'zabuton', size: 26 },
+      // ミケのキャリーバッグ（3）
+      { e: '🧣', img: 'it_towel', to: 'carrier', size: 38, unique: 'towel' }, // ユニーク品：ステージ1のタオル
+      { e: '🪶', img: 'it3_cattoy', to: 'carrier', size: 34 }, { e: '🔔', img: 'it1_bellball', to: 'carrier', size: 26 },
       // 思い出の品（残す／手放すを選ぶ。ステージ9の遺品整理で、おばあちゃんの「もう片方」が見つかる）
       { e: '🧿', img: 'it5_omamori', memory: true, name: 'おそろいのお守り',
         text: 'おばあちゃんが縫ってくれたお守り。\nミケの顔が刺しゅうしてある。\n「おばあちゃんとおそろいよ」' },
