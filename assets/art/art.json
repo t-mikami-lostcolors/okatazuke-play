@@ -1648,5 +1648,10 @@
   "file": "sc_s5_ending.webp",
   "w": 960,
   "h": 640
+ },
+ "sc_era1_end": {
+  "file": "sc_era1_end.webp",
+  "w": 960,
+  "h": 640
  }
 }
