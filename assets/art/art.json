@@ -1088,5 +1088,315 @@
   "file": "d_rug_s3.webp",
   "w": 808,
   "h": 591
+ },
+ "mike_adult": {
+  "file": "mike_adult.webp",
+  "w": 273,
+  "h": 512
+ },
+ "mike_adult_walk": {
+  "file": "mike_adult_walk.webp",
+  "w": 415,
+  "h": 512
+ },
+ "mike_adult_sleep": {
+  "file": "mike_adult_sleep.webp",
+  "w": 512,
+  "h": 428
+ },
+ "mike_adult_play": {
+  "file": "mike_adult_play.webp",
+  "w": 476,
+  "h": 512
+ },
+ "mike_adult_stretch": {
+  "file": "mike_adult_stretch.webp",
+  "w": 512,
+  "h": 475
+ },
+ "room_s4": {
+  "file": "room_s4.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "d_xmastree": {
+  "file": "d_xmastree.webp",
+  "w": 283,
+  "h": 448
+ },
+ "it4_book_gift": {
+  "file": "it4_book_gift.webp",
+  "w": 328,
+  "h": 261
+ },
+ "it4_manga1": {
+  "file": "it4_manga1.webp",
+  "w": 288,
+  "h": 228
+ },
+ "it4_manga2": {
+  "file": "it4_manga2.webp",
+  "w": 288,
+  "h": 216
+ },
+ "it4_zukan": {
+  "file": "it4_zukan.webp",
+  "w": 338,
+  "h": 275
+ },
+ "it4_novel": {
+  "file": "it4_novel.webp",
+  "w": 288,
+  "h": 235
+ },
+ "it4_book_gift_spine": {
+  "file": "it4_book_gift_spine.webp",
+  "w": 113,
+  "h": 348
+ },
+ "it4_manga1_spine": {
+  "file": "it4_manga1_spine.webp",
+  "w": 107,
+  "h": 348
+ },
+ "it4_manga2_spine": {
+  "file": "it4_manga2_spine.webp",
+  "w": 112,
+  "h": 348
+ },
+ "it4_zukan_spine": {
+  "file": "it4_zukan_spine.webp",
+  "w": 134,
+  "h": 348
+ },
+ "it4_novel_spine": {
+  "file": "it4_novel_spine.webp",
+  "w": 104,
+  "h": 348
+ },
+ "it4_colorpencils": {
+  "file": "it4_colorpencils.webp",
+  "w": 308,
+  "h": 279
+ },
+ "it4_stickerbook": {
+  "file": "it4_stickerbook.webp",
+  "w": 288,
+  "h": 219
+ },
+ "it4_diary": {
+  "file": "it4_diary.webp",
+  "w": 268,
+  "h": 250
+ },
+ "it4_hairtie": {
+  "file": "it4_hairtie.webp",
+  "w": 208,
+  "h": 147
+ },
+ "it4_pencase": {
+  "file": "it4_pencase.webp",
+  "w": 288,
+  "h": 194
+ },
+ "it4_musicbox": {
+  "file": "it4_musicbox.webp",
+  "w": 237,
+  "h": 288
+ },
+ "it4_camera": {
+  "file": "it4_camera.webp",
+  "w": 246,
+  "h": 288
+ },
+ "it4_santa": {
+  "file": "it4_santa.webp",
+  "w": 205,
+  "h": 268
+ },
+ "it4_snowman": {
+  "file": "it4_snowman.webp",
+  "w": 155,
+  "h": 248
+ },
+ "it4_frame": {
+  "file": "it4_frame.webp",
+  "w": 214,
+  "h": 268
+ },
+ "it4_xmascard1": {
+  "file": "it4_xmascard1.webp",
+  "w": 248,
+  "h": 199
+ },
+ "it4_xmascard2": {
+  "file": "it4_xmascard2.webp",
+  "w": 248,
+  "h": 203
+ },
+ "it4_santaletter": {
+  "file": "it4_santaletter.webp",
+  "w": 248,
+  "h": 224
+ },
+ "it4_schedule": {
+  "file": "it4_schedule.webp",
+  "w": 268,
+  "h": 233
+ },
+ "it4_sweater": {
+  "file": "it4_sweater.webp",
+  "w": 328,
+  "h": 281
+ },
+ "it4_pajama": {
+  "file": "it4_pajama.webp",
+  "w": 328,
+  "h": 287
+ },
+ "it4_socks": {
+  "file": "it4_socks.webp",
+  "w": 228,
+  "h": 218
+ },
+ "it4_tights": {
+  "file": "it4_tights.webp",
+  "w": 248,
+  "h": 205
+ },
+ "it4_coat": {
+  "file": "it4_coat.webp",
+  "w": 368,
+  "h": 347
+ },
+ "it4_dress": {
+  "file": "it4_dress.webp",
+  "w": 348,
+  "h": 273
+ },
+ "it4_coat_hang": {
+  "file": "it4_coat_hang.webp",
+  "w": 287,
+  "h": 408
+ },
+ "it4_dress_hang": {
+  "file": "it4_dress_hang.webp",
+  "w": 308,
+  "h": 408
+ },
+ "it4_scarf": {
+  "file": "it4_scarf.webp",
+  "w": 288,
+  "h": 249
+ },
+ "it4_knitcap": {
+  "file": "it4_knitcap.webp",
+  "w": 204,
+  "h": 248
+ },
+ "it4_santahat": {
+  "file": "it4_santahat.webp",
+  "w": 248,
+  "h": 194
+ },
+ "it4_totebag": {
+  "file": "it4_totebag.webp",
+  "w": 225,
+  "h": 288
+ },
+ "it4_bear": {
+  "file": "it4_bear.webp",
+  "w": 293,
+  "h": 388
+ },
+ "it4_blanket": {
+  "file": "it4_blanket.webp",
+  "w": 348,
+  "h": 255
+ },
+ "it4_cardgame": {
+  "file": "it4_cardgame.webp",
+  "w": 288,
+  "h": 262
+ },
+ "it4_puzzle": {
+  "file": "it4_puzzle.webp",
+  "w": 308,
+  "h": 266
+ },
+ "it4_yoyo": {
+  "file": "it4_yoyo.webp",
+  "w": 185,
+  "h": 208
+ },
+ "it4_cube": {
+  "file": "it4_cube.webp",
+  "w": 194,
+  "h": 228
+ },
+ "it4_mousetoy": {
+  "file": "it4_mousetoy.webp",
+  "w": 208,
+  "h": 107
+ },
+ "it4_collar": {
+  "file": "it4_collar.webp",
+  "w": 228,
+  "h": 180
+ },
+ "it4_apron": {
+  "file": "it4_apron.webp",
+  "w": 308,
+  "h": 265
+ },
+ "it4_tshirt": {
+  "file": "it4_tshirt.webp",
+  "w": 308,
+  "h": 216
+ },
+ "it4_dirtysocks": {
+  "file": "it4_dirtysocks.webp",
+  "w": 228,
+  "h": 202
+ },
+ "it4_wrap1": {
+  "file": "it4_wrap1.webp",
+  "w": 268,
+  "h": 223
+ },
+ "it4_wrap2": {
+  "file": "it4_wrap2.webp",
+  "w": 268,
+  "h": 220
+ },
+ "it4_cracker": {
+  "file": "it4_cracker.webp",
+  "w": 248,
+  "h": 181
+ },
+ "it4_plate": {
+  "file": "it4_plate.webp",
+  "w": 268,
+  "h": 195
+ },
+ "it4_candle": {
+  "file": "it4_candle.webp",
+  "w": 208,
+  "h": 169
+ },
+ "it4_photo": {
+  "file": "it4_photo.webp",
+  "w": 288,
+  "h": 233
+ },
+ "sc_s4_intro": {
+  "file": "sc_s4_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s4_ending": {
+  "file": "sc_s4_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }

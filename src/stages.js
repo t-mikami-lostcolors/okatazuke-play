@@ -297,6 +297,102 @@ const STAGES = [
         text: 'ピクニックの日の写真。\nみんなで笑っているその端に、\nこっそりミケも写っていた。' },
     ],
   },
+  {
+    id: 4,
+    chapter: 'ステージ 4',
+    title: '10歳の冬　子ども部屋',
+    intro: 'クリスマスの朝、\nまくらもとにカメラがあった。\n\nきのうのパーティーで\n散らかった部屋を\nかたづけよう。',
+    ending: '窓の外は、まっしろな雪。\n\nはじめてのシャッターで、\nまどべのミケを撮った。\nすこしぶれたけど、\nいちばんの一枚になった。',
+    era: 'child', vo: 's4', amb: 'amb_winter', cat: 'mike_adult', // ここからミケは大人の猫
+    introImg: 'sc_s4_intro', endingImg: 'sc_s4_ending',
+    // ステージ2の部屋を見本にした冬の部屋（四隅はステージ2と同じ。壁にクリスマスの飾り）
+    room: { w: 8, d: 8, floor: 0xe9d3b4, floorLine: 0xdcc29e, wallL: 0xf3e6d3, wallR: 0xf8eddf, trim: 0xd8c1a3,
+      bg: { key: 'room_s4', A: [765, 400], B: [1316, 621], C: [771, 845], D: [220, 624], top: 54,
+        floor: [[765, 402], [1354, 643], [768, 911], [183, 643]] },
+      windows: [{ x0: 2.0, x1: 3.7, view: 'winter' }], rugs: [] },
+    catStart: [4.6, 3.4],
+    furniture: [
+      // 左の壁ぞい
+      { id: 'shelf', name: '本棚', art: 'f_shelf', flip: true, x: 0, y: 0.3, w: 0.7, d: 2.2, h: 104, color: 0xb98a62, mode: 'books', open: true, placeScale: 0.5,
+        uv: [[0.17, 0.335], [0.31, 0.36], [0.45, 0.39], [0.218, 0.562], [0.436, 0.602], [0.218, 0.778], [0.436, 0.819]],
+        uvSpine: [[0.14, 0.325], [0.212, 0.338], [0.284, 0.351], [0.356, 0.363], [0.428, 0.376]],
+        slots: [[0.5, 0.7, 36], [0.5, 1.05, 36], [0.5, 1.4, 36], [0.5, 1.75, 36], [0.5, 0.8, 70], [0.5, 1.2, 70], [0.5, 1.6, 70]] },
+      { id: 'tansu', name: 'タンス', art: 'f_tansu', flip: true, x: 0, y: 2.9, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
+      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.2, w: 0.85, d: 2.15, h: 110, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
+        hang: [[0.351, 0.178], [0.500, 0.217], [0.638, 0.237]],
+        uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
+        slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34]] },
+      { id: 'toybox', name: 'おもちゃ箱', art: 'f_toybox', flip: true, x: 0.15, y: 6.5, w: 1.1, d: 1.1, h: 30, color: 0xf0c75e, mode: 'pile' },
+      { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_hook', flip: true, x: 0.02, y: 6.55, w: 0.25, d: 1.4, h: 120, z0: 100, color: 0xd9a066, mode: 'on', placeScale: 0.6,
+        uv: [[0.044, 0.38], [0.265, 0.515], [0.469, 0.64], [0.690, 0.785]], pegs: true,
+        slots: [[0.2, 6.4, 100], [0.2, 6.8, 100], [0.2, 7.2, 100], [0.2, 7.6, 100]] },
+      // コルクボード（左の壁、タンスの上）：クリスマスカードなどを4まい貼る
+      { id: 'board', name: 'コルクボード', kind: 'board', art: 'f_corkboard', artScale: 1.15, flip: true, side: 'L', wall: true, x: 0.02, y: 2.9, w: 0.15, d: 1.1, h: 40, z0: 116,
+        uv: [[0.30, 0.34], [0.70, 0.34], [0.30, 0.70], [0.70, 0.70]], mode: 'on', pin: true, pinW: 22,
+        slots: [[0.02, 3.2, 140], [0.02, 3.7, 140], [0.02, 3.2, 128], [0.02, 3.7, 128]] },
+      // 右の壁ぞい
+      { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 1.0, y: 0.15, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
+      { id: 'desk', name: '学習机', kind: 'desk', art: 'f_desk', x: 1.7, y: 0, w: 2.1, d: 0.9, h: 46, color: 0xd2ae84, mode: 'on', placeScale: 0.62,
+        uv: [[0.196, 0.354], [0.343, 0.397], [0.490, 0.440], [0.637, 0.489], [0.425, 0.322], [0.572, 0.369]],
+        slots: [[2.1, 0.4, 46], [2.6, 0.45, 46], [3.1, 0.4, 46], [2.3, 0.65, 46], [2.85, 0.65, 46], [3.45, 0.6, 46]] },
+      { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 4.45, y: 0, w: 1.35, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on', // 壁のリースにかからないよう、窓とベッドのあいだへ
+        slots: [[4.7, 0.22, 91], [5.1, 0.22, 91], [5.5, 0.22, 91]] },
+      { id: 'bed', name: 'ベッド', soft: true, art: 'f_bed', x: 5.9, y: 0, w: 2.0, d: 3.0, h: 24, color: 0xf2b8c0, mode: 'on',
+        uv: [[0.637, 0.286], [0.754, 0.334], [0.503, 0.401], [0.637, 0.458]],
+        slots: [[6.7, 0.6, 30], [7.3, 0.6, 30], [6.6, 1.3, 28], [7.3, 1.4, 28]] },
+      // 床
+      { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.7, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
+      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, art: 'f_cattower', artScale: 1.45, x: 6.9, y: 6.7, w: 1.0, d: 1.0, h: 110, color: 0xe8d8b8, mode: 'on', placeScale: 0.55,
+        uv: [[0.633, 0.125], [0.339, 0.389], [0.296, 0.822]],
+        slots: [[7.4, 7.2, 100], [7.2, 7.0, 60], [7.4, 7.3, 10]] },
+    ],
+    boxes: [
+      { id: 'cardboard', name: 'プレゼントの箱', kind: 'cardboard', art: 'box_cardboard', x: 2.4, y: 6.3, w: 1.0, d: 1.0, h: 32 },
+    ],
+    decor: [
+      { key: 'd_xmastree', x: 7.35, y: 5.1, z: 0, w: 64 }, // 小さなツリー（右の手前、洗濯かごとキャットタワーのあいだ）
+      { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
+    ],
+    items: [
+      // 本棚（5）：ぜんぶ背表紙を前に
+      { e: '📗', img: 'it4_book_gift', to: 'shelf', book: 'spine', color: 0x2f6a44, box: 'cardboard' }, { e: '📕', img: 'it4_manga1', to: 'shelf', book: 'spine', color: 0xf08aa8 },
+      { e: '📘', img: 'it4_manga2', to: 'shelf', book: 'spine', color: 0x8cc0e8 }, { e: '📘', img: 'it4_zukan', to: 'shelf', book: 'spine', color: 0x2a3a6a },
+      { e: '📒', img: 'it4_novel', to: 'shelf', book: 'spine', color: 0xf0e4c8 },
+      // 学習机：引き出し（5）・机の上（2）
+      { e: '🖍️', img: 'it4_colorpencils', to: 'desk', inDrawer: true, box: 'cardboard' }, { e: '⭐', img: 'it4_stickerbook', to: 'desk', inDrawer: true, size: 34 },
+      { e: '📗', img: 'it4_diary', to: 'desk', inDrawer: true, size: 34 }, { e: '🎀', img: 'it4_hairtie', to: 'desk', inDrawer: true, size: 26 },
+      { e: '✏️', img: 'it4_pencase', to: 'desk', inDrawer: true, size: 38 },
+      { e: '📷', img: 'it4_camera', to: 'desk', size: 38 }, { e: '🖼️', img: 'it4_frame', to: 'desk', size: 34 },
+      // 壁の棚（3）
+      { e: '🎵', img: 'it4_musicbox', to: 'wallshelf', size: 34, box: 'cardboard' }, { e: '🎅', img: 'it4_santa', to: 'wallshelf', size: 34 }, { e: '⛄', img: 'it4_snowman', to: 'wallshelf', size: 32 },
+      // コルクボード（4）
+      { e: '💌', img: 'it4_xmascard1', to: 'board', size: 34 }, { e: '💌', img: 'it4_xmascard2', to: 'board', size: 34 },
+      { e: '✉️', img: 'it4_santaletter', to: 'board', size: 34 }, { e: '📅', img: 'it4_schedule', to: 'board', size: 34 },
+      // タンス（4）
+      { e: '🧶', img: 'it4_sweater', to: 'tansu', color: 0xf2e8d8, slot: 1 }, { e: '👕', img: 'it4_pajama', to: 'tansu', color: 0xf2c4d0, slot: 2 },
+      { e: '🧦', img: 'it4_socks', to: 'tansu', color: 0xe05050, slot: 0 }, { e: '🧦', img: 'it4_tights', to: 'tansu', color: 0x2a3a6a, slot: 0 },
+      // ハンガー（2）
+      { e: '🧥', img: 'it4_coat', to: 'hanger', hang: true, size: 50 }, { e: '👗', img: 'it4_dress', to: 'hanger', hang: true, size: 48 },
+      // フック（4）
+      { e: '🧣', img: 'it4_scarf', to: 'hook', size: 42 }, { e: '🧢', img: 'it4_knitcap', to: 'hook', size: 36 },
+      { e: '🎅', img: 'it4_santahat', to: 'hook', size: 38 }, { e: '👜', img: 'it4_totebag', to: 'hook', size: 40 },
+      // ベッド（2）
+      { e: '🧸', img: 'it4_bear', to: 'bed', size: 52, box: 'cardboard' }, { e: '🛏️', img: 'it4_blanket', to: 'bed', size: 48 },
+      // おもちゃ箱（4）
+      { e: '🃏', img: 'it4_cardgame', to: 'toybox', size: 36, box: 'cardboard' }, { e: '🧩', img: 'it4_puzzle', to: 'toybox', size: 40, box: 'cardboard' },
+      { e: '🪀', img: 'it4_yoyo', to: 'toybox', size: 30 }, { e: '🟥', img: 'it4_cube', to: 'toybox', size: 30 },
+      // キャットタワー（2）
+      { e: '🐭', img: 'it4_mousetoy', to: 'tower', size: 32 }, { e: '🔔', img: 'it4_collar', to: 'tower', size: 32 },
+      // 洗濯かご（3）
+      { e: '🍰', img: 'it4_apron', to: 'basket', size: 40 }, { e: '👕', img: 'it4_tshirt', to: 'basket', size: 40 }, { e: '🧦', img: 'it4_dirtysocks', to: 'basket', size: 30 },
+      // ごみ箱（5）
+      { e: '🎁', img: 'it4_wrap1', to: 'trash', size: 32 }, { e: '🎁', img: 'it4_wrap2', to: 'trash', size: 32 },
+      { e: '🎉', img: 'it4_cracker', to: 'trash', size: 30 }, { e: '🍽️', img: 'it4_plate', to: 'trash', size: 32 }, { e: '🕯️', img: 'it4_candle', to: 'trash', size: 26 },
+      // 思い出の品
+      { e: '📸', img: 'it4_photo', memory: true, name: 'ミケの写真',
+        text: 'サンタさんのカメラで、\nはじめて撮った一枚。\nすこしぶれているけど、\nまどべのミケが笑って見えた。' },
+    ],
+  },
 ];
 
 // 全18ステージの一覧（ステージ選択の画面で使う）。中身があるものは STAGES に入れる
@@ -304,7 +400,7 @@ const STAGE_LIST = [
   { id: 1, age: 7, title: '7歳の春', room: '子ども部屋' },
   { id: 2, age: 8, title: '8歳の秋', room: '子ども部屋' },
   { id: 3, age: 9, title: '9歳の夏', room: 'リビング' },
-  { id: 4, age: 10, title: '10歳', room: '子ども部屋' },
+  { id: 4, age: 10, title: '10歳の冬', room: '子ども部屋' },
   { id: 5, age: 11, title: '11歳の夏', room: '祖母の家' },
   { id: 6, age: 12, title: '12歳', room: '子ども部屋' },
   { id: 7, age: 13, title: '13歳', room: '自分の部屋' },
@@ -345,7 +441,15 @@ const ITEM_NAMES = {
   it3_dvd: 'DVD', it3_battery: '電池', it3_guidebook: '旅行ガイド', it3_picturebook: '海の絵本', it3_flyer: 'チラシ', it3_pamphlet: '夏祭りのパンフ',
   it3_insectcage: '虫かご', it3_watergun: '水鉄砲', it3_bubbles: 'シャボン玉', it3_frisbee: 'フリスビー', it3_diary: '絵日記', it3_drill: '夏休みのドリル',
   it3_research: '自由研究', it3_asagao: '朝顔の観察日記', it3_can: 'ジュースの空き缶', it3_icestick: 'アイスの棒', it3_fireworks: '花火のごみ',
-  it3_tissueball: '丸めたティッシュ', it3_bathtowel: '使ったバスタオル', it3_swimsuit: 'ぬれた水着', it3_socks: '脱いだくつ下', it3_photo: '家族の写真', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
+  it3_tissueball: '丸めたティッシュ', it3_bathtowel: '使ったバスタオル', it3_swimsuit: 'ぬれた水着', it3_socks: '脱いだくつ下', it3_photo: '家族の写真', it4_book_gift: 'プレゼントの本', it4_manga1: 'まんが', it4_manga2: 'まんが', it4_zukan: '星の図鑑', it4_novel: '小説',
+  it4_colorpencils: '新しい色えんぴつ', it4_stickerbook: 'シール帳', it4_diary: '交換日記', it4_hairtie: 'ヘアゴム', it4_pencase: 'ペンケース',
+  it4_camera: 'カメラ', it4_frame: '写真立て', it4_musicbox: 'オルゴール', it4_santa: 'サンタの人形', it4_snowman: '雪だるまの置物',
+  it4_xmascard1: 'クリスマスカード', it4_xmascard2: 'クリスマスカード', it4_santaletter: 'サンタからの手紙', it4_schedule: '冬休みの予定表',
+  it4_sweater: 'セーター', it4_pajama: 'パジャマ', it4_socks: 'くつした', it4_tights: 'タイツ', it4_coat: 'ダッフルコート', it4_dress: 'クリスマス会のワンピース',
+  it4_scarf: 'マフラー', it4_knitcap: 'ニット帽', it4_santahat: 'サンタの帽子', it4_totebag: '手さげ袋', it4_bear: 'くまのぬいぐるみ', it4_blanket: '毛布',
+  it4_cardgame: 'カードゲーム', it4_puzzle: 'パズル', it4_yoyo: 'ヨーヨー', it4_cube: 'ルービックキューブ', it4_mousetoy: 'ねずみのおもちゃ', it4_collar: 'ミケの首輪',
+  it4_apron: 'ケーキ作りのエプロン', it4_tshirt: 'Tシャツ', it4_dirtysocks: '汚れたくつした', it4_wrap1: '包み紙', it4_wrap2: '包み紙',
+  it4_cracker: 'クラッカーのごみ', it4_plate: '紙皿', it4_candle: 'ケーキのろうそく', it4_photo: 'ミケの写真', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
   it_book_green: '緑の絵本', it_book_red: '赤い絵本', it_bunny: 'うさぎのぬいぐるみ', it_car: 'おもちゃの車',
   it_crayons: 'クレヨン', it_dress: 'ワンピース', it1_holesocks: '穴のあいたくつ下', it_pencil: 'えんぴつ', it_socks: 'くつ下',
   it_teddy: 'くまのぬいぐるみ', it_tshirt: 'Tシャツ', it_yarn: '毛糸玉',
@@ -359,6 +463,10 @@ const ITEM_MAT = {
   it_towel: 'cloth', it1_holesocks: 'cloth',
   it1_paperball: 'paper', it2_printball: 'paper', it1_candy: 'paper', it2_snackbag: 'paper', it1_tissuebox: 'paper',
   it1_origami: 'paper', it1_sketchbook: 'paper', it2_drawing: 'paper', it2_renrakucho: 'paper', it2_notebook: 'paper', it2_cards: 'paper',
+  it4_sweater: 'cloth', it4_pajama: 'cloth', it4_socks: 'cloth', it4_tights: 'cloth', it4_coat: 'cloth', it4_dress: 'cloth', it4_scarf: 'cloth', it4_knitcap: 'cloth',
+  it4_santahat: 'cloth', it4_totebag: 'cloth', it4_bear: 'soft', it4_blanket: 'cloth', it4_mousetoy: 'soft', it4_apron: 'cloth', it4_tshirt: 'cloth', it4_dirtysocks: 'cloth',
+  it4_xmascard1: 'paper', it4_xmascard2: 'paper', it4_santaletter: 'paper', it4_schedule: 'paper', it4_wrap1: 'paper', it4_wrap2: 'paper', it4_cracker: 'paper',
+  it4_plate: 'paper', it4_diary: 'paper', it4_stickerbook: 'paper', it4_cardgame: 'paper', it4_puzzle: 'paper', it4_snowman: 'ceramic', it4_collar: 'metal',
   it3_cushion_orange: 'soft', it3_cushion_green: 'soft', it3_blanket: 'cloth', it3_dolphin: 'soft', it3_cattoy: 'soft', it3_jacket: 'cloth', it3_ecobag: 'cloth', it3_strawhat: 'cloth',
   it3_bathtowel: 'cloth', it3_swimsuit: 'cloth', it3_socks: 'cloth', it3_newspaper: 'paper', it3_magazine: 'paper', it3_flyer: 'paper', it3_pamphlet: 'paper',
   it3_diary: 'paper', it3_drill: 'paper', it3_research: 'paper', it3_asagao: 'paper', it3_tissue: 'paper', it3_tissueball: 'paper', it3_boardgame: 'paper',
