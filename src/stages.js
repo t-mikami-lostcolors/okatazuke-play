@@ -416,7 +416,7 @@ const STAGES = [
       // 左の壁ぞい
       { id: 'oshiire', name: '押し入れ', art: 'f_oshiire', flip: true, x: 0, y: 0.3, w: 0.95, d: 2.4, h: 100, color: 0xd8b88a, mode: 'drawer' },
       { id: 'wadansu', name: '和だんす', art: 'f_wadansu', flip: true, x: 0, y: 3.0, w: 0.8, d: 1.2, h: 80, color: 0xdcb88c, mode: 'drawer' },
-      { id: 'kazari', name: '床の間の飾り棚', art: 'f_kazaridana', artScale: 1.3, flip: true, x: 0.05, y: 4.5, w: 0.7, d: 1.6, h: 40, color: 0x6a3c24, mode: 'on', placeScale: 0.55,
+      { id: 'kazari', name: '床の間の飾り棚', art: 'f_kazaridana', artScale: 1.3, flip: true, x: 0.05, y: 4.75, w: 0.7, d: 1.6, h: 40, color: 0x6a3c24, mode: 'on', placeScale: 0.55,
         uv: [[0.30, 0.30], [0.42, 0.36], [0.62, 0.50], [0.76, 0.57]],
         slots: [[0.3, 4.9, 36], [0.3, 5.2, 36], [0.3, 5.5, 24], [0.3, 5.8, 24]] },
       { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_coatstand', flip: true, x: 0.02, y: 6.2, w: 0.25, d: 1.5, h: 40, z0: 100, color: 0xb07a50, mode: 'on', placeScale: 0.5,
@@ -435,7 +435,7 @@ const STAGES = [
       // ミケの座布団：ミケが寝ているだけ（片付け先ではない）
       { id: 'zabuton', name: 'ミケの座布団', kind: 'catbed', catRest: true, soft: true, art: 'f_zabuton_cat', x: 5.4, y: 2.9, w: 1.1, d: 1.1, h: 8, color: 0x2a3a6a, mode: 'on' },
       // ミケのキャリーバッグ：ミケの物を入れると「入った」→ 全部でふたが閉まる（ミケもいっしょに帰る）
-      { id: 'carrier', name: 'ミケのキャリーバッグ', art: 'f_carrier', x: 3.7, y: 6.4, w: 0.8, d: 0.6, h: 30, color: 0xf2c4b4, mode: 'pile', placeScale: 0.45,
+      { id: 'carrier', name: 'ミケのキャリーバッグ', art: 'f_carrier', artScale: 1.2, x: 3.7, y: 6.4, w: 0.8, d: 0.6, h: 30, color: 0xf2c4b4, mode: 'pile', placeScale: 0.45,
         fillArt: { half: 'f_carrier_half', full: 'f_carrier_half', closed: 'f_carrier_closed' } },
       { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 4.2, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
       // 旅行かばん：荷物を入れると「入った」→ 全部でファスナーが閉まる

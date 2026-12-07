@@ -1653,5 +1653,20 @@
   "file": "sc_era1_end.webp",
   "w": 960,
   "h": 640
+ },
+ "f_carrier": {
+  "file": "f_carrier.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_carrier_half": {
+  "file": "f_carrier_half.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_carrier_closed": {
+  "file": "f_carrier_closed.webp",
+  "w": 768,
+  "h": 768
  }
 }
