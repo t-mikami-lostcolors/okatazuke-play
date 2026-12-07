@@ -1403,5 +1403,250 @@
   "file": "d_rug_s4.webp",
   "w": 808,
   "h": 607
+ },
+ "room_s5": {
+  "file": "room_s5.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_oshiire": {
+  "file": "f_oshiire.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_oshiire_open": {
+  "file": "f_oshiire_open.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_wadansu": {
+  "file": "f_wadansu.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_wadansu_open": {
+  "file": "f_wadansu_open.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_chabudai": {
+  "file": "f_chabudai.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_kazaridana": {
+  "file": "f_kazaridana.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_tabibag": {
+  "file": "f_tabibag.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_tabibag_half": {
+  "file": "f_tabibag_half.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_tabibag_closed": {
+  "file": "f_tabibag_closed.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_zabuton_cat": {
+  "file": "f_zabuton_cat.webp",
+  "w": 768,
+  "h": 768
+ },
+ "d_furin": {
+  "file": "d_furin.webp",
+  "w": 112,
+  "h": 288
+ },
+ "d_senpuki": {
+  "file": "d_senpuki.webp",
+  "w": 279,
+  "h": 408
+ },
+ "it5_uchiwa": {
+  "file": "it5_uchiwa.webp",
+  "w": 285,
+  "h": 288
+ },
+ "it5_katori": {
+  "file": "it5_katori.webp",
+  "w": 251,
+  "h": 288
+ },
+ "it5_mugicha": {
+  "file": "it5_mugicha.webp",
+  "w": 245,
+  "h": 288
+ },
+ "it5_yunomi": {
+  "file": "it5_yunomi.webp",
+  "w": 176,
+  "h": 228
+ },
+ "it5_yukata": {
+  "file": "it5_yukata.webp",
+  "w": 328,
+  "h": 291
+ },
+ "it5_tenugui": {
+  "file": "it5_tenugui.webp",
+  "w": 248,
+  "h": 162
+ },
+ "it5_tshirt": {
+  "file": "it5_tshirt.webp",
+  "w": 288,
+  "h": 222
+ },
+ "it5_shorts": {
+  "file": "it5_shorts.webp",
+  "w": 268,
+  "h": 202
+ },
+ "it5_towelket": {
+  "file": "it5_towelket.webp",
+  "w": 348,
+  "h": 248
+ },
+ "it5_makura": {
+  "file": "it5_makura.webp",
+  "w": 308,
+  "h": 229
+ },
+ "it5_zabuton": {
+  "file": "it5_zabuton.webp",
+  "w": 328,
+  "h": 209
+ },
+ "it5_daruma": {
+  "file": "it5_daruma.webp",
+  "w": 218,
+  "h": 248
+ },
+ "it5_kokeshi": {
+  "file": "it5_kokeshi.webp",
+  "w": 136,
+  "h": 248
+ },
+ "it5_otedama": {
+  "file": "it5_otedama.webp",
+  "w": 228,
+  "h": 187
+ },
+ "it5_maneki": {
+  "file": "it5_maneki.webp",
+  "w": 205,
+  "h": 248
+ },
+ "it5_pochette": {
+  "file": "it5_pochette.webp",
+  "w": 268,
+  "h": 243
+ },
+ "it5_drill": {
+  "file": "it5_drill.webp",
+  "w": 308,
+  "h": 210
+ },
+ "it5_book": {
+  "file": "it5_book.webp",
+  "w": 308,
+  "h": 245
+ },
+ "it5_zukan": {
+  "file": "it5_zukan.webp",
+  "w": 328,
+  "h": 284
+ },
+ "it5_oekaki": {
+  "file": "it5_oekaki.webp",
+  "w": 308,
+  "h": 212
+ },
+ "it5_drill_spine": {
+  "file": "it5_drill_spine.webp",
+  "w": 78,
+  "h": 348
+ },
+ "it5_book_spine": {
+  "file": "it5_book_spine.webp",
+  "w": 117,
+  "h": 348
+ },
+ "it5_zukan_spine": {
+  "file": "it5_zukan_spine.webp",
+  "w": 110,
+  "h": 348
+ },
+ "it5_oekaki_spine": {
+  "file": "it5_oekaki_spine.webp",
+  "w": 121,
+  "h": 348
+ },
+ "it5_clothesbag": {
+  "file": "it5_clothesbag.webp",
+  "w": 271,
+  "h": 288
+ },
+ "it5_toothbrush": {
+  "file": "it5_toothbrush.webp",
+  "w": 248,
+  "h": 193
+ },
+ "it5_hanabi": {
+  "file": "it5_hanabi.webp",
+  "w": 308,
+  "h": 276
+ },
+ "it5_senbei": {
+  "file": "it5_senbei.webp",
+  "w": 288,
+  "h": 280
+ },
+ "it5_sweattee": {
+  "file": "it5_sweattee.webp",
+  "w": 288,
+  "h": 235
+ },
+ "it5_suika": {
+  "file": "it5_suika.webp",
+  "w": 268,
+  "h": 209
+ },
+ "it5_icebag": {
+  "file": "it5_icebag.webp",
+  "w": 228,
+  "h": 134
+ },
+ "it5_corn": {
+  "file": "it5_corn.webp",
+  "w": 248,
+  "h": 160
+ },
+ "it5_flyer": {
+  "file": "it5_flyer.webp",
+  "w": 208,
+  "h": 191
+ },
+ "it5_omamori": {
+  "file": "it5_omamori.webp",
+  "w": 248,
+  "h": 234
+ },
+ "sc_s5_intro": {
+  "file": "sc_s5_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s5_ending": {
+  "file": "sc_s5_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }

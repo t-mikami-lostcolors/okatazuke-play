@@ -173,7 +173,7 @@ const Music = (() => {
   }
   function stop() { if (bgm) { bgm.pause(); bgm = null; } era = null; }
   return {
-    playEra, playAmb, listen, stop,
+    playEra, playAmb, listen, stop, current: () => bgm,
     restart: () => era && playEra(era), // 設定を変えたとき
     volume: () => { if (bgm) bgm.volume = Settings.get('bgmVol'); if (amb) amb.volume = 0.35 * Settings.get('seVol'); },
     fadeOut: (ms = 1500) => {

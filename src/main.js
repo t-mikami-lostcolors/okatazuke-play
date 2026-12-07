@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.13.0';
+const VERSION = '0.14.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1530,7 +1530,11 @@ function autoScatter(stage, hidden, onFloor) {
 function goStage(id) { sessionStorage.setItem('okatazuke_play', String(id)); sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload(); }
 let lastStage = 1;
 $('btnRetry').onclick = () => goStage(lastStage);
-$('btnNext').onclick = () => goStage(Progress.current());
+$('btnNext').onclick = () => { // 期の節目のステージをクリアしたあとは、ムービーを見てから次へ
+  const key = Object.keys(MOVIES).find((k) => MOVIES[k].after === lastStage);
+  if (key && !Save.get('movie_' + key)) MovieUI.play(key, () => goStage(Progress.current()));
+  else goStage(Progress.current());
+};
 $('btnToTitle').onclick = () => location.reload();
 
 // ---------- セーブ（このブラウザの中だけ） ----------
@@ -1664,6 +1668,67 @@ const Box = {
     $('box').classList.add('show');
   },
 };
+// ---------- 期の節目のムービー ----------
+// ゲームの中で1枚絵をゆっくり動かして見せる（C案：見せたいカットだけ Kling の動画 assets/movie/<clip>.mp4 に差しかえ。無ければ絵）
+const MOVIES = {
+  era1: { after: 5, name: '幼少期', song: 'bgm_child_vo', songAt: 66, title: '12歳', sub: '思春期',
+    shots: [
+      { img: 'sc_s1_intro', clip: 'mv_era1_kitten', cap: '7歳の春\nミケがやってきた', dur: 5000, kb: 'in' },
+      { img: 'sc_s2_ending', cap: '8歳の秋', dur: 4000, kb: 'left' },
+      { img: 'sc_s3_intro', cap: '9歳の夏\nにぎやかな日曜日', dur: 4000, kb: 'right' },
+      { img: 'sc_s4_ending', cap: '10歳の冬\nはじめてのシャッター', dur: 4500, kb: 'in' },
+      { img: 'sc_s5_ending', cap: '11歳の夏\nおばあちゃんの家', dur: 4500, kb: 'left' },
+      { items: ['it_towel', 'it3_photo', 'it4_camera'], cap: 'ずっと、大切なもの', dur: 7000 },
+      { img: 'sc_era1_end', clip: 'mv_era1_end', cap: '', dur: 6500, kb: 'out' },
+    ] },
+};
+const MovieUI = {
+  playing: false,
+  async play(key, done) {
+    const mv = MOVIES[key]; if (!mv) { done && done(); return; }
+    this.playing = true; let stop = false;
+    const shots = mv.shots.filter((sh) => (sh.items ? sh.items.some(hasFile) : hasFile(sh.img)));
+    $('movie').classList.add('show');
+    $('mvTitle').classList.remove('on'); $('mvCap').classList.remove('on');
+    Music.stop(); Music.listen(`assets/bgm/${mv.song}.mp3`);
+    const au = Music.current && Music.current(); // さびのあたりから流す（読み込みが終わってから位置を合わせる）
+    if (au && mv.songAt) { const seek = () => { try { au.currentTime = mv.songAt; } catch (e) { /* まだ */ } }; if (au.readyState >= 1) seek(); else au.addEventListener('loadedmetadata', seek, { once: true }); }
+    const wait = (ms) => new Promise((r) => { const t = setTimeout(r, ms); this._skip = () => { clearTimeout(t); r(); }; });
+    $('mvSkip').onclick = () => { stop = true; this._skip && this._skip(); };
+    const layers = [$('mvA'), $('mvB')]; let li = 0;
+    for (const sh of shots) {
+      if (stop) break;
+      const L = layers[li]; li ^= 1;
+      L.innerHTML = '';
+      if (sh.items) {
+        L.innerHTML = '<div class="mvitems">' + sh.items.filter(hasFile).map((k) => `<div class="it"><img src="assets/art/${ART[k].file}" alt=""><div>${ITEM_NAMES[k] || ''}</div></div>`).join('') + '</div>';
+        L.querySelectorAll('.it').forEach((el, i) => setTimeout(() => el.classList.add('on'), 700 + i * 1300));
+      } else {
+        const clip = sh.clip ? `assets/movie/${sh.clip}.mp4` : null;
+        const ok = clip && (await fetch(clip, { method: 'HEAD' }).then((r) => r.ok).catch(() => false));
+        if (ok) {
+          L.innerHTML = `<video src="${clip}" muted playsinline autoplay></video>`;
+        } else {
+          L.innerHTML = `<img src="assets/art/${ART[sh.img].file}" alt="">`;
+          const im = L.firstChild, kb = { in: ['scale(1.0)', 'scale(1.12)'], out: ['scale(1.14)', 'scale(1.0)'], left: ['scale(1.12) translateX(4%)', 'scale(1.12) translateX(-4%)'], right: ['scale(1.12) translateX(-4%)', 'scale(1.12) translateX(4%)'] }[sh.kb || 'in'];
+          im.animate([{ transform: kb[0] }, { transform: kb[1] }], { duration: sh.dur + 1500, easing: 'ease-in-out', fill: 'forwards' });
+        }
+      }
+      layers.forEach((x) => x.classList.toggle('on', x === L));
+      $('mvCap').classList.remove('on');
+      setTimeout(() => { $('mvCap').textContent = sh.cap || ''; if (sh.cap) $('mvCap').classList.add('on'); }, 500);
+      await wait(sh.dur);
+    }
+    if (!stop) { // 最後に次の期の題字
+      layers.forEach((x) => x.classList.remove('on')); $('mvCap').classList.remove('on');
+      $('mvT1').textContent = mv.title; $('mvT2').textContent = mv.sub; $('mvTitle').classList.add('on');
+      await wait(4500);
+    }
+    $('movie').classList.remove('show'); this.playing = false; Music.stop();
+    Save.set('movie_' + key, true);
+    done && done();
+  },
+};
 // BGM鑑賞（タイトルの「おんがく」）。まだ着いていないステージの曲は「？？？」で、聞けるステージを出す
 const MUSIC_LIST = [
   { f: 'bgm_title', name: 'ひだまりの部屋', sc: 'タイトル画面', from: 0 },
@@ -1672,7 +1737,7 @@ const MUSIC_LIST = [
   { f: 'bgm_s2_vo', name: 'ランドセルの上で', sc: 'ステージ2（8歳の秋）', from: 2, vo: true },
   { f: 'bgm_s3_vo', name: 'さいごの日曜日', sc: 'ステージ3（9歳の夏）', from: 3, vo: true },
   { f: 'bgm_s4_vo', name: 'はじめてのシャッター', sc: 'ステージ4（10歳の冬）', from: 4, vo: true },
-  { f: 'bgm_grandma', name: 'おばあちゃんの縁側', sc: 'ステージ5・15（おばあちゃんの家）', from: 5 },
+  { f: 'bgm_grandma', name: 'おばあちゃんの縁側', sc: 'ステージ5・9（おばあちゃんの家）', from: 5 },
   { f: 'bgm_teen', name: '放課後のまどあかり', sc: 'ステージ7〜12（中学・高校）', from: 7 },
   { f: 'bgm_teen_vo', name: 'まどあかりの帰り道', sc: 'ステージ7〜12（中学・高校）', from: 7, vo: true },
   { f: 'bgm_adult', name: 'ふたりだけのワンルーム', sc: 'ステージ13〜17（一人暮らし）', from: 13 },
@@ -1856,3 +1921,9 @@ $('splash').onclick = () => {
   try { Sound.unlock(); } catch (e) { /* 音の準備ができなくても進める */ }
   $('splashTap').textContent = 'よみこみ中…　もうすぐ始まります';
 };
+
+// 開発モード：?movie=era1 でムービーをすぐ見る（テスト用。タイトルの上に出す）
+if (DEV && new URLSearchParams(location.search).get('movie')) {
+  const mk = new URLSearchParams(location.search).get('movie');
+  window.addEventListener('load', () => setTimeout(() => MovieUI.play(mk, () => location.replace(location.pathname + '?dev=hidamari')), 1500));
+}

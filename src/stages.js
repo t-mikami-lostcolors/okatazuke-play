@@ -398,6 +398,88 @@ const STAGES = [
         text: 'サンタさんのカメラで、\nはじめて撮った一枚。\nすこしぶれているけど、\nまどべのミケが笑って見えた。' },
     ],
   },
+  {
+    id: 5,
+    chapter: 'ステージ 5',
+    title: '11歳の夏　おばあちゃんの家',
+    intro: '夏休みの終わり。\nきょうは、おばあちゃんの家から\n帰る日。\n\n何日も泊まって散らかした\n和室をかたづけて、\n荷造りをしよう。',
+    ending: '縁側で、おばあちゃんと\nならんですわった。\n\n「またおいでね」\n風鈴が、ちりんと鳴った。',
+    era: 'grandma', vo: 's5', amb: 'amb_engawa', cat: 'mike_adult',
+    introImg: 'sc_s5_intro', endingImg: 'sc_s5_ending',
+    // おばあちゃんの家の和室（ステージ1の部屋を見本にしたので、四隅はステージ1と同じ）
+    room: { w: 8, d: 8, floor: 0xd8cf8a, floorLine: 0xbfb36c, wallL: 0xe8cfa2, wallR: 0xefdcb8, trim: 0xa86a3c,
+      bg: { key: 'room_s5', A: [763, 390], B: [1316, 618], C: [773, 846], D: [220, 618], top: 54,
+        floor: [[763, 392], [1362, 648], [768, 922], [173, 645]] },
+      windows: [{ x0: 2.3, x1: 5.4, view: 'summer' }], rugs: [] },
+    catStart: [5.9, 3.4],
+    furniture: [
+      // 左の壁ぞい
+      { id: 'oshiire', name: '押し入れ', art: 'f_oshiire', flip: true, x: 0, y: 0.3, w: 0.95, d: 2.4, h: 100, color: 0xd8b88a, mode: 'drawer' },
+      { id: 'wadansu', name: '和だんす', art: 'f_wadansu', flip: true, x: 0, y: 3.0, w: 0.8, d: 1.2, h: 80, color: 0xdcb88c, mode: 'drawer' },
+      { id: 'kazari', name: '床の間の飾り棚', art: 'f_kazaridana', flip: true, x: 0.05, y: 4.6, w: 0.6, d: 1.4, h: 36, color: 0x6a3c24, mode: 'on', placeScale: 0.55,
+        uv: [[0.30, 0.30], [0.42, 0.36], [0.62, 0.50], [0.76, 0.57]],
+        slots: [[0.3, 4.9, 36], [0.3, 5.2, 36], [0.3, 5.5, 24], [0.3, 5.8, 24]] },
+      { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_coatstand', flip: true, x: 0.02, y: 6.2, w: 0.25, d: 1.5, h: 40, z0: 100, color: 0xb07a50, mode: 'on', placeScale: 0.5,
+        uv: [[0.18, 0.53], [0.37, 0.58], [0.54, 0.63], [0.71, 0.69]], pegs: true,
+        slots: [[0.2, 6.4, 100], [0.2, 6.8, 100], [0.2, 7.2, 100], [0.2, 7.6, 100]] },
+      // 右の壁ぞい（まんなかは縁側に開いた窓）
+      { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 1.15, y: 0.15, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
+      { id: 'shelf', name: '本棚', art: 'f_shelf', x: 5.8, y: 0, w: 2.0, d: 0.65, h: 104, color: 0xb98a62, mode: 'books', open: true, placeScale: 0.5,
+        uv: [[0.17, 0.335], [0.31, 0.36], [0.45, 0.39], [0.218, 0.562]],
+        uvSpine: [[0.14, 0.325], [0.212, 0.338], [0.284, 0.351], [0.356, 0.363]],
+        slots: [[6.2, 0.3, 70], [6.6, 0.3, 70], [7.0, 0.3, 70], [7.4, 0.3, 70]] },
+      // 床
+      { id: 'chabudai', name: 'ちゃぶ台', kind: 'table', art: 'f_chabudai', x: 2.8, y: 2.8, w: 1.5, d: 1.5, h: 22, color: 0x8a4a2c, mode: 'on', placeScale: 0.55,
+        uv: [[0.32, 0.30], [0.50, 0.24], [0.68, 0.30], [0.50, 0.38]],
+        slots: [[3.2, 3.2, 22], [3.6, 3.0, 22], [3.9, 3.4, 22], [3.5, 3.6, 22]] },
+      { id: 'zabuton', name: 'ミケの座布団', kind: 'catbed', catRest: true, soft: true, art: 'f_zabuton_cat', x: 5.4, y: 2.9, w: 1.1, d: 1.1, h: 8, color: 0x2a3a6a, mode: 'on', placeScale: 0.5,
+        uv: [[0.36, 0.42], [0.56, 0.48], [0.50, 0.36]],
+        slots: [[5.8, 3.2, 8], [6.1, 3.5, 8], [5.9, 3.0, 8]] },
+      { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 4.2, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
+      // 旅行かばん：荷物を入れると「入った」→ 全部でファスナーが閉まる
+      { id: 'bag', name: '旅行かばん', art: 'f_tabibag', x: 2.2, y: 6.3, w: 1.0, d: 0.6, h: 30, color: 0x2a3a6a, mode: 'pile', placeScale: 0.45,
+        fillArt: { half: 'f_tabibag_half', full: 'f_tabibag_half', closed: 'f_tabibag_closed' } },
+    ],
+    boxes: [],
+    decor: [
+      { key: 'd_furin', x: 3.9, y: 0.02, z: 112, w: 24, wall: true }, // 縁側の窓の上につるす
+      { key: 'd_senpuki', x: 7.2, y: 6.8, z: 0, w: 44 },
+    ],
+    items: [
+      // ちゃぶ台（4）
+      { e: '🪭', img: 'it5_uchiwa', to: 'chabudai', size: 40 }, { e: '🐷', img: 'it5_katori', to: 'chabudai', size: 36 },
+      { e: '🫖', img: 'it5_mugicha', to: 'chabudai', size: 36 }, { e: '🍵', img: 'it5_yunomi', to: 'chabudai', size: 28 },
+      // 和だんす（4）
+      { e: '👘', img: 'it5_yukata', to: 'wadansu', color: 0x2a3a6a, slot: 1 }, { e: '🧣', img: 'it5_tenugui', to: 'wadansu', color: 0x9ac0e8, slot: 0 },
+      { e: '👕', img: 'it5_tshirt', to: 'wadansu', color: 0xf08a5a, slot: 2 }, { e: '🩳', img: 'it5_shorts', to: 'wadansu', color: 0x6a8ac0, slot: 2 },
+      // 押し入れ（3）
+      { e: '🛏️', img: 'it5_towelket', to: 'oshiire', color: 0xf8e08a, slot: 0 }, { e: '💤', img: 'it5_makura', to: 'oshiire', color: 0x9ab0d8, slot: 0 },
+      { e: '🟥', img: 'it5_zabuton', to: 'oshiire', color: 0x8a2a2a, slot: 1 },
+      // 床の間の飾り棚（4）
+      { e: '🔴', img: 'it5_daruma', to: 'kazari', size: 30 }, { e: '🎎', img: 'it5_kokeshi', to: 'kazari', size: 30 },
+      { e: '🧶', img: 'it5_otedama', to: 'kazari', size: 28 }, { e: '🐱', img: 'it5_maneki', to: 'kazari', size: 30 },
+      // フック（3）
+      { e: '👒', img: 'it3_strawhat', to: 'hook', size: 40 }, { e: '🦗', img: 'it3_insectcage', to: 'hook', size: 36 }, { e: '👜', img: 'it5_pochette', to: 'hook', size: 34 },
+      // 本棚（4）：背表紙を前に
+      { e: '📗', img: 'it5_drill', to: 'shelf', book: 'spine', color: 0x8ac84a }, { e: '📙', img: 'it5_book', to: 'shelf', book: 'spine', color: 0xe8803a },
+      { e: '📗', img: 'it5_zukan', to: 'shelf', book: 'spine', color: 0x4a7a3a }, { e: '📒', img: 'it5_oekaki', to: 'shelf', book: 'spine', color: 0xf0d040 },
+      // 旅行かばん（6）
+      { e: '🎒', img: 'it5_clothesbag', to: 'bag', size: 36 }, { e: '🪥', img: 'it5_toothbrush', to: 'bag', size: 30 },
+      { e: '📷', img: 'it4_camera', to: 'bag', size: 34, unique: 'camera' }, // ユニーク品：サンタのカメラ
+      { e: '📒', img: 'it3_diary', to: 'bag', size: 34 }, { e: '🎇', img: 'it5_hanabi', to: 'bag', size: 36 }, { e: '🍘', img: 'it5_senbei', to: 'bag', size: 36 },
+      // 洗濯かご（3）
+      { e: '👕', img: 'it5_sweattee', to: 'basket', size: 40 }, { e: '🩱', img: 'it3_swimsuit', to: 'basket', size: 34 }, { e: '🛁', img: 'it3_bathtowel', to: 'basket', size: 42 },
+      // ごみ箱（5）
+      { e: '🍉', img: 'it5_suika', to: 'trash', size: 32 }, { e: '🍦', img: 'it5_icebag', to: 'trash', size: 26 },
+      { e: '🎇', img: 'it3_fireworks', to: 'trash', size: 30 }, { e: '🌽', img: 'it5_corn', to: 'trash', size: 30 }, { e: '📄', img: 'it5_flyer', to: 'trash', size: 26 },
+      // ミケの座布団（3）
+      { e: '🧣', img: 'it_towel', to: 'zabuton', size: 38, unique: 'towel' }, // ユニーク品：ステージ1のタオル
+      { e: '🪶', img: 'it3_cattoy', to: 'zabuton', size: 34 }, { e: '🔔', img: 'it1_bellball', to: 'zabuton', size: 26 },
+      // 思い出の品（残す／手放すを選ぶ。ステージ9の遺品整理で、おばあちゃんの「もう片方」が見つかる）
+      { e: '🧿', img: 'it5_omamori', memory: true, name: 'おそろいのお守り',
+        text: 'おばあちゃんが縫ってくれたお守り。\nミケの顔が刺しゅうしてある。\n「おばあちゃんとおそろいよ」' },
+    ],
+  },
 ];
 
 // 全18ステージの一覧（ステージ選択の画面で使う）。中身があるものは STAGES に入れる
@@ -406,7 +488,7 @@ const STAGE_LIST = [
   { id: 2, age: 8, title: '8歳の秋', room: '子ども部屋' },
   { id: 3, age: 9, title: '9歳の夏', room: 'リビング' },
   { id: 4, age: 10, title: '10歳の冬', room: '子ども部屋' },
-  { id: 5, age: 11, title: '11歳の夏', room: '祖母の家' },
+  { id: 5, age: 11, title: '11歳の夏', room: 'おばあちゃんの家' },
   { id: 6, age: 12, title: '12歳', room: '子ども部屋' },
   { id: 7, age: 13, title: '13歳', room: '自分の部屋' },
   { id: 8, age: 14, title: '14歳', room: '自分の部屋' },
@@ -454,7 +536,12 @@ const ITEM_NAMES = {
   it4_scarf: 'マフラー', it4_knitcap: 'ニット帽', it4_santahat: 'サンタの帽子', it4_totebag: '手さげ袋', it4_bear: 'くまのぬいぐるみ', it4_blanket: '毛布',
   it4_cardgame: 'カードゲーム', it4_puzzle: 'パズル', it4_yoyo: 'ヨーヨー', it4_cube: 'ルービックキューブ', it4_mousetoy: 'ねずみのおもちゃ', it4_collar: 'ミケの首輪',
   it4_apron: 'ケーキ作りのエプロン', it4_tshirt: 'Tシャツ', it4_dirtysocks: '汚れたくつした', it4_wrap1: '包み紙', it4_wrap2: '包み紙',
-  it4_cracker: 'クラッカーのごみ', it4_plate: '紙皿', it4_candle: 'ケーキのろうそく', it4_photo: 'ミケの写真', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
+  it4_cracker: 'クラッカーのごみ', it4_plate: '紙皿', it4_candle: 'ケーキのろうそく', it4_photo: 'ミケの写真', it5_uchiwa: 'うちわ', it5_katori: '蚊取り線香', it5_mugicha: '麦茶のポット', it5_yunomi: '湯のみ', it5_yukata: '浴衣', it5_tenugui: '手ぬぐい',
+  it5_tshirt: 'Tシャツ', it5_shorts: '短パン', it5_towelket: 'タオルケット', it5_makura: 'そばがらまくら', it5_zabuton: 'ざぶとん', it5_daruma: 'だるま',
+  it5_kokeshi: 'こけし', it5_otedama: 'お手玉', it5_maneki: '招き猫', it5_pochette: 'ポシェット', it5_drill: '夏休みのドリル', it5_book: '読書感想文の本',
+  it5_zukan: '昆虫図鑑', it5_oekaki: 'お絵かき帳', it5_clothesbag: '着がえの袋', it5_toothbrush: '歯ブラシセット', it5_hanabi: '花火のセット',
+  it5_senbei: 'おみやげのおせんべい', it5_sweattee: '汗をかいたTシャツ', it5_suika: 'スイカの皮', it5_icebag: 'アイスの袋', it5_corn: 'とうもろこしの芯',
+  it5_flyer: '丸めたチラシ', it5_omamori: 'おそろいのお守り', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
   it_book_green: '緑の絵本', it_book_red: '赤い絵本', it_bunny: 'うさぎのぬいぐるみ', it_car: 'おもちゃの車',
   it_crayons: 'クレヨン', it_dress: 'ワンピース', it1_holesocks: '穴のあいたくつ下', it_pencil: 'えんぴつ', it_socks: 'くつ下',
   it_teddy: 'くまのぬいぐるみ', it_tshirt: 'Tシャツ', it_yarn: '毛糸玉',
@@ -472,6 +559,9 @@ const ITEM_MAT = {
   it4_santahat: 'cloth', it4_totebag: 'cloth', it4_bear: 'soft', it4_blanket: 'cloth', it4_mousetoy: 'soft', it4_apron: 'cloth', it4_tshirt: 'cloth', it4_dirtysocks: 'cloth',
   it4_xmascard1: 'paper', it4_xmascard2: 'paper', it4_santaletter: 'paper', it4_schedule: 'paper', it4_wrap1: 'paper', it4_wrap2: 'paper', it4_cracker: 'paper',
   it4_plate: 'paper', it4_diary: 'paper', it4_stickerbook: 'paper', it4_cardgame: 'paper', it4_puzzle: 'paper', it4_snowman: 'ceramic', it4_collar: 'metal',
+  it5_yukata: 'cloth', it5_tenugui: 'cloth', it5_tshirt: 'cloth', it5_shorts: 'cloth', it5_towelket: 'cloth', it5_makura: 'soft', it5_zabuton: 'soft',
+  it5_otedama: 'soft', it5_pochette: 'cloth', it5_clothesbag: 'cloth', it5_sweattee: 'cloth', it5_uchiwa: 'paper', it5_flyer: 'paper', it5_senbei: 'paper',
+  it5_hanabi: 'paper', it5_katori: 'ceramic', it5_yunomi: 'ceramic', it5_maneki: 'ceramic', it5_mugicha: 'glass',
   it3_cushion_orange: 'soft', it3_cushion_green: 'soft', it3_blanket: 'cloth', it3_dolphin: 'soft', it3_cattoy: 'soft', it3_jacket: 'cloth', it3_ecobag: 'cloth', it3_strawhat: 'cloth',
   it3_bathtowel: 'cloth', it3_swimsuit: 'cloth', it3_socks: 'cloth', it3_newspaper: 'paper', it3_magazine: 'paper', it3_flyer: 'paper', it3_pamphlet: 'paper',
   it3_diary: 'paper', it3_drill: 'paper', it3_research: 'paper', it3_asagao: 'paper', it3_tissue: 'paper', it3_tissueball: 'paper', it3_boardgame: 'paper',
