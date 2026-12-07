@@ -1398,5 +1398,10 @@
   "file": "sc_s4_ending.webp",
   "w": 960,
   "h": 640
+ },
+ "d_rug_s4": {
+  "file": "d_rug_s4.webp",
+  "w": 808,
+  "h": 607
  }
 }
