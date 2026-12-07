@@ -416,7 +416,7 @@ const STAGES = [
       // 左の壁ぞい
       { id: 'oshiire', name: '押し入れ', art: 'f_oshiire', flip: true, x: 0, y: 0.3, w: 0.95, d: 2.4, h: 100, color: 0xd8b88a, mode: 'drawer' },
       { id: 'wadansu', name: '和だんす', art: 'f_wadansu', flip: true, x: 0, y: 3.0, w: 0.8, d: 1.2, h: 80, color: 0xdcb88c, mode: 'drawer' },
-      { id: 'kazari', name: '床の間の飾り棚', art: 'f_kazaridana', flip: true, x: 0.05, y: 4.6, w: 0.6, d: 1.4, h: 36, color: 0x6a3c24, mode: 'on', placeScale: 0.55,
+      { id: 'kazari', name: '床の間の飾り棚', art: 'f_kazaridana', artScale: 1.3, flip: true, x: 0.05, y: 4.5, w: 0.7, d: 1.6, h: 40, color: 0x6a3c24, mode: 'on', placeScale: 0.55,
         uv: [[0.30, 0.30], [0.42, 0.36], [0.62, 0.50], [0.76, 0.57]],
         slots: [[0.3, 4.9, 36], [0.3, 5.2, 36], [0.3, 5.5, 24], [0.3, 5.8, 24]] },
       { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_coatstand', flip: true, x: 0.02, y: 6.2, w: 0.25, d: 1.5, h: 40, z0: 100, color: 0xb07a50, mode: 'on', placeScale: 0.5,
@@ -460,10 +460,11 @@ const STAGES = [
       { e: '🧶', img: 'it5_otedama', to: 'kazari', size: 28 }, { e: '🐱', img: 'it5_maneki', to: 'kazari', size: 30 },
       // フック（3）
       { e: '👒', img: 'it3_strawhat', to: 'hook', size: 40 }, { e: '🦗', img: 'it3_insectcage', to: 'hook', size: 36 }, { e: '👜', img: 'it5_pochette', to: 'hook', size: 34 },
-      // 本棚（4）：背表紙を前に
-      { e: '📗', img: 'it5_drill', to: 'shelf', book: 'spine', color: 0x8ac84a }, { e: '📙', img: 'it5_book', to: 'shelf', book: 'spine', color: 0xe8803a },
+      // 本棚（3）：背表紙を前に
+      { e: '📙', img: 'it5_book', to: 'shelf', book: 'spine', color: 0xe8803a },
       { e: '📗', img: 'it5_zukan', to: 'shelf', book: 'spine', color: 0x4a7a3a }, { e: '📒', img: 'it5_oekaki', to: 'shelf', book: 'spine', color: 0xf0d040 },
-      // 旅行かばん（6）
+      // 旅行かばん（7）
+      { e: '📗', img: 'it5_drill', to: 'bag', size: 34 }, // 夏休みのドリルは持って帰る
       { e: '🎒', img: 'it5_clothesbag', to: 'bag', size: 36 }, { e: '🪥', img: 'it5_toothbrush', to: 'bag', size: 30 },
       { e: '📷', img: 'it4_camera', to: 'bag', size: 34, unique: 'camera' }, // ユニーク品：サンタのカメラ
       { e: '📒', img: 'it3_diary', to: 'bag', size: 34 }, { e: '🎇', img: 'it5_hanabi', to: 'bag', size: 36 }, { e: '🍘', img: 'it5_senbei', to: 'bag', size: 36 },

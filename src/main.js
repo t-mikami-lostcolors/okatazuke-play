@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.14.5';
+const VERSION = '0.14.6';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -32,7 +32,8 @@ const DPR = (() => {
 })();
 const $ = (id) => document.getElementById(id);
 let ART = {}; // 生成した画像の一覧（assets/art/art.json）。無いときは仮の絵で動く
-const HINT_IDLE = 20000, HINT_AGAIN = 12000; // 20秒片付けないと光る。その後は12秒ごと
+const HINT_IDLE = 20000, HINT_AGAIN = 12000, HOLD_HINT = 3500; // 物を持ったまま3.5秒たつと、しまう場所が光る
+// 20秒片付けないと光る。その後は12秒ごと
 // 読み込んだ絵だけを「ある」とする（遊ぶステージの絵だけ読む。ARTSEL が null のときはぜんぶ）
 let ARTSEL = null;
 const hasArt = (k) => !!(k && ART[k] && (!ARTSEL || ARTSEL.has(k)));
@@ -732,6 +733,8 @@ class RoomScene extends Phaser.Scene {
       if (!this.started || c.item.done) return;
       this.lastAct = this.time.now;
       this.tweens.killTweensOf(c); // ヒントでぴょんと動いている途中でも、つかんだら止める
+      if (this.holdHint) this.holdHint.remove();
+      this.holdHint = this.time.delayedCall(HOLD_HINT, () => { if (this.dragging === c && !c.item.memory) this.pointTo(c.item.to); }); // 持ったまま迷っていたら、しまう場所を光らせる
       this.wasDrag = true;
       this.dragging = c;
       c.from = { x: c.x, y: c.y };
@@ -753,6 +756,7 @@ class RoomScene extends Phaser.Scene {
     });
     this.input.on('dragend', (p, c) => {
       this.dragging = null;
+      if (this.holdHint) { this.holdHint.remove(); this.holdHint = null; }
       if (!this.started || c.item.done) return;
       const f = this.furnitureAt(c.x, c.y, c.item.to);
       if (f && f.id === c.item.to && f.preview) { c.item.drawer = f.preview; f.preview = null; } // 開いた引き出しはそのまま使う
@@ -1285,6 +1289,16 @@ class RoomScene extends Phaser.Scene {
       this.showHint();
     } });
   }
+  // 持っている物のしまう場所を、ふわっと光らせる（家具の陰でも見えるよう、いちばん上に描く）
+  pointTo(id) {
+    const f = this.furniture.find((x) => x.id === id); if (!f) return;
+    const r = Phaser.Geom.Polygon.GetAABB(f.poly), x = r.centerX, y = r.y + r.height * 0.45, rad = Math.max(30, Math.min(r.width, r.height) * 0.45);
+    const g = this.add.circle(x, y, rad, 0xffe27a, 0.45).setDepth(5990).setScale(0.4);
+    const ring = this.add.circle(x, y, rad).setStrokeStyle(3, 0xffffff, 0.95).setDepth(5991).setScale(0.4);
+    this.tweens.add({ targets: [g, ring], scale: 1.15, alpha: 0, duration: 900, repeat: 2, ease: 'Sine.out', onComplete: () => { g.destroy(); ring.destroy(); } });
+    this.sparkle(x, y);
+  }
+
   showHint() {
     const left = this.items.filter((it) => !it.done && it.c.visible && !it.memory);
     if (!left.length) return;
