@@ -1668,5 +1668,255 @@
   "file": "f_carrier_closed.webp",
   "w": 768,
   "h": 768
+ },
+ "room_s6": {
+  "file": "room_s6.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_memorybox": {
+  "file": "f_memorybox.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_memorybox_half": {
+  "file": "f_memorybox_half.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_memorybox_closed": {
+  "file": "f_memorybox_closed.webp",
+  "w": 768,
+  "h": 768
+ },
+ "it6_album": {
+  "file": "it6_album.webp",
+  "w": 338,
+  "h": 245
+ },
+ "it6_novel1": {
+  "file": "it6_novel1.webp",
+  "w": 288,
+  "h": 242
+ },
+ "it6_novel2": {
+  "file": "it6_novel2.webp",
+  "w": 288,
+  "h": 214
+ },
+ "it6_manga": {
+  "file": "it6_manga.webp",
+  "w": 288,
+  "h": 227
+ },
+ "it6_dict": {
+  "file": "it6_dict.webp",
+  "w": 308,
+  "h": 252
+ },
+ "it6_album_spine": {
+  "file": "it6_album_spine.webp",
+  "w": 110,
+  "h": 348
+ },
+ "it6_novel1_spine": {
+  "file": "it6_novel1_spine.webp",
+  "w": 108,
+  "h": 348
+ },
+ "it6_novel2_spine": {
+  "file": "it6_novel2_spine.webp",
+  "w": 111,
+  "h": 348
+ },
+ "it6_manga_spine": {
+  "file": "it6_manga_spine.webp",
+  "w": 100,
+  "h": 348
+ },
+ "it6_dict_spine": {
+  "file": "it6_dict_spine.webp",
+  "w": 163,
+  "h": 348
+ },
+ "it6_pencil": {
+  "file": "it6_pencil.webp",
+  "w": 228,
+  "h": 171
+ },
+ "it6_eraser": {
+  "file": "it6_eraser.webp",
+  "w": 228,
+  "h": 176
+ },
+ "it6_nameplate": {
+  "file": "it6_nameplate.webp",
+  "w": 208,
+  "h": 158
+ },
+ "it6_watch": {
+  "file": "it6_watch.webp",
+  "w": 180,
+  "h": 248
+ },
+ "it6_hairpin": {
+  "file": "it6_hairpin.webp",
+  "w": 208,
+  "h": 188
+ },
+ "it6_diploma": {
+  "file": "it6_diploma.webp",
+  "w": 288,
+  "h": 187
+ },
+ "it6_bouquet": {
+  "file": "it6_bouquet.webp",
+  "w": 242,
+  "h": 288
+ },
+ "it6_groupphoto": {
+  "file": "it6_groupphoto.webp",
+  "w": 268,
+  "h": 178
+ },
+ "it6_print": {
+  "file": "it6_print.webp",
+  "w": 248,
+  "h": 208
+ },
+ "it6_timetable": {
+  "file": "it6_timetable.webp",
+  "w": 248,
+  "h": 166
+ },
+ "it6_memo": {
+  "file": "it6_memo.webp",
+  "w": 208,
+  "h": 165
+ },
+ "it6_blouse": {
+  "file": "it6_blouse.webp",
+  "w": 308,
+  "h": 246
+ },
+ "it6_cardigan": {
+  "file": "it6_cardigan.webp",
+  "w": 308,
+  "h": 262
+ },
+ "it6_socks": {
+  "file": "it6_socks.webp",
+  "w": 228,
+  "h": 194
+ },
+ "it6_hanky": {
+  "file": "it6_hanky.webp",
+  "w": 228,
+  "h": 175
+ },
+ "it6_blazer": {
+  "file": "it6_blazer.webp",
+  "w": 368,
+  "h": 291
+ },
+ "it6_skirt": {
+  "file": "it6_skirt.webp",
+  "w": 328,
+  "h": 213
+ },
+ "it6_blazer_hang": {
+  "file": "it6_blazer_hang.webp",
+  "w": 290,
+  "h": 408
+ },
+ "it6_skirt_hang": {
+  "file": "it6_skirt_hang.webp",
+  "w": 379,
+  "h": 408
+ },
+ "it6_schoolbag": {
+  "file": "it6_schoolbag.webp",
+  "w": 345,
+  "h": 348
+ },
+ "it6_gymbag": {
+  "file": "it6_gymbag.webp",
+  "w": 288,
+  "h": 253
+ },
+ "it6_blanket": {
+  "file": "it6_blanket.webp",
+  "w": 328,
+  "h": 234
+ },
+ "it6_gymwear": {
+  "file": "it6_gymwear.webp",
+  "w": 308,
+  "h": 240
+ },
+ "it6_paperball": {
+  "file": "it6_paperball.webp",
+  "w": 208,
+  "h": 167
+ },
+ "it6_snackbox": {
+  "file": "it6_snackbox.webp",
+  "w": 248,
+  "h": 202
+ },
+ "it6_crayon": {
+  "file": "it6_crayon.webp",
+  "w": 208,
+  "h": 134
+ },
+ "it6_oldprint": {
+  "file": "it6_oldprint.webp",
+  "w": 248,
+  "h": 197
+ },
+ "it6_corsage": {
+  "file": "it6_corsage.webp",
+  "w": 228,
+  "h": 197
+ },
+ "it6_report": {
+  "file": "it6_report.webp",
+  "w": 268,
+  "h": 207
+ },
+ "it6_shodo": {
+  "file": "it6_shodo.webp",
+  "w": 288,
+  "h": 211
+ },
+ "it6_clay": {
+  "file": "it6_clay.webp",
+  "w": 268,
+  "h": 233
+ },
+ "it6_renraku": {
+  "file": "it6_renraku.webp",
+  "w": 248,
+  "h": 176
+ },
+ "it6_recorder": {
+  "file": "it6_recorder.webp",
+  "w": 288,
+  "h": 172
+ },
+ "it6_yosegaki": {
+  "file": "it6_yosegaki.webp",
+  "w": 308,
+  "h": 235
+ },
+ "sc_s6_intro": {
+  "file": "sc_s6_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s6_ending": {
+  "file": "sc_s6_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }

@@ -483,6 +483,104 @@ const STAGES = [
         text: 'おばあちゃんが縫ってくれたお守り。\nミケの顔が刺しゅうしてある。\n「おばあちゃんとおそろいよ」' },
     ],
   },
+  {
+    id: 6,
+    chapter: 'ステージ 6',
+    title: '12歳の春　子ども部屋',
+    intro: '小学校の卒業式の、次の日。\n\n6年分の思い出を\n箱にしまって、\n中学校の準備をしよう。',
+    ending: '新しい制服に、そでを通した。\n\n鏡の中のわたしは、\nすこしだけ大人に見えた。\nミケが「にゃあ」と鳴いた。',
+    era: 'teen', vo: 's6', amb: 'amb_spring', cat: 'mike_adult', // ここから思春期（インストは bgm_teen）
+    introImg: 'sc_s6_intro', endingImg: 'sc_s6_ending',
+    // ステージ2の部屋を見本にした春の部屋（四隅はステージ2と同じ）
+    room: { w: 8, d: 8, floor: 0xe0a868, floorLine: 0xcf9658, wallL: 0xf3e9d6, wallR: 0xf6eedf, trim: 0xd8c1a3,
+      bg: { key: 'room_s6', A: [765, 400], B: [1316, 621], C: [771, 845], D: [220, 624], top: 54,
+        floor: [[765, 402], [1354, 643], [768, 911], [183, 643]] },
+      windows: [{ x0: 2.0, x1: 3.7, view: 'spring' }], rugs: [] },
+    catStart: [4.6, 3.4],
+    furniture: [
+      // 左の壁ぞい
+      { id: 'shelf', name: '本棚', art: 'f_shelf', flip: true, x: 0, y: 0.3, w: 0.7, d: 2.2, h: 104, color: 0xb98a62, mode: 'books', open: true, placeScale: 0.5,
+        uv: [[0.17, 0.335], [0.31, 0.36], [0.45, 0.39], [0.218, 0.562], [0.436, 0.602], [0.218, 0.778], [0.436, 0.819]],
+        uvSpine: [[0.14, 0.325], [0.212, 0.338], [0.284, 0.351], [0.356, 0.363], [0.428, 0.376]],
+        slots: [[0.5, 0.7, 36], [0.5, 1.05, 36], [0.5, 1.4, 36], [0.5, 1.75, 36], [0.5, 0.8, 70], [0.5, 1.2, 70], [0.5, 1.6, 70]] },
+      { id: 'tansu', name: 'タンス', art: 'f_tansu', flip: true, x: 0, y: 2.9, w: 0.9, d: 1.1, h: 104, color: 0xc49a74, mode: 'drawer' },
+      { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 4.2, w: 0.85, d: 2.15, h: 110, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
+        hang: [[0.351, 0.178], [0.500, 0.217], [0.638, 0.237]],
+        uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
+        slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34]] },
+      // 思い出の箱：小学校の物とランドセルをしまうと、ふたが閉まる（子ども時代をしまう）
+      { id: 'mbox', name: '思い出の箱', art: 'f_memorybox', artScale: 1.15, flip: true, x: 0.15, y: 6.4, w: 1.2, d: 1.1, h: 34, color: 0xf3e3c8, mode: 'pile', placeScale: 0.45,
+        fillArt: { half: 'f_memorybox_half', full: 'f_memorybox_half', closed: 'f_memorybox_closed' } },
+      { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_hook', flip: true, x: 0.02, y: 6.55, w: 0.25, d: 1.4, h: 120, z0: 100, color: 0xd9a066, mode: 'on', placeScale: 0.6,
+        uv: [[0.044, 0.38], [0.265, 0.515], [0.469, 0.64], [0.690, 0.785]], pegs: true,
+        slots: [[0.2, 6.4, 100], [0.2, 6.8, 100], [0.2, 7.2, 100], [0.2, 7.6, 100]] },
+      // コルクボード（左の壁、タンスの上）：卒業式の写真などを4まい貼る
+      { id: 'board', name: 'コルクボード', kind: 'board', art: 'f_corkboard', artScale: 1.15, flip: true, side: 'L', wall: true, x: 0.02, y: 2.9, w: 0.15, d: 1.1, h: 40, z0: 116,
+        uv: [[0.30, 0.34], [0.70, 0.34], [0.30, 0.70], [0.70, 0.70]], mode: 'on', pin: true, pinW: 22,
+        slots: [[0.02, 3.2, 140], [0.02, 3.7, 140], [0.02, 3.2, 128], [0.02, 3.7, 128]] },
+      // 右の壁ぞい
+      { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 1.0, y: 0.15, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
+      { id: 'desk', name: '学習机', kind: 'desk', art: 'f_desk', x: 1.7, y: 0, w: 2.1, d: 0.9, h: 46, color: 0xd2ae84, mode: 'on', placeScale: 0.62,
+        uv: [[0.196, 0.354], [0.343, 0.397], [0.490, 0.440], [0.637, 0.489], [0.425, 0.322], [0.572, 0.369]],
+        slots: [[2.1, 0.4, 46], [2.6, 0.45, 46], [3.1, 0.4, 46], [2.3, 0.65, 46], [2.85, 0.65, 46], [3.45, 0.6, 46]] },
+      { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.2, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
+        slots: [[6.45, 0.22, 91], [6.9, 0.22, 91], [7.35, 0.22, 91]] },
+      { id: 'bed', name: 'ベッド', soft: true, art: 'f_bed', x: 5.9, y: 0, w: 2.0, d: 3.0, h: 24, color: 0xf2b8c0, mode: 'on',
+        uv: [[0.637, 0.286], [0.754, 0.334], [0.503, 0.401], [0.637, 0.458]],
+        slots: [[6.7, 0.6, 30], [7.3, 0.6, 30], [6.6, 1.3, 28], [7.3, 1.4, 28]] },
+      // 床
+      { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.7, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
+      { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, art: 'f_cattower', artScale: 1.45, x: 6.9, y: 6.7, w: 1.0, d: 1.0, h: 110, color: 0xe8d8b8, mode: 'on', placeScale: 0.55,
+        uv: [[0.633, 0.125], [0.339, 0.389], [0.296, 0.822]],
+        slots: [[7.4, 7.2, 100], [7.2, 7.0, 60], [7.4, 7.3, 10]] },
+    ],
+    boxes: [
+      { id: 'cardboard', name: '中学の入学準備', kind: 'cardboard', art: 'box_cardboard', x: 2.6, y: 4.6, w: 1.0, d: 1.0, h: 32 },
+    ],
+    decor: [
+      { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
+      { key: 'd_clock', x: 4.75, y: 0.02, z: 150, w: 24, wall: true },
+    ],
+    items: [
+      // 思い出の箱（6）：小学校の物
+      { e: '🎒', img: 'it2_randoseru', to: 'mbox', size: 44 }, { e: '📗', img: 'it6_report', to: 'mbox', size: 34 },
+      { e: '🖌️', img: 'it6_shodo', to: 'mbox', size: 38 }, { e: '🐱', img: 'it6_clay', to: 'mbox', size: 32 },
+      { e: '📘', img: 'it6_renraku', to: 'mbox', size: 32 }, { e: '🪈', img: 'it6_recorder', to: 'mbox', size: 40 },
+      // 本棚（5）：背表紙を前に
+      { e: '📘', img: 'it6_album', to: 'shelf', book: 'spine', color: 0x2a3a6a }, { e: '📕', img: 'it6_novel1', to: 'shelf', book: 'spine', color: 0xf0a0b8 },
+      { e: '📗', img: 'it6_novel2', to: 'shelf', book: 'spine', color: 0x8cc8a8 }, { e: '📒', img: 'it6_manga', to: 'shelf', book: 'spine', color: 0xc0a8e0 },
+      { e: '📕', img: 'it6_dict', to: 'shelf', book: 'spine', color: 0xc83a3a, box: 'cardboard' },
+      // 学習机：引き出し（5）・机の上（ユニーク品2）
+      { e: '✏️', img: 'it6_pencil', to: 'desk', inDrawer: true, size: 30, box: 'cardboard' }, { e: '🧽', img: 'it6_eraser', to: 'desk', inDrawer: true, size: 28 },
+      { e: '🏷️', img: 'it6_nameplate', to: 'desk', inDrawer: true, size: 28, box: 'cardboard' }, { e: '⌚', img: 'it6_watch', to: 'desk', inDrawer: true, size: 30 },
+      { e: '📍', img: 'it6_hairpin', to: 'desk', inDrawer: true, size: 26 },
+      { e: '📷', img: 'it4_camera', to: 'desk', size: 34, unique: 'camera' }, { e: '🖼️', img: 'it3_photo', to: 'desk', size: 34, unique: 'family_photo' },
+      // 壁の棚（3）
+      { e: '📜', img: 'it6_diploma', to: 'wallshelf', size: 36 }, { e: '💐', img: 'it6_bouquet', to: 'wallshelf', size: 34 }, { e: '🎵', img: 'it4_musicbox', to: 'wallshelf', size: 30 },
+      // コルクボード（4）
+      { e: '📸', img: 'it6_groupphoto', to: 'board', size: 34 }, { e: '📄', img: 'it6_print', to: 'board', size: 32 },
+      { e: '🗓️', img: 'it6_timetable', to: 'board', size: 32 }, { e: '💛', img: 'it6_memo', to: 'board', size: 28 },
+      // タンス（4）
+      { e: '👚', img: 'it6_blouse', to: 'tansu', color: 0xffffff, slot: 1 }, { e: '🧶', img: 'it6_cardigan', to: 'tansu', color: 0xe8d8b8, slot: 2 },
+      { e: '🧦', img: 'it6_socks', to: 'tansu', color: 0x2a3a6a, slot: 0 }, { e: '🌸', img: 'it6_hanky', to: 'tansu', color: 0xf8d8e0, slot: 0 },
+      // ハンガー（2）：中学の制服
+      { e: '🧥', img: 'it6_blazer', to: 'hanger', hang: true, size: 50, box: 'cardboard' }, { e: '👗', img: 'it6_skirt', to: 'hanger', hang: true, size: 44, box: 'cardboard' },
+      // フック（3）
+      { e: '💼', img: 'it6_schoolbag', to: 'hook', size: 42, box: 'cardboard' }, { e: '🎽', img: 'it6_gymbag', to: 'hook', size: 36 }, { e: '👜', img: 'it4_totebag', to: 'hook', size: 36 },
+      // ベッド（2）
+      { e: '🧸', img: 'it4_bear', to: 'bed', size: 50 }, { e: '🛏️', img: 'it6_blanket', to: 'bed', size: 46 },
+      // キャットタワー（3）
+      { e: '🧣', img: 'it_towel', to: 'tower', size: 38, unique: 'towel' }, { e: '🐭', img: 'it4_mousetoy', to: 'tower', size: 30 }, { e: '🔔', img: 'it4_collar', to: 'tower', size: 30 },
+      // 洗濯かご（3）
+      { e: '👕', img: 'it6_gymwear', to: 'basket', size: 40 }, { e: '🧦', img: 'it4_dirtysocks', to: 'basket', size: 30 }, { e: '👕', img: 'it4_tshirt', to: 'basket', size: 40 },
+      // ごみ箱（5）
+      { e: '📄', img: 'it6_paperball', to: 'trash', size: 28 }, { e: '🍪', img: 'it6_snackbox', to: 'trash', size: 32 },
+      { e: '🖍️', img: 'it6_crayon', to: 'trash', size: 26 }, { e: '📃', img: 'it6_oldprint', to: 'trash', size: 30 }, { e: '🎀', img: 'it6_corsage', to: 'trash', size: 28 },
+      // 思い出の品（思春期のユニーク品1つ目）
+      { e: '💌', img: 'it6_yosegaki', memory: true, unique: 'yosegaki', name: '友だちの寄せ書き', // 捨てられない思い出の物（このあとのステージにもずっとある）
+        text: 'クラスのみんなが書いてくれた色紙。\n「中学でもよろしくね」\nすみっこに、ミケの絵もあった。' },
+    ],
+  },
 ];
 
 // 全18ステージの一覧（ステージ選択の画面で使う）。中身があるものは STAGES に入れる
@@ -492,7 +590,7 @@ const STAGE_LIST = [
   { id: 3, age: 9, title: '9歳の夏', room: 'リビング' },
   { id: 4, age: 10, title: '10歳の冬', room: '子ども部屋' },
   { id: 5, age: 11, title: '11歳の夏', room: 'おばあちゃんの家' },
-  { id: 6, age: 12, title: '12歳', room: '子ども部屋' },
+  { id: 6, age: 12, title: '12歳の春', room: '子ども部屋' },
   { id: 7, age: 13, title: '13歳', room: '自分の部屋' },
   { id: 8, age: 14, title: '14歳', room: '自分の部屋' },
   { id: 9, age: 15, title: '15歳', room: '自分の部屋' },
@@ -544,7 +642,13 @@ const ITEM_NAMES = {
   it5_kokeshi: 'こけし', it5_otedama: 'お手玉', it5_maneki: '招き猫', it5_pochette: 'ポシェット', it5_drill: '夏休みのドリル', it5_book: '読書感想文の本',
   it5_zukan: '昆虫図鑑', it5_oekaki: 'お絵かき帳', it5_clothesbag: '着がえの袋', it5_toothbrush: '歯ブラシセット', it5_hanabi: '花火のセット',
   it5_senbei: 'おみやげのおせんべい', it5_sweattee: '汗をかいたTシャツ', it5_suika: 'スイカの皮', it5_icebag: 'アイスの袋', it5_corn: 'とうもろこしの芯',
-  it5_flyer: '丸めたチラシ', it5_omamori: 'おそろいのお守り', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
+  it5_flyer: '丸めたチラシ', it5_omamori: 'おそろいのお守り', it6_album: '卒業アルバム', it6_novel1: '小説', it6_novel2: '小説', it6_manga: 'まんが', it6_dict: '英和辞典', it6_pencil: 'シャーペン',
+  it6_eraser: '消しゴムセット', it6_nameplate: '中学の名札', it6_watch: '腕時計', it6_hairpin: 'ヘアピン', it6_diploma: '卒業証書', it6_bouquet: '小さな花束',
+  it6_groupphoto: '卒業式の集合写真', it6_print: '入学説明会のプリント', it6_timetable: '中学の時間割表', it6_memo: '友だちのメモ', it6_blouse: 'ブラウス',
+  it6_cardigan: 'カーディガン', it6_socks: 'くつした', it6_hanky: 'ハンカチ', it6_blazer: '制服のブレザー', it6_skirt: '制服のスカート', it6_schoolbag: '通学かばん',
+  it6_gymbag: '体操着袋', it6_blanket: 'ブランケット', it6_gymwear: '体操服', it6_paperball: '紙くず', it6_snackbox: 'お菓子の箱', it6_crayon: '折れたクレヨン',
+  it6_oldprint: '古いプリント', it6_corsage: 'コサージュの包み', it6_report: '通知表', it6_shodo: '習字の作品', it6_clay: '図工の作品', it6_renraku: '連絡帳',
+  it6_recorder: 'リコーダー', it6_yosegaki: '友だちの寄せ書き', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
   it_book_green: '緑の絵本', it_book_red: '赤い絵本', it_bunny: 'うさぎのぬいぐるみ', it_car: 'おもちゃの車',
   it_crayons: 'クレヨン', it_dress: 'ワンピース', it1_holesocks: '穴のあいたくつ下', it_pencil: 'えんぴつ', it_socks: 'くつ下',
   it_teddy: 'くまのぬいぐるみ', it_tshirt: 'Tシャツ', it_yarn: '毛糸玉',
@@ -565,6 +669,10 @@ const ITEM_MAT = {
   it5_yukata: 'cloth', it5_tenugui: 'cloth', it5_tshirt: 'cloth', it5_shorts: 'cloth', it5_towelket: 'cloth', it5_makura: 'soft', it5_zabuton: 'soft',
   it5_otedama: 'soft', it5_pochette: 'cloth', it5_clothesbag: 'cloth', it5_sweattee: 'cloth', it5_uchiwa: 'paper', it5_flyer: 'paper', it5_senbei: 'paper',
   it5_hanabi: 'paper', it5_katori: 'ceramic', it5_yunomi: 'ceramic', it5_maneki: 'ceramic', it5_mugicha: 'glass',
+  it6_blouse: 'cloth', it6_cardigan: 'cloth', it6_socks: 'cloth', it6_hanky: 'cloth', it6_blazer: 'cloth', it6_skirt: 'cloth', it6_schoolbag: 'cloth',
+  it6_gymbag: 'cloth', it6_blanket: 'cloth', it6_gymwear: 'cloth', it6_print: 'paper', it6_timetable: 'paper', it6_memo: 'paper', it6_groupphoto: 'paper',
+  it6_paperball: 'paper', it6_snackbox: 'paper', it6_oldprint: 'paper', it6_corsage: 'paper', it6_report: 'paper', it6_shodo: 'paper', it6_renraku: 'paper',
+  it6_yosegaki: 'paper', it6_watch: 'metal', it6_clay: 'ceramic',
   it3_cushion_orange: 'soft', it3_cushion_green: 'soft', it3_blanket: 'cloth', it3_dolphin: 'soft', it3_cattoy: 'soft', it3_jacket: 'cloth', it3_ecobag: 'cloth', it3_strawhat: 'cloth',
   it3_bathtowel: 'cloth', it3_swimsuit: 'cloth', it3_socks: 'cloth', it3_newspaper: 'paper', it3_magazine: 'paper', it3_flyer: 'paper', it3_pamphlet: 'paper',
   it3_diary: 'paper', it3_drill: 'paper', it3_research: 'paper', it3_asagao: 'paper', it3_tissue: 'paper', it3_tissueball: 'paper', it3_boardgame: 'paper',
