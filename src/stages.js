@@ -640,7 +640,7 @@ const STAGES = [
       { key: 'd_rug_s7', rug: true, x0: 2.0, y0: 4.3, x1: 6.3, y1: 7.8 }, // 手前の床に秋のラグ
       { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
       { key: 'd_clock', x: 4.75, y: 0.02, z: 150, w: 24, wall: true },
-      { key: 'd_poster_s7', x: 0.02, y: 5.3, z: 128, w: 40, wall: true, flip: true },
+      { key: 'd_poster_s7', x: 0.02, y: 5.3, z: 112, w: 34, wall: true, flip: true },
     ],
     items: [
       // 譜面台（3）
@@ -740,7 +740,7 @@ const STAGES = [
       { key: 'd_rug_s4', rug: true, x0: 2.0, y0: 4.3, x1: 6.3, y1: 7.8 }, // 冬のラグ（ステージ4の使い回し）
       { key: 'd_lamp', x: 3.45, y: 0.3, z: 40, w: 22 },
       { key: 'd_clock', x: 4.75, y: 0.02, z: 150, w: 24, wall: true },
-      { key: 'd_poster_s8', x: 0.02, y: 5.3, z: 128, w: 40, wall: true, flip: true }, // 好きなバンドのポスター（演奏会のポスターから貼りかえ）
+      { key: 'd_poster_s8', x: 0.02, y: 5.3, z: 112, w: 34, wall: true, flip: true }, // 好きなバンドのポスター（演奏会のポスターから貼りかえ）
     ],
     items: [
       // 譜面台（3）
