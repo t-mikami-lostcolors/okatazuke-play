@@ -542,7 +542,7 @@ const STAGES = [
       { key: 'd_clock', x: 4.75, y: 0.02, z: 150, w: 24, wall: true },
     ],
     items: [
-      // 思い出の箱（6）：小学校の物
+      // 思い出の箱（7）：小学校の物と卒業証書
       { e: '🎒', img: 'it2_randoseru', to: 'mbox', size: 44 }, { e: '📗', img: 'it6_report', to: 'mbox', size: 34 },
       { e: '🖌️', img: 'it6_shodo', to: 'mbox', size: 38 }, { e: '🐱', img: 'it6_clay', to: 'mbox', size: 32 },
       { e: '📘', img: 'it6_renraku', to: 'mbox', size: 32 }, { e: '🪈', img: 'it6_recorder', to: 'mbox', size: 40 },
@@ -555,8 +555,8 @@ const STAGES = [
       { e: '🏷️', img: 'it6_nameplate', to: 'desk', inDrawer: true, size: 28, box: 'cardboard' }, { e: '⌚', img: 'it6_watch', to: 'desk', inDrawer: true, size: 30 },
       { e: '📍', img: 'it6_hairpin', to: 'desk', inDrawer: true, size: 26 },
       { e: '📷', img: 'it4_camera', to: 'desk', size: 34, unique: 'camera' }, { e: '🖼️', img: 'it3_photo', to: 'desk', size: 34, unique: 'family_photo' },
-      // 壁の棚（3）
-      { e: '📜', img: 'it6_diploma', to: 'wallshelf', size: 36 }, { e: '💐', img: 'it6_bouquet', to: 'wallshelf', size: 34 }, { e: '🎵', img: 'it4_musicbox', to: 'wallshelf', size: 30 },
+      // 壁の棚（2）
+      { e: '📜', img: 'it6_diploma', to: 'mbox', size: 36 }, { e: '💐', img: 'it6_bouquet', to: 'wallshelf', size: 34 }, { e: '🎵', img: 'it4_musicbox', to: 'wallshelf', size: 30 },
       // コルクボード（4）
       { e: '📸', img: 'it6_groupphoto', to: 'board', size: 34 }, { e: '📄', img: 'it6_print', to: 'board', size: 32 },
       { e: '🗓️', img: 'it6_timetable', to: 'board', size: 32 }, { e: '💛', img: 'it6_memo', to: 'board', size: 28 },
