@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.20.0';
+const VERSION = '0.20.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -803,12 +803,25 @@ class RoomScene extends Phaser.Scene {
   showHeld() {
     const c = this.dragging, L = this.heldLabel;
     if (!L) return;
-    if (!c) { L.setAlpha(0); return; }
+    this.tweens.killTweensOf(L);
+    if (!c) { if (!this.lineUntil || this.time.now > this.lineUntil) L.setAlpha(0); return; }
+    this.lineUntil = 0;
     L.setText(itemName(c.item)).setAlpha(1);
+  }
+
+  // 置いたときのひとこと（item.line）。持っている物の名前と同じ場所に、少しのあいだ出す
+  sayLine(t) {
+    const L = this.heldLabel;
+    if (!L) return;
+    this.tweens.killTweensOf(L);
+    this.lineUntil = this.time.now + 3200;
+    L.setText(t).setAlpha(1);
+    this.tweens.add({ targets: L, alpha: 0, delay: 2800, duration: 500 });
   }
 
   place(item, f) {
     item.done = true;
+    if (item.line) this.sayLine(item.line);
     this.lastF = f;
     const c = item.c;
     c.disableInteractive();
