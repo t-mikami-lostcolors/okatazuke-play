@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.14.8';
+const VERSION = '0.15.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1541,14 +1541,18 @@ function autoScatter(stage, hidden, onFloor) {
 
 // ステージを始める（読み込み直して、そのステージの部屋を作る）
 // 遊ぶステージを選ぶ（進み具合の「いま」は変えない。つづきからは、いちばん先のステージのまま）
-function goStage(id) { sessionStorage.setItem('okatazuke_play', String(id)); sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload(); }
+// まだ見ていない期の節目のムービー（そのステージより前にあって、前のステージはクリア済み）。見るまでは先のステージに進めない
+function pendingMovie(id) {
+  return Object.keys(MOVIES).find((k) => MOVIES[k].after < id && Progress.isCleared(MOVIES[k].after) && !Save.get('movie_' + k));
+}
+function goStage(id) {
+  const mk = pendingMovie(id);
+  if (mk && !MovieUI.playing) { MovieUI.play(mk, () => goStage(id)); return; } // 見てから進む
+  sessionStorage.setItem('okatazuke_play', String(id)); sessionStorage.setItem('okatazuke_skip_title', '1'); location.reload();
+}
 let lastStage = 1;
 $('btnRetry').onclick = () => goStage(lastStage);
-$('btnNext').onclick = () => { // 期の節目のステージをクリアしたあとは、ムービーを見てから次へ
-  const key = Object.keys(MOVIES).find((k) => MOVIES[k].after === lastStage);
-  if (key && !Save.get('movie_' + key)) MovieUI.play(key, () => goStage(Progress.current()));
-  else goStage(Progress.current());
-};
+$('btnNext').onclick = () => goStage(Progress.current()); // 期の節目のステージのあとは、goStage の中でムービーを見てから次へ
 $('btnToTitle').onclick = () => location.reload();
 
 // ---------- セーブ（このブラウザの中だけ） ----------
@@ -1617,7 +1621,16 @@ const Album = {
     const thumbs = Save.get('thumbs') || {}, cur = Progress.current();
     $('albumNote').textContent = `いまはステージ${maxPlayable()}まで遊べます` + (DEV ? '（開発モード）' : '');
     $('btnGoTitle2').style.display = $('title').classList.contains('show') ? 'none' : 'block';
+    const movieRow = (k) => { // 期の節目のムービー（前のステージをクリアしたら見られる。何度でも見返せる）
+      const m = MOVIES[k], ok = Progress.isCleared(m.after) || DEV, seen = Save.get('movie_' + k);
+      return `<div class="srow mrow ${ok ? 'tap' : 'lock'}" data-movie="${k}" data-can="${ok ? 1 : 0}">
+        <div class="no">🎬</div><div class="tx"><b>${ok ? 'ムービー「' + m.name + 'のおわり」' : '？？？'}</b><small>${ok ? (seen ? 'もう一度みる' : 'まだ見ていません') : 'ステージ' + m.after + 'のあとに見られます'}</small></div>${ok && !seen ? '<div class="st">NEW</div>' : ''}</div>`;
+    };
     $('albumList').innerHTML = STAGE_LIST.map((s) => {
+      const mk = Object.keys(MOVIES).find((k) => MOVIES[k].after === s.id - 1);
+      return (mk ? movieRow(mk) : '') + stageRow(s);
+    }).join('');
+    function stageRow(s) {
       const done = Progress.isCleared(s.id), open = Progress.unlocked(s.id), ready = Progress.playable(s.id);
       const can = open && ready;
       const st = done ? 'クリア' : !ready ? '作成中' : !open ? '🔒' : s.id === cur ? 'いまここ' : '';
@@ -1626,11 +1639,16 @@ const Album = {
       return `<div class="srow ${done ? 'done' : ''} ${can ? 'tap' : 'lock'}" data-id="${s.id}" data-can="${can ? 1 : 0}">
         <div class="no">${s.id}</div><div class="th" ${th}></div>
         <div class="tx"><b>${name}</b><small>${open ? s.age + '歳' : ''}</small></div>${st ? `<div class="st">${st}</div>` : ''}</div>`;
-    }).join('');
+    }
     $('albumList').querySelectorAll('.srow').forEach((el) => {
       el.onclick = () => {
         if (el.dataset.can !== '1') return;
         Sound.play('ui_tap');
+        if (el.dataset.movie) { // ムービーを見る（見おわったら、ステージ一覧にもどる）
+          $('album').classList.remove('show');
+          MovieUI.play(el.dataset.movie, () => { Music.playEra(window.__scene ? window.__scene.stage.era : 'title', window.__scene ? window.__scene.stage.vo || null : null); Album.open(); });
+          return;
+        }
         // 片付けの途中なら確かめる（途中の状態は残らない）
         const sc = window.__scene;
         if (sc && sc.started && sc.remaining > 0 && sc.remaining < sc.stage.items.length
@@ -1868,7 +1886,10 @@ const Title = (() => {
       $('splashTap').textContent = 'タップしてはじめる';
       $('splash').onclick = () => { Sound.unlock(); Sound.play('page'); showTitle(); };
       if (window.__wantStart) { Sound.play('page'); showTitle(); } // 読み込み中にタップしていたら、そのまま進む
-      $('btnContinue').onclick = start;
+      $('btnContinue').onclick = () => { // まだ見ていない期の節目のムービーがあれば、先に見る
+        const mk = pendingMovie(scene.stage.id);
+        if (mk) { $('title').classList.remove('show'); MovieUI.play(mk, start); } else start();
+      };
       $('btnNew').onclick = () => {
         if (Save.get('started') && !confirm('はじめからにすると、今までの記録（おもいで箱の中身も）が消えます。よいですか？')) return;
         Save.reset();
