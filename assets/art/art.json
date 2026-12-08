@@ -1918,5 +1918,190 @@
   "file": "sc_s6_ending.webp",
   "w": 960,
   "h": 640
+ },
+ "room_s7": {
+  "file": "room_s7.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_bed_s7": {
+  "file": "f_bed_s7.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_musicstand": {
+  "file": "f_musicstand.webp",
+  "w": 768,
+  "h": 768
+ },
+ "d_rug_s7": {
+  "file": "d_rug_s7.webp",
+  "w": 808,
+  "h": 636
+ },
+ "d_poster_s7": {
+  "file": "d_poster_s7.webp",
+  "w": 211,
+  "h": 328
+ },
+ "it7_score1": {
+  "file": "it7_score1.webp",
+  "w": 248,
+  "h": 191
+ },
+ "it7_score2": {
+  "file": "it7_score2.webp",
+  "w": 248,
+  "h": 202
+ },
+ "it7_score3": {
+  "file": "it7_score3.webp",
+  "w": 248,
+  "h": 184
+ },
+ "it7_textbook": {
+  "file": "it7_textbook.webp",
+  "w": 288,
+  "h": 189
+ },
+ "it7_workbook": {
+  "file": "it7_workbook.webp",
+  "w": 288,
+  "h": 217
+ },
+ "it7_bandbook": {
+  "file": "it7_bandbook.webp",
+  "w": 288,
+  "h": 217
+ },
+ "it7_magazine": {
+  "file": "it7_magazine.webp",
+  "w": 288,
+  "h": 230
+ },
+ "it7_textbook_spine": {
+  "file": "it7_textbook_spine.webp",
+  "w": 109,
+  "h": 348
+ },
+ "it7_workbook_spine": {
+  "file": "it7_workbook_spine.webp",
+  "w": 96,
+  "h": 348
+ },
+ "it7_bandbook_spine": {
+  "file": "it7_bandbook_spine.webp",
+  "w": 131,
+  "h": 348
+ },
+ "it7_magazine_spine": {
+  "file": "it7_magazine_spine.webp",
+  "w": 93,
+  "h": 348
+ },
+ "it7_tuner": {
+  "file": "it7_tuner.webp",
+  "w": 169,
+  "h": 208
+ },
+ "it7_rod": {
+  "file": "it7_rod.webp",
+  "w": 228,
+  "h": 138
+ },
+ "it7_pencilcase": {
+  "file": "it7_pencilcase.webp",
+  "w": 248,
+  "h": 179
+ },
+ "it7_lipbalm": {
+  "file": "it7_lipbalm.webp",
+  "w": 188,
+  "h": 132
+ },
+ "it7_metronome": {
+  "file": "it7_metronome.webp",
+  "w": 213,
+  "h": 288
+ },
+ "it7_program": {
+  "file": "it7_program.webp",
+  "w": 238,
+  "h": 248
+ },
+ "it7_ticket": {
+  "file": "it7_ticket.webp",
+  "w": 208,
+  "h": 181
+ },
+ "it7_bandphoto": {
+  "file": "it7_bandphoto.webp",
+  "w": 268,
+  "h": 180
+ },
+ "it7_schedule": {
+  "file": "it7_schedule.webp",
+  "w": 248,
+  "h": 197
+ },
+ "it7_sweater": {
+  "file": "it7_sweater.webp",
+  "w": 308,
+  "h": 266
+ },
+ "it7_hoodie": {
+  "file": "it7_hoodie.webp",
+  "w": 308,
+  "h": 273
+ },
+ "it7_tights": {
+  "file": "it7_tights.webp",
+  "w": 228,
+  "h": 162
+ },
+ "it7_scorebag": {
+  "file": "it7_scorebag.webp",
+  "w": 229,
+  "h": 308
+ },
+ "it7_cushion": {
+  "file": "it7_cushion.webp",
+  "w": 288,
+  "h": 229
+ },
+ "it7_classtee": {
+  "file": "it7_classtee.webp",
+  "w": 308,
+  "h": 255
+ },
+ "it7_balloon": {
+  "file": "it7_balloon.webp",
+  "w": 208,
+  "h": 160
+ },
+ "it7_paperflower": {
+  "file": "it7_paperflower.webp",
+  "w": 228,
+  "h": 197
+ },
+ "it7_foodpack": {
+  "file": "it7_foodpack.webp",
+  "w": 228,
+  "h": 162
+ },
+ "it7_flute": {
+  "file": "it7_flute.webp",
+  "w": 348,
+  "h": 265
+ },
+ "sc_s7_intro": {
+  "file": "sc_s7_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s7_ending": {
+  "file": "sc_s7_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }
