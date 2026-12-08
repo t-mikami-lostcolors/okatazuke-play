@@ -2103,5 +2103,115 @@
   "file": "sc_s7_ending.webp",
   "w": 960,
   "h": 640
+ },
+ "room_s8": {
+  "file": "room_s8.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "d_poster_s8": {
+  "file": "d_poster_s8.webp",
+  "w": 321,
+  "h": 328
+ },
+ "it8_score": {
+  "file": "it8_score.webp",
+  "w": 248,
+  "h": 214
+ },
+ "it8_workbook": {
+  "file": "it8_workbook.webp",
+  "w": 288,
+  "h": 211
+ },
+ "it8_workbook_spine": {
+  "file": "it8_workbook_spine.webp",
+  "w": 133,
+  "h": 348
+ },
+ "it8_phone": {
+  "file": "it8_phone.webp",
+  "w": 228,
+  "h": 192
+ },
+ "it8_earphones": {
+  "file": "it8_earphones.webp",
+  "w": 208,
+  "h": 138
+ },
+ "it8_hairiron": {
+  "file": "it8_hairiron.webp",
+  "w": 268,
+  "h": 124
+ },
+ "it8_cd": {
+  "file": "it8_cd.webp",
+  "w": 228,
+  "h": 192
+ },
+ "it8_testpaper": {
+  "file": "it8_testpaper.webp",
+  "w": 248,
+  "h": 212
+ },
+ "it8_winterplan": {
+  "file": "it8_winterplan.webp",
+  "w": 248,
+  "h": 189
+ },
+ "it8_liveticket": {
+  "file": "it8_liveticket.webp",
+  "w": 208,
+  "h": 121
+ },
+ "it8_turtleneck": {
+  "file": "it8_turtleneck.webp",
+  "w": 308,
+  "h": 256
+ },
+ "it8_coat": {
+  "file": "it8_coat.webp",
+  "w": 368,
+  "h": 321
+ },
+ "it8_coat_hang": {
+  "file": "it8_coat_hang.webp",
+  "w": 275,
+  "h": 408
+ },
+ "it8_scarf": {
+  "file": "it8_scarf.webp",
+  "w": 268,
+  "h": 220
+ },
+ "it8_jersey": {
+  "file": "it8_jersey.webp",
+  "w": 308,
+  "h": 225
+ },
+ "it8_snackbag": {
+  "file": "it8_snackbag.webp",
+  "w": 208,
+  "h": 177
+ },
+ "it8_tissue": {
+  "file": "it8_tissue.webp",
+  "w": 188,
+  "h": 135
+ },
+ "it8_memo": {
+  "file": "it8_memo.webp",
+  "w": 228,
+  "h": 161
+ },
+ "sc_s8_intro": {
+  "file": "sc_s8_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s8_ending": {
+  "file": "sc_s8_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }
