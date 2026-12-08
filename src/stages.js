@@ -3,7 +3,7 @@
 // scatter（散らかす位置）を書かなければ自動で決まる。kind で家具の見た目が決まる（無ければ id）
 // 公開：みんなが遊べるのは、このステージまで（OKを出したら数字を上げる）。
 // 作成中のステージは、URL に ?dev=hidamari を付けて開くと遊べる（その端末で開発モードになる。?dev=0 で戻る）
-const PUBLISHED_UPTO = 4;
+const PUBLISHED_UPTO = 5;
 
 const STAGES = [
   {
