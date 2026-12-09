@@ -892,7 +892,7 @@ const STAGES = [
         slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34]] },
       // ギタースタンド（譜面台の場所）：ギターを立てる
       { id: 'gstand', name: 'ギタースタンド', art: 'f_guitarstand', artScale: 1.1, x: 2.0, y: 7.3, w: 0.7, d: 0.6, h: 40, color: 0x222222, mode: 'on', placeScale: 1.05,
-        uv: [[0.52, 0.8]], slots: [[2.3, 7.5, 20]] },
+        uv: [[0.52, 0.8], [0.05, 0.95]], slots: [[2.3, 7.5, 20], [2.0, 7.7, 20]] }, // 2つ目：ギターケースを立てかける
       { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_hook', flip: true, x: 0.02, y: 6.55, w: 0.25, d: 1.4, h: 120, z0: 100, color: 0xd9a066, mode: 'on', placeScale: 0.6,
         uv: [[0.044, 0.38], [0.265, 0.515], [0.469, 0.64], [0.690, 0.785]], pegs: true,
         slots: [[0.2, 6.4, 100], [0.2, 6.8, 100], [0.2, 7.2, 100], [0.2, 7.6, 100]] },
@@ -927,7 +927,7 @@ const STAGES = [
     ],
     items: [
       // ギタースタンド（1）
-      { e: '🎸', img: 'it10_guitar', to: 'gstand', size: 56 },
+      { e: '🎸', img: 'it10_guitar', to: 'gstand', spot: 0, size: 56 },
       // 本棚（5）
       { e: '📘', img: 'it10_textbook', to: 'shelf', book: 'spine', color: 0x4a7ac0 }, { e: '📕', img: 'it10_guitarbook', to: 'shelf', book: 'spine', color: 0xc83a3a },
       { e: '📒', img: 'it10_musicmag', to: 'shelf', book: 'spine', color: 0xd07090 }, { e: '📒', img: 'it7_bandbook', to: 'shelf', book: 'spine', color: 0xf0e6cc },
@@ -951,7 +951,7 @@ const STAGES = [
       { e: '👘', img: 'it10_yukata', to: 'hanger', hang: true, size: 52, box: 'cardboard' }, { e: '👚', img: 'it10_blouse', to: 'hanger', hang: true, size: 44 },
       { e: '👗', img: 'it10_skirt', to: 'hanger', hang: true, size: 44 },
       // フック（3）
-      { e: '🎸', img: 'it10_gigbag', to: 'hook', size: 48 }, { e: '👛', img: 'it10_kinchaku', to: 'hook', size: 30, box: 'cardboard' }, { e: '🎒', img: 'it10_schoolbag', to: 'hook', size: 42 },
+      { e: '🎸', img: 'it10_gigbag', to: 'hook', alt: ['gstand'], altSpot: { gstand: 1 }, size: 48 }, { e: '👛', img: 'it10_kinchaku', to: 'hook', size: 30, box: 'cardboard' }, { e: '🎒', img: 'it10_schoolbag', to: 'hook', size: 42 },
       // ベッド（2）
       { e: '🧸', img: 'it4_bear', to: 'bed', size: 50 }, { e: '🛋️', img: 'it7_cushion', to: 'bed', size: 42 },
       // キャットタワー（3）
@@ -993,7 +993,7 @@ const STAGES = [
         slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34]] },
       // ギタースタンド（譜面台の場所）：ギターを立てる
       { id: 'gstand', name: 'ギタースタンド', art: 'f_guitarstand', artScale: 1.1, x: 2.0, y: 7.3, w: 0.7, d: 0.6, h: 40, color: 0x222222, mode: 'on', placeScale: 1.05,
-        uv: [[0.52, 0.8]], slots: [[2.3, 7.5, 20]] },
+        uv: [[0.52, 0.8], [0.05, 0.95]], slots: [[2.3, 7.5, 20], [2.0, 7.7, 20]] }, // 2つ目：ギターケースを立てかける
       { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_hook', flip: true, x: 0.02, y: 6.55, w: 0.25, d: 1.4, h: 120, z0: 100, color: 0xd9a066, mode: 'on', placeScale: 0.6,
         uv: [[0.044, 0.38], [0.265, 0.515], [0.469, 0.64], [0.690, 0.785]], pegs: true,
         slots: [[0.2, 6.4, 100], [0.2, 6.8, 100], [0.2, 7.2, 100], [0.2, 7.6, 100]] },
@@ -1028,7 +1028,7 @@ const STAGES = [
     ],
     items: [
       // ギタースタンド（1）
-      { e: '🎸', img: 'it10_guitar', to: 'gstand', size: 56 },
+      { e: '🎸', img: 'it10_guitar', to: 'gstand', spot: 0, size: 56 },
       // 本棚（5）
       { e: '📘', img: 'it10_textbook', to: 'shelf', book: 'spine', color: 0x4a7ac0 }, { e: '📕', img: 'it10_guitarbook', to: 'shelf', book: 'spine', color: 0xc83a3a },
       { e: '📗', img: 'it11_songbook', to: 'shelf', book: 'spine', color: 0x2a6a3a }, { e: '📒', img: 'it10_musicmag', to: 'shelf', book: 'spine', color: 0xd07090 },
@@ -1052,7 +1052,7 @@ const STAGES = [
       { e: '🧥', img: 'it11_blazer', to: 'hanger', hang: true, size: 50 }, { e: '👚', img: 'it11_shirt', to: 'hanger', hang: true, size: 44 },
       { e: '👗', img: 'it10_skirt', to: 'hanger', hang: true, size: 44 },
       // フック（3）
-      { e: '🎸', img: 'it10_gigbag', to: 'hook', size: 48 }, { e: '🎒', img: 'it10_schoolbag', to: 'hook', size: 42 }, { e: '👜', img: 'it11_tote', to: 'hook', size: 38, box: 'cardboard' },
+      { e: '🎸', img: 'it10_gigbag', to: 'hook', alt: ['gstand'], altSpot: { gstand: 1 }, size: 48 }, { e: '🎒', img: 'it10_schoolbag', to: 'hook', size: 42 }, { e: '👜', img: 'it11_tote', to: 'hook', size: 38, box: 'cardboard' },
       // ベッド（2）
       { e: '🧸', img: 'it4_bear', to: 'bed', size: 50 }, { e: '🛋️', img: 'it7_cushion', to: 'bed', size: 42 },
       // キャットタワー（3）
@@ -1094,7 +1094,7 @@ const STAGES = [
         slots: [[0.4, 4.6, 34], [0.4, 4.9, 34], [0.4, 5.2, 34]] },
       // ギタースタンド（譜面台の場所）：ギターを立てる
       { id: 'gstand', name: 'ギタースタンド', art: 'f_guitarstand', artScale: 1.1, x: 2.0, y: 7.3, w: 0.7, d: 0.6, h: 40, color: 0x222222, mode: 'on', placeScale: 1.05,
-        uv: [[0.52, 0.8]], slots: [[2.3, 7.5, 20]] },
+        uv: [[0.52, 0.8], [0.05, 0.95]], slots: [[2.3, 7.5, 20], [2.0, 7.7, 20]] }, // 2つ目：ギターケースを立てかける
       { id: 'hook', name: 'フック', kind: 'hook', wall: true, art: 'f_hook', flip: true, x: 0.02, y: 6.55, w: 0.25, d: 1.4, h: 120, z0: 100, color: 0xd9a066, mode: 'on', placeScale: 0.6,
         uv: [[0.044, 0.38], [0.265, 0.515], [0.469, 0.64], [0.690, 0.785]], pegs: true,
         slots: [[0.2, 6.4, 100], [0.2, 6.8, 100], [0.2, 7.2, 100], [0.2, 7.6, 100]] },
@@ -1151,8 +1151,8 @@ const STAGES = [
       // ミケのキャリーバッグ（3）
       { e: '🧣', img: 'it_towel', to: 'carrier', size: 38, unique: 'towel' }, { e: '🐭', img: 'it4_mousetoy', to: 'carrier', size: 30 }, { e: '🔔', img: 'it4_collar', to: 'carrier', size: 30 },
       // ギタースタンド（1）・フック（2）
-      { e: '🎸', img: 'it10_guitar', to: 'gstand', size: 56 },
-      { e: '🎸', img: 'it10_gigbag', to: 'hook', size: 48 }, { e: '👜', img: 'it11_tote', to: 'hook', size: 38 },
+      { e: '🎸', img: 'it10_guitar', to: 'gstand', spot: 0, size: 56 },
+      { e: '🎸', img: 'it10_gigbag', to: 'hook', alt: ['gstand'], altSpot: { gstand: 1 }, size: 48 }, { e: '👜', img: 'it11_tote', to: 'hook', size: 38 },
       // ハンガー（3）：制服は、最後にきれいに掛けておく
       { e: '🧥', img: 'it11_blazer', to: 'hanger', hang: true, size: 50 }, { e: '👚', img: 'it11_shirt', to: 'hanger', hang: true, size: 44 },
       { e: '👗', img: 'it10_skirt', to: 'hanger', hang: true, size: 44 },

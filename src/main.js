@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.30.1';
+const VERSION = '0.30.2';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -682,7 +682,8 @@ class RoomScene extends Phaser.Scene {
   furnitureAt(x, y, prefer) {
     // 重なっているときは、正解の家具→手前の家具の順で優先（取り違えでイライラさせない）
     const hits = this.furniture.filter((f) => Phaser.Geom.Polygon.Contains(f.poly, x, y));
-    if (prefer && hits.some((f) => f.id === prefer)) return hits.find((f) => f.id === prefer);
+    const pf = [].concat(prefer || []);
+    if (pf.length && hits.some((f) => pf.includes(f.id))) return hits.find((f) => pf.includes(f.id));
     hits.sort((a, b) => b.c.depth - a.c.depth);
     return hits[0] || null;
   }
@@ -751,18 +752,23 @@ class RoomScene extends Phaser.Scene {
       if (this.pinch) return;
       const w = this.wp(p);
       c.setPosition(w.x, w.y - LIFT);
-      this.setHover(this.furnitureAt(c.x, c.y, c.item.to), c.item);
+      this.setHover(this.furnitureAt(c.x, c.y, [c.item.to, ...(c.item.alt || [])]), c.item);
       this.showHeld();
     });
     this.input.on('dragend', (p, c) => {
       this.dragging = null;
       if (this.holdHint) { this.holdHint.remove(); this.holdHint = null; }
       if (!this.started || c.item.done) return;
-      const f = this.furnitureAt(c.x, c.y, c.item.to);
+      const f = this.furnitureAt(c.x, c.y, [c.item.to, ...(c.item.alt || [])]);
       if (f && f.id === c.item.to && f.preview) { c.item.drawer = f.preview; f.preview = null; } // 開いた引き出しはそのまま使う
       this.setHover(null);
       this.heldLabel.setAlpha(0);
       c.item.shadow.setPosition(0, 2).setAlpha(1);
+      // もう1つの正解（alt）に置いたときは、そこをしまう場所にする（例：ギターケースはフックでもギタースタンドでもよい）
+      if (f && f.id !== c.item.to && (c.item.alt || []).includes(f.id)) {
+        c.item.to = f.id;
+        if (c.item.altSpot && c.item.altSpot[f.id] != null) c.item.spot = c.item.altSpot[f.id]; // そこで置く位置
+      }
       if (f && f.id === c.item.to) return this.place(c.item, f);
       this.tweens.add({ targets: c, scale: 1, duration: 120 });
       if (f) { // 違う場所
