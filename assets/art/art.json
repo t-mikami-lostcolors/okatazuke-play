@@ -2688,5 +2688,65 @@
   "file": "it11_shirt_hang.webp",
   "w": 266,
   "h": 368
+ },
+ "room_s12": {
+  "file": "room_s12.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "it12_admission": {
+  "file": "it12_admission.webp",
+  "w": 288,
+  "h": 247
+ },
+ "it12_diploma": {
+  "file": "it12_diploma.webp",
+  "w": 308,
+  "h": 199
+ },
+ "it12_classphoto": {
+  "file": "it12_classphoto.webp",
+  "w": 268,
+  "h": 184
+ },
+ "it12_oldprint": {
+  "file": "it12_oldprint.webp",
+  "w": 268,
+  "h": 241
+ },
+ "it12_oldnotes": {
+  "file": "it12_oldnotes.webp",
+  "w": 268,
+  "h": 235
+ },
+ "it12_pouch": {
+  "file": "it12_pouch.webp",
+  "w": 228,
+  "h": 182
+ },
+ "it12_tape": {
+  "file": "it12_tape.webp",
+  "w": 228,
+  "h": 191
+ },
+ "it12_floorplan": {
+  "file": "it12_floorplan.webp",
+  "w": 248,
+  "h": 181
+ },
+ "it12_letter": {
+  "file": "it12_letter.webp",
+  "w": 248,
+  "h": 205
+ },
+ "sc_s12_intro": {
+  "file": "sc_s12_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s12_ending": {
+  "file": "sc_s12_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }
