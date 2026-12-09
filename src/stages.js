@@ -829,7 +829,7 @@ const STAGES = [
     boxes: [],
     decor: [],
     items: [
-      // 持って帰る（形見・6）
+      // 持って帰る（形見・7、写真立てはここ）
       { e: '🍵', img: 'it5_yunomi', to: 'keep', size: 28, name: 'おばあちゃんの湯のみ' }, { e: '📗', img: 'it9_recipe', to: 'keep', size: 34 },
       { e: '📕', img: 'it9_album', to: 'keep', size: 36 }, { e: '👓', img: 'it9_glasses', to: 'keep', size: 30 },
       { e: '💌', img: 'it9_letters', to: 'keep', size: 32 }, { e: '🐱', img: 'it5_maneki', to: 'keep', size: 30 },
@@ -843,8 +843,8 @@ const STAGES = [
       { e: '🛏️', img: 'it5_towelket', to: 'oshiire', color: 0xf8e08a, slot: 0 }, { e: '💤', img: 'it5_makura', to: 'oshiire', color: 0x9ab0d8, slot: 0 },
       { e: '🟥', img: 'it5_zabuton', to: 'oshiire', color: 0x8a2a2a, slot: 1 },
       { e: '🧣', img: 'it5_tenugui', to: 'wadansu', color: 0x9ac0e8, slot: 0 }, { e: '🟦', img: 'it9_furoshiki', to: 'wadansu', color: 0x2a3a6a, slot: 1 },
-      // 床の間（3）
-      { e: '🌸', img: 'it9_ume', to: 'kazari', size: 30 }, { e: '🖼️', img: 'it9_grandmaphoto', to: 'kazari', size: 32 }, { e: '🧶', img: 'it5_otedama', to: 'kazari', size: 28 },
+      // 床の間（2）
+      { e: '🌸', img: 'it9_ume', to: 'kazari', size: 30 }, { e: '🖼️', img: 'it9_grandmaphoto', to: 'keep', size: 32 }, { e: '🧶', img: 'it5_otedama', to: 'kazari', size: 28 },
       // フック（2）
       { e: '🧥', img: 'it8_coat', to: 'hook', size: 44 }, { e: '🧣', img: 'it8_scarf', to: 'hook', size: 36 },
       // 本棚（3）
