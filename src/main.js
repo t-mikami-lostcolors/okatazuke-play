@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.23.2';
+const VERSION = '0.24.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -809,6 +809,20 @@ class RoomScene extends Phaser.Scene {
     L.setText(itemName(c.item)).setAlpha(1);
   }
 
+  // 収納先の名前を、家具の上に出す（hold: カーソルを合わせているあいだ出しっぱなし）
+  showFurnName(f, hold) {
+    const T = this.furnTag;
+    if (!T) return;
+    if (!f || !f.name) { if (hold && this.furnTagF) { this.tweens.killTweensOf(T); T.setAlpha(0); this.furnTagF = null; } return; }
+    if (hold && this.furnTagF === f) return;
+    this.furnTagF = hold ? f : null;
+    const pts = f.poly.points;
+    const x = pts.reduce((a, q) => a + q.x, 0) / pts.length, y = Math.min(...pts.map((q) => q.y));
+    this.tweens.killTweensOf(T);
+    T.setText(f.name).setPosition(x, y - 4).setScale(1 / this.cameras.main.zoom).setAlpha(1);
+    if (!hold) this.tweens.add({ targets: T, alpha: 0, delay: 1400, duration: 400 });
+  }
+
   // 置いたときのひとこと（item.line）。持っている物の名前と同じ場所に、少しのあいだ出す
   sayLine(t) {
     const L = this.heldLabel;
@@ -1201,6 +1215,21 @@ class RoomScene extends Phaser.Scene {
     const up = (p) => { this.touches.delete(p.id); if (this.touches.size < 2) this.pinch = null; };
     this.input.on('pointerup', up);
     this.input.on('pointerupoutside', up);
+    // 収納先の名前：パソコンはカーソルを合わせているあいだ、スマホはタップしたときに少しのあいだ出す
+    this.furnTag = this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '13px', color: '#5a4636', backgroundColor: 'rgba(255,250,242,0.92)',
+      padding: { x: 8, y: 4 }, resolution: DPR * 2 }).setOrigin(0.5, 1).setAlpha(0).setDepth(9500);
+    this.input.on('pointermove', (p) => {
+      if (p.isDown || this.dragging || p.wasTouch || !this.started) return;
+      const w = this.wp(p);
+      const onItem = this.items.some((i) => !i.done && i.c.visible && i.c.getBounds && i.c.getBounds().contains(w.x, w.y));
+      this.showFurnName(onItem ? null : this.furnitureAt(w.x, w.y), true);
+    });
+    this.input.on('pointerup', (p, over) => {
+      if (!p.wasTouch || !this.started || this.dragging || over.some((o) => o.item)) return;
+      if (Math.hypot(p.x - p.downX, p.y - p.downY) > 12 * DPR) return; // 動かしたときは出さない
+      const w = this.wp(p);
+      this.showFurnName(this.furnitureAt(w.x, w.y), false);
+    });
     // パソコン：ホイールで拡大
     this.input.on('wheel', (p, over, dx, dy) => { const w = this.wp(p); this.setZoomAt(this.z * (dy > 0 ? 0.9 : 1.1), w.x, w.y, p.x, p.y); });
     this.fitView(0);
