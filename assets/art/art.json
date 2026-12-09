@@ -2388,5 +2388,195 @@
   "file": "sc_era2_end.webp",
   "w": 960,
   "h": 640
+ },
+ "room_s10": {
+  "file": "room_s10.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_guitarstand": {
+  "file": "f_guitarstand.webp",
+  "w": 768,
+  "h": 768
+ },
+ "d_rug_s10": {
+  "file": "d_rug_s10.webp",
+  "w": 808,
+  "h": 620
+ },
+ "d_poster_s10": {
+  "file": "d_poster_s10.webp",
+  "w": 297,
+  "h": 328
+ },
+ "it10_guitar": {
+  "file": "it10_guitar.webp",
+  "w": 246,
+  "h": 448
+ },
+ "it10_gigbag": {
+  "file": "it10_gigbag.webp",
+  "w": 408,
+  "h": 357
+ },
+ "it10_pick": {
+  "file": "it10_pick.webp",
+  "w": 208,
+  "h": 155
+ },
+ "it10_capo": {
+  "file": "it10_capo.webp",
+  "w": 188,
+  "h": 169
+ },
+ "it10_textbook": {
+  "file": "it10_textbook.webp",
+  "w": 288,
+  "h": 206
+ },
+ "it10_guitarbook": {
+  "file": "it10_guitarbook.webp",
+  "w": 288,
+  "h": 227
+ },
+ "it10_musicmag": {
+  "file": "it10_musicmag.webp",
+  "w": 288,
+  "h": 223
+ },
+ "it10_textbook_spine": {
+  "file": "it10_textbook_spine.webp",
+  "w": 142,
+  "h": 348
+ },
+ "it10_guitarbook_spine": {
+  "file": "it10_guitarbook_spine.webp",
+  "w": 113,
+  "h": 348
+ },
+ "it10_musicmag_spine": {
+  "file": "it10_musicmag_spine.webp",
+  "w": 97,
+  "h": 348
+ },
+ "it10_purikura": {
+  "file": "it10_purikura.webp",
+  "w": 191,
+  "h": 208
+ },
+ "it10_flyer": {
+  "file": "it10_flyer.webp",
+  "w": 228,
+  "h": 201
+ },
+ "it10_setlist": {
+  "file": "it10_setlist.webp",
+  "w": 228,
+  "h": 196
+ },
+ "it10_uchiwa": {
+  "file": "it10_uchiwa.webp",
+  "w": 238,
+  "h": 248
+ },
+ "it10_bandtee": {
+  "file": "it10_bandtee.webp",
+  "w": 308,
+  "h": 244
+ },
+ "it10_shorts": {
+  "file": "it10_shorts.webp",
+  "w": 268,
+  "h": 214
+ },
+ "it10_camisole": {
+  "file": "it10_camisole.webp",
+  "w": 248,
+  "h": 230
+ },
+ "it10_socks": {
+  "file": "it10_socks.webp",
+  "w": 208,
+  "h": 176
+ },
+ "it10_yukata": {
+  "file": "it10_yukata.webp",
+  "w": 368,
+  "h": 336
+ },
+ "it10_yukata_hang": {
+  "file": "it10_yukata_hang.webp",
+  "w": 345,
+  "h": 448
+ },
+ "it10_blouse": {
+  "file": "it10_blouse.webp",
+  "w": 308,
+  "h": 228
+ },
+ "it10_blouse_hang": {
+  "file": "it10_blouse_hang.webp",
+  "w": 274,
+  "h": 368
+ },
+ "it10_skirt": {
+  "file": "it10_skirt.webp",
+  "w": 308,
+  "h": 256
+ },
+ "it10_skirt_hang": {
+  "file": "it10_skirt_hang.webp",
+  "w": 357,
+  "h": 368
+ },
+ "it10_kinchaku": {
+  "file": "it10_kinchaku.webp",
+  "w": 212,
+  "h": 228
+ },
+ "it10_schoolbag": {
+  "file": "it10_schoolbag.webp",
+  "w": 285,
+  "h": 348
+ },
+ "it10_dirtytee": {
+  "file": "it10_dirtytee.webp",
+  "w": 308,
+  "h": 259
+ },
+ "it10_facetowel": {
+  "file": "it10_facetowel.webp",
+  "w": 248,
+  "h": 176
+ },
+ "it10_kakigori": {
+  "file": "it10_kakigori.webp",
+  "w": 186,
+  "h": 208
+ },
+ "it10_cottoncandy": {
+  "file": "it10_cottoncandy.webp",
+  "w": 228,
+  "h": 213
+ },
+ "it10_yoyo": {
+  "file": "it10_yoyo.webp",
+  "w": 208,
+  "h": 122
+ },
+ "it10_festphoto": {
+  "file": "it10_festphoto.webp",
+  "w": 268,
+  "h": 181
+ },
+ "sc_s10_intro": {
+  "file": "sc_s10_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s10_ending": {
+  "file": "sc_s10_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }
