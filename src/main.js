@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.23.0';
+const VERSION = '0.23.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1808,6 +1808,7 @@ const MUSIC_LIST = [
   { f: 'bgm_s6_vo', name: 'さくらの制服', sc: 'ステージ6（12歳の春）', from: 6, vo: true },
   { f: 'bgm_s7_vo', name: '放課後の音色', sc: 'ステージ7（13歳の秋）', from: 7, vo: true },
   { f: 'bgm_s8_vo', name: 'ドアの向こう', sc: 'ステージ8（14歳の冬）', from: 8, vo: true },
+  { f: 'bgm_s9_vo', name: '梅のころ', sc: 'ステージ9（15歳の早春）', from: 9, vo: true },
   { f: 'bgm_grandma', name: 'おばあちゃんの縁側', sc: 'ステージ5・9（おばあちゃんの家）', from: 5 },
   { f: 'bgm_teen', name: '放課後のまどあかり', sc: 'ステージ6〜（思春期）', from: 6 },
   { f: 'bgm_teen_vo', name: 'まどあかりの帰り道', sc: 'ステージ7〜12（中学・高校）', from: 7, vo: true },
