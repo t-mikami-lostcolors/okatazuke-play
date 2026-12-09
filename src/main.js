@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.22.0';
+const VERSION = '0.23.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1020,6 +1020,8 @@ class RoomScene extends Phaser.Scene {
   // ---------- 思い出の品 ----------
   openMemory(item) {
     Sound.play('memory_open');
+    // 前のステージで残した物によって文章を変える（textIf: { img, yes, no }）
+    if (item.textIf) item.text = Progress.kept().some((m) => m.img === item.textIf.img) ? item.textIf.yes : item.textIf.no;
     if (hasFile(item.img)) $('memIcon').innerHTML = `<img src="assets/art/${ART[item.img].file}" alt="" style="height:96px">`;
     else $('memIcon').textContent = item.e;
     $('memName').textContent = item.name;
@@ -1736,6 +1738,15 @@ const MOVIES = {
       { img: 'sc_s5_ending', cap: '11歳の夏\nおばあちゃんの家', dur: 4500, kb: 'left' },
       { items: ['it_towel', 'it3_photo', 'it4_camera'], cap: 'ずっと、大切なもの', dur: 7000 },
       { img: 'sc_era1_end', clip: 'mv_era1_end', cap: '', dur: 6500, kb: 'out' },
+    ] },
+  era2: { after: 9, name: '思春期', song: 'bgm_teen_vo', songAt: 72, title: '16歳', sub: '青春期',
+    shots: [
+      { img: 'sc_s6_ending', clip: 'mv_era2_uniform', cap: '12歳の春\nあたらしい制服', dur: 5000, kb: 'in' },
+      { img: 'sc_s7_ending', cap: '13歳の秋\nはじめての演奏会', dur: 4500, kb: 'left' },
+      { img: 'sc_s8_ending', cap: '14歳の冬\nドアの向こう', dur: 4500, kb: 'right' },
+      { img: 'sc_s9_ending', cap: '15歳の早春\nおばあちゃんの家', dur: 5000, kb: 'in' },
+      { items: ['it6_yosegaki', 'it7_flute', 'it9_omamori'], cap: 'ずっと、大切なもの', dur: 7000 },
+      { img: 'sc_era2_end', clip: 'mv_era2_end', cap: '', dur: 6500, kb: 'out' },
     ] },
 };
 const MovieUI = {

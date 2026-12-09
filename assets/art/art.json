@@ -2213,5 +2213,180 @@
   "file": "sc_s8_ending.webp",
   "w": 960,
   "h": 640
+ },
+ "room_s9": {
+  "file": "room_s9.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_box_keep": {
+  "file": "f_box_keep.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_keep_half": {
+  "file": "f_box_keep_half.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_keep_closed": {
+  "file": "f_box_keep_closed.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_give": {
+  "file": "f_box_give.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_give_half": {
+  "file": "f_box_give_half.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_give_closed": {
+  "file": "f_box_give_closed.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_dispose": {
+  "file": "f_box_dispose.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_dispose_half": {
+  "file": "f_box_dispose_half.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_box_dispose_closed": {
+  "file": "f_box_dispose_closed.webp",
+  "w": 768,
+  "h": 768
+ },
+ "it9_recipe": {
+  "file": "it9_recipe.webp",
+  "w": 268,
+  "h": 217
+ },
+ "it9_album": {
+  "file": "it9_album.webp",
+  "w": 308,
+  "h": 234
+ },
+ "it9_glasses": {
+  "file": "it9_glasses.webp",
+  "w": 228,
+  "h": 151
+ },
+ "it9_letters": {
+  "file": "it9_letters.webp",
+  "w": 248,
+  "h": 190
+ },
+ "it9_kimono": {
+  "file": "it9_kimono.webp",
+  "w": 328,
+  "h": 188
+ },
+ "it9_kyusu": {
+  "file": "it9_kyusu.webp",
+  "w": 248,
+  "h": 159
+ },
+ "it9_sewingbox": {
+  "file": "it9_sewingbox.webp",
+  "w": 288,
+  "h": 249
+ },
+ "it9_cookbook": {
+  "file": "it9_cookbook.webp",
+  "w": 288,
+  "h": 224
+ },
+ "it9_cookbook_spine": {
+  "file": "it9_cookbook_spine.webp",
+  "w": 103,
+  "h": 348
+ },
+ "it9_newspaper": {
+  "file": "it9_newspaper.webp",
+  "w": 268,
+  "h": 209
+ },
+ "it9_calendar": {
+  "file": "it9_calendar.webp",
+  "w": 248,
+  "h": 239
+ },
+ "it9_dm": {
+  "file": "it9_dm.webp",
+  "w": 228,
+  "h": 191
+ },
+ "it9_tin": {
+  "file": "it9_tin.webp",
+  "w": 248,
+  "h": 214
+ },
+ "it9_slippers": {
+  "file": "it9_slippers.webp",
+  "w": 248,
+  "h": 184
+ },
+ "it9_furoshiki": {
+  "file": "it9_furoshiki.webp",
+  "w": 248,
+  "h": 169
+ },
+ "it9_ume": {
+  "file": "it9_ume.webp",
+  "w": 115,
+  "h": 248
+ },
+ "it9_grandmaphoto": {
+  "file": "it9_grandmaphoto.webp",
+  "w": 250,
+  "h": 268
+ },
+ "it9_hojicha": {
+  "file": "it9_hojicha.webp",
+  "w": 158,
+  "h": 208
+ },
+ "it9_mikan": {
+  "file": "it9_mikan.webp",
+  "w": 228,
+  "h": 190
+ },
+ "it9_tissuebox": {
+  "file": "it9_tissuebox.webp",
+  "w": 228,
+  "h": 200
+ },
+ "it9_charger": {
+  "file": "it9_charger.webp",
+  "w": 188,
+  "h": 136
+ },
+ "it9_omamori": {
+  "file": "it9_omamori.webp",
+  "w": 248,
+  "h": 245
+ },
+ "sc_s9_intro": {
+  "file": "sc_s9_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s9_ending": {
+  "file": "sc_s9_ending.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_era2_end": {
+  "file": "sc_era2_end.webp",
+  "w": 960,
+  "h": 640
  }
 }
