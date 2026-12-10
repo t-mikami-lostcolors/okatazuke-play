@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.34.0';
+const VERSION = '0.35.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1895,6 +1895,16 @@ const MOVIES = {
       { img: 'sc_s9_ending', cap: '15歳の早春\nおばあちゃんの家', dur: 5000, kb: 'in' },
       { items: ['it6_yosegaki', 'it7_flute', 'it9_omamori'], cap: 'ずっと、大切なもの', dur: 7000 },
       { img: 'sc_era2_end', clip: 'mv_era2_end', cap: '', dur: 6500, kb: 'out' },
+    ] },
+  era3: { after: 14, name: '青春期', song: 'bgm_s12_vo', songAt: 158, title: '21歳', sub: '青年期',
+    shots: [
+      { img: 'sc_s10_ending', cap: '16歳の夏\nはじめてのギター', dur: 4500, kb: 'in' },
+      { img: 'sc_s11_ending', cap: '17歳の秋\n白紙のままで', dur: 4500, kb: 'left' },
+      { img: 'sc_s12_ending', cap: '18歳の春\nいってきます', dur: 4500, kb: 'right' },
+      { img: 'sc_s13_ending', cap: '19歳の夏\n東京の夜', dur: 4500, kb: 'in' },
+      { img: 'sc_s14_ending', cap: '20歳の冬\nとなりにいてくれた人', dur: 5000, kb: 'left' },
+      { items: ['it11_lyricnote', 'it14_rejection', 'it10_guitar'], cap: 'くやしさも、ぜんぶ', dur: 7000 },
+      { img: 'sc_era3_end', clip: 'mv_era3_end', cap: '', dur: 6500, kb: 'out' },
     ] },
 };
 const MovieUI = {

@@ -2983,5 +2983,105 @@
   "file": "it13_onepiece_hang.webp",
   "w": 241,
   "h": 408
+ },
+ "room_s14a": {
+  "file": "room_s14a.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "room_s14b": {
+  "file": "room_s14b.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_kotatsu13": {
+  "file": "f_kotatsu13.webp",
+  "w": 768,
+  "h": 768
+ },
+ "it14_rejection": {
+  "file": "it14_rejection.webp",
+  "w": 268,
+  "h": 238
+ },
+ "it14_demo": {
+  "file": "it14_demo.webp",
+  "w": 228,
+  "h": 201
+ },
+ "it14_entrypass": {
+  "file": "it14_entrypass.webp",
+  "w": 227,
+  "h": 228
+ },
+ "it14_coat": {
+  "file": "it14_coat.webp",
+  "w": 348,
+  "h": 306
+ },
+ "it14_hishoodie": {
+  "file": "it14_hishoodie.webp",
+  "w": 348,
+  "h": 315
+ },
+ "it14_knit": {
+  "file": "it14_knit.webp",
+  "w": 308,
+  "h": 249
+ },
+ "it14_pairphoto": {
+  "file": "it14_pairphoto.webp",
+  "w": 268,
+  "h": 242
+ },
+ "it14_pairmug": {
+  "file": "it14_pairmug.webp",
+  "w": 248,
+  "h": 167
+ },
+ "it14_hotpot": {
+  "file": "it14_hotpot.webp",
+  "w": 288,
+  "h": 217
+ },
+ "it14_hispick": {
+  "file": "it14_hispick.webp",
+  "w": 169,
+  "h": 188
+ },
+ "it14_beercan": {
+  "file": "it14_beercan.webp",
+  "w": 208,
+  "h": 200
+ },
+ "it14_tissue": {
+  "file": "it14_tissue.webp",
+  "w": 188,
+  "h": 146
+ },
+ "sc_s14_intro": {
+  "file": "sc_s14_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s14_ending": {
+  "file": "sc_s14_ending.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_era3_end": {
+  "file": "sc_era3_end.webp",
+  "w": 960,
+  "h": 640
+ },
+ "it14_coat_hang": {
+  "file": "it14_coat_hang.webp",
+  "w": 242,
+  "h": 428
+ },
+ "it14_hishoodie_hang": {
+  "file": "it14_hishoodie_hang.webp",
+  "w": 309,
+  "h": 428
  }
 }
