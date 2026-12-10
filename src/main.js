@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.33.2';
+const VERSION = '0.33.3';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -70,7 +70,7 @@ function artForStage(st) {
 class RoomScene extends Phaser.Scene {
   constructor() { super('room'); }
 
-  preload() {
+  preload(data = {}) {
     // 開発モードで ?stage=N を付けて開くと、そのステージからすぐ始める（テストプレイ用のリンク）
     const qs = DEV ? +(new URLSearchParams(location.search).get('stage') || 0) : 0;
     if (qs && !sessionStorage.getItem('okatazuke_play') && !sessionStorage.getItem('okatazuke_used_qs')) {
@@ -78,7 +78,9 @@ class RoomScene extends Phaser.Scene {
       sessionStorage.setItem('okatazuke_used_qs', '1'); // 同じタブで読み込み直したときに、何度も飛ばないように
     }
     // 遊ぶステージの絵だけを読む（ステージを変えるときはページを読み込み直すので、そのとき次のステージの絵を読む）
-    const st = pickStage(+(sessionStorage.getItem('okatazuke_play') || Progress.current()));
+    // 部屋を行き来したとき（作り直し）は、今遊んでいるステージの絵のまま（続きのステージで決め直さない）
+    const sd = (this.sys.settings && this.sys.settings.data) || data || {};
+    const st = pickStage(sd.stageId || +(sessionStorage.getItem('okatazuke_play') || Progress.current()));
     ARTSEL = artForStage(st);
     Object.entries(ART).forEach(([k, v]) => { if (ARTSEL.has(k)) this.load.image('art_' + k, 'assets/art/' + v.file); });
     // 読み込みのようすをはじめの画面に出す（無反応に見えないように）
