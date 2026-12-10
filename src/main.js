@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.31.0';
+const VERSION = '0.33.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -85,13 +85,22 @@ class RoomScene extends Phaser.Scene {
     this.load.on('progress', (v) => { if (!Title.isReady()) $('splashTap').textContent = `よみこみ中…　${Math.round(v * 100)}%` + (window.__wantStart ? '\nもうすぐ始まります' : ''); });
   }
 
-  create() {
+  create(data = {}) {
     this.cameras.main.setOrigin(0, 0).setZoom(DPR);
     const addText = this.add.text.bind(this.add); // 文字も高精細で
     this.add.text = (x, y, t, st = {}) => addText(x, y, t, { resolution: DPR, ...st });
     const want = +(sessionStorage.getItem('okatazuke_play') || Progress.current());
     sessionStorage.removeItem('okatazuke_play');
-    this.stage = pickStage(want);
+    // 部屋が2つ以上あるステージ（rooms）：1部屋ずつ片付ける。部屋を行き来すると、その部屋だけで作り直す（物は部屋をまたがない）
+    const full = pickStage(data.stageId || want);
+    this.full = full;
+    const qr = DEV && !data.switching ? +(new URLSearchParams(location.search).get('room') || 0) : 0;
+    this.roomIdx = full.rooms ? Math.min(full.rooms.length - 1, data.room != null ? data.room : qr) : 0;
+    this.stage = full.rooms ? { ...full, ...full.rooms[this.roomIdx] } : full;
+    if (!data.switching || !window.__roomState || window.__roomState.id !== full.id) window.__roomState = { id: full.id, rooms: {} };
+    const RS = window.__roomState.rooms;
+    (full.rooms || [full]).forEach((r, i) => { if (!RS[i]) RS[i] = { log: [], pos: {}, opened: [], before: null, remaining: (r.items || []).length }; });
+    this.rs = RS[this.roomIdx];
     lastStage = this.stage.id;
     setRoomSize(this.stage.room.w || 6, this.stage.room.d || 6);
     window.__scene = this; // 動作確認用
@@ -108,8 +117,59 @@ class RoomScene extends Phaser.Scene {
     this.scene.launch('ui'); // 画面上の表示のシーン（設定の scene 配列では最初のシーンしか自動で始まらない）
     this.setupDrag();
     $('loading').style.display = 'none';
+    if (this.refreshTabs) this.refreshTabs();
+    if (data.switching) { this.restoreRoom(); return; } // 部屋を行き来したとき：前の状態に戻して、そのまま続ける
     Title.ready(this); // タイトル画面から始める
   }
+
+  // ---------- 部屋の行き来（rooms のあるステージ） ----------
+  // その部屋でしまった物（順番）・開けた箱・床の物の位置を覚えておき、戻ってきたときに同じ形にする（早回し・音なし）
+  restoreRoom() {
+    this.restoring = true; Sound.setQuiet(true);
+    this.tweens.timeScale = 200; this.time.timeScale = 200;
+    this.rs.opened.forEach((id) => { const b = this.boxes.find((x) => x.id === id); if (b && !b.opened) this.openBox(b); });
+    this.rs.log.forEach((e) => {
+      const it = this.items[e.i];
+      if (!it || it.done) return;
+      if (e.mem) { it.done = true; it.c.setVisible(false); it.c.disableInteractive(); it.shadow.setVisible(false); this.remaining--; return; }
+      const f = this.furniture.find((x) => x.id === e.to);
+      if (!f) return;
+      it.to = e.to; if (e.spot != null) it.spot = e.spot;
+      this.place(it, f);
+    });
+    setTimeout(() => {
+      Object.entries(this.rs.pos).forEach(([i, p]) => {
+        const it = this.items[i];
+        if (it && !it.done && it.c.visible) { it.c.setPosition(p[0], p[1]); it.c.setDepth(p[1] + 1); it.tx = p[2]; it.ty = p[3]; }
+      });
+      this.tweens.timeScale = 1; this.time.timeScale = 1;
+      Sound.setQuiet(false); this.restoring = false;
+      this.updateLeft(); this.refreshTabs();
+      this.started = true;
+      if (!this.rs.before) { this.fitView(0); this.snapRoom((img) => { this.rs.before = img.src; this.startView(400); }); }
+      else this.startView(0);
+      if (this.remaining <= 0) this.say(`${this.stage.name}は、もう片付いている`);
+    }, 450);
+  }
+
+  switchRoom(j) {
+    if (!this.full.rooms || j === this.roomIdx || this.restoring) return;
+    this.items.forEach((it, i) => { if (!it.done && it.c.visible) this.rs.pos[i] = [it.c.x, it.c.y, it.tx, it.ty]; });
+    this.rs.remaining = this.remaining;
+    Sound.play('page');
+    this.scene.restart({ stageId: this.full.id, room: j, switching: true });
+  }
+
+  // 画面の上の部屋のボタン（寝室・LDK など）。今いる部屋は色を濃く、片付いた部屋は ✓
+  refreshTabs() {
+    (this.tabs || []).forEach((t, i) => {
+      if (!t.scene) return; // 作り直しの前の古いボタン
+      const r = this.full.rooms[i], rs = window.__roomState.rooms[i], n = i === this.roomIdx ? this.remaining : rs.remaining;
+      t.setText(`${r.icon || ''}${r.name}　${n > 0 ? 'のこり ' + n : '✓'}`);
+      t.setBackgroundColor(i === this.roomIdx ? '#b9906d' : '#e9dccb').setColor(i === this.roomIdx ? '#ffffff' : '#8a7462');
+    });
+  }
+
 
   // ---------- 部屋 ----------
   // 部屋の背景の絵：四隅（A奥・B右・C手前・D左、絵のピクセル位置）を床の四隅に合わせて置く
@@ -486,6 +546,7 @@ class RoomScene extends Phaser.Scene {
 
   openBox(box) {
     box.opened = true;
+    if (!this.restoring && this.rs && !this.rs.opened.includes(box.id)) this.rs.opened.push(box.id);
     box.hop.remove();
     Sound.play(box.kind === 'case' ? 'case_open' : 'box_open');
     if (hasArt(box.art + '_open')) box.img.setTexture('art_' + box.art + '_open');
@@ -841,6 +902,7 @@ class RoomScene extends Phaser.Scene {
 
   place(item, f) {
     item.done = true;
+    if (!this.restoring && this.rs) this.rs.log.push({ i: this.items.indexOf(item), to: f.id, spot: item.spot });
     if (item.line) this.sayLine(item.line);
     this.lastF = f;
     const c = item.c;
@@ -1068,6 +1130,7 @@ class RoomScene extends Phaser.Scene {
         this.say('ありがとう、またね');
       }
       Sound.play(keep ? 'keep' : 'letgo');
+      if (this.rs) this.rs.log.push({ i: this.items.indexOf(item), mem: true });
       this.countDown();
     };
     function c2(scene, c, x, y) {
@@ -1172,6 +1235,19 @@ class RoomScene extends Phaser.Scene {
     this.btnFit = ui.add.text(W / 2, 64, '⤢ 全体を見る', { ...st, fontSize: '13px', color: '#ffffff', backgroundColor: '#b9906d', padding: { x: 12, y: 7 } })
       .setOrigin(0.5).setAlpha(0).setInteractive({ useHandCursor: true });
     this.btnFit.on('pointerup', () => { if (this.btnFit.alpha > 0.5) { Sound.play('ui_tap'); this.fitView(350); } });
+    // 部屋が2つ以上あるステージ：部屋のボタン（タップでその部屋へ）
+    if (this.full && this.full.rooms) {
+      let x = 18;
+      this.tabs = this.full.rooms.map((r, i) => {
+        const t = ui.add.text(x, 48, '', { ...st, fontSize: '12px', padding: { x: 9, y: 5 } }).setInteractive({ useHandCursor: true });
+        t.on('pointerup', () => { Sound.play('ui_tap'); this.switchRoom(i); });
+        x += 150;
+        return t;
+      });
+      this.btnFit.setY(88);
+      this.refreshTabs();
+      this.tabs.forEach((t, i) => { if (i > 0) t.setX(this.tabs[i - 1].x + this.tabs[i - 1].width + 8); });
+    }
     this.updateLeft();
   }
 
@@ -1367,14 +1443,26 @@ class RoomScene extends Phaser.Scene {
   countDown() {
     this.lastAct = this.time.now;
     this.remaining--;
+    if (this.restoring) return; // 元にもどしているあいだは、キラッや「おわり」を出さない
+    if (this.rs) this.rs.remaining = this.remaining;
     this.updateLeft();
+    if (this.tabs) this.refreshTabs();
     // そのしまう先に入る物が、ぜんぶ片付いたら「キラッ」（少しあとで、しまう音と重ならないように）
     const f = this.lastF;
     if (f && !f.allDone && this.items.filter((i) => i.to === f.id).every((i) => i.done)) {
       f.allDone = true;
       this.time.delayedCall(520, () => { const t = f.top; this.sparkle(t.x, t.y - 10, true); this.sparkle(t.x - 14, t.y + 4); });
     }
-    if (this.remaining <= 0) this.time.delayedCall(900, () => this.finish());
+    if (this.remaining <= 0) {
+      // 部屋が2つ以上あるとき：ほかに片付いていない部屋があれば、そちらへ移る
+      const RS = window.__roomState && window.__roomState.rooms, nx = this.full.rooms ? this.full.rooms.findIndex((r, i) => i !== this.roomIdx && RS[i].remaining > 0) : -1;
+      if (nx >= 0) {
+        this.time.delayedCall(700, () => this.say(`${this.stage.name}が片付いた！ つぎは${this.full.rooms[nx].name}`));
+        this.time.delayedCall(2600, () => this.switchRoom(nx));
+        return;
+      }
+      this.time.delayedCall(900, () => this.finish());
+    }
   }
 
   showIntro() {
@@ -1391,7 +1479,7 @@ class RoomScene extends Phaser.Scene {
       Music.playEra(this.stage.era, this.stage.vo || null);
       Music.playAmb(this.stage.amb);
       ov.classList.remove('show');
-      this.snapRoom((img) => { this.before = img.src; this.startView(600); }); // 片付け前の写真は全体で撮ってから、遊ぶ倍率へ
+      this.snapRoom((img) => { this.before = img.src; if (this.rs) this.rs.before = img.src; this.startView(600); }); // 片付け前の写真は全体で撮ってから、遊ぶ倍率へ
       this.started = true;
       Save.set('started', true);
       this.startHint();
@@ -1420,7 +1508,7 @@ class RoomScene extends Phaser.Scene {
     Music.fadeOut(2500);
     this.left.setText('');
     this.snapRoom((img) => {
-      $('imgBefore').src = this.before || '';
+      $('imgBefore').src = (this.rs && this.rs.before) || this.before || '';
       $('imgAfter').src = img.src;
       $('endStory').textContent = this.stage.ending;
       this.sceneImg('endImg', this.stage.endingImg);

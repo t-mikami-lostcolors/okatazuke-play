@@ -97,7 +97,9 @@ const Sound = (() => {
     } catch (e) { /* 読めなければ決まった音 */ }
     return SFX_CHOICE[n];
   }
+  let quiet = false; // 部屋を行き来したときの「元にもどす」あいだは鳴らさない
   function play(n, vol = 1) {
+    if (quiet) return;
     const ch = choiceOf(n);
     if (ch && ch !== 'file' && typeof SfxSynth !== 'undefined' && SfxSynth.has(n)) {
       const c = ac(), g = c.createGain(); g.gain.value = Settings.get('seVol'); g.connect(c.destination);
@@ -109,7 +111,7 @@ const Sound = (() => {
     if (s) s();
   }
   return {
-    unlock: ac, load, play,
+    unlock: ac, load, play, setQuiet: (v) => { quiet = !!v; },
     // 以前の呼び方（互換）
     pick: () => play('pick'), place: () => play('place_wood'), wrong: () => play('wrong'),
     drop: () => play('drop_floor'), meow: () => play('meow_kitten'), done: () => play('clear'),

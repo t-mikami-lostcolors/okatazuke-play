@@ -2748,5 +2748,240 @@
   "file": "sc_s12_ending.webp",
   "w": 960,
   "h": 640
+ },
+ "room_s13a": {
+  "file": "room_s13a.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "room_s13b": {
+  "file": "room_s13b.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_bed13": {
+  "file": "f_bed13.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_desk13": {
+  "file": "f_desk13.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_colorbox": {
+  "file": "f_colorbox.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_kitchen": {
+  "file": "f_kitchen.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_fridge": {
+  "file": "f_fridge.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_cupboard": {
+  "file": "f_cupboard.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_sofa13": {
+  "file": "f_sofa13.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_lowtable13": {
+  "file": "f_lowtable13.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_tvboard13": {
+  "file": "f_tvboard13.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_catcorner": {
+  "file": "f_catcorner.webp",
+  "w": 768,
+  "h": 768
+ },
+ "it13_blanket": {
+  "file": "it13_blanket.webp",
+  "w": 328,
+  "h": 202
+ },
+ "it13_laptop": {
+  "file": "it13_laptop.webp",
+  "w": 308,
+  "h": 209
+ },
+ "it13_mic": {
+  "file": "it13_mic.webp",
+  "w": 185,
+  "h": 288
+ },
+ "it13_theorybook": {
+  "file": "it13_theorybook.webp",
+  "w": 288,
+  "h": 216
+ },
+ "it13_scorefile": {
+  "file": "it13_scorefile.webp",
+  "w": 288,
+  "h": 242
+ },
+ "it13_cafeuniform": {
+  "file": "it13_cafeuniform.webp",
+  "w": 328,
+  "h": 279
+ },
+ "it13_onepiece": {
+  "file": "it13_onepiece.webp",
+  "w": 328,
+  "h": 298
+ },
+ "it13_dirtytee": {
+  "file": "it13_dirtytee.webp",
+  "w": 308,
+  "h": 241
+ },
+ "it13_bandphoto": {
+  "file": "it13_bandphoto.webp",
+  "w": 268,
+  "h": 182
+ },
+ "it13_pan": {
+  "file": "it13_pan.webp",
+  "w": 288,
+  "h": 201
+ },
+ "it13_kettle": {
+  "file": "it13_kettle.webp",
+  "w": 220,
+  "h": 268
+ },
+ "it13_mugs": {
+  "file": "it13_mugs.webp",
+  "w": 248,
+  "h": 174
+ },
+ "it13_plates": {
+  "file": "it13_plates.webp",
+  "w": 248,
+  "h": 218
+ },
+ "it13_bowl": {
+  "file": "it13_bowl.webp",
+  "w": 228,
+  "h": 193
+ },
+ "it13_milk": {
+  "file": "it13_milk.webp",
+  "w": 175,
+  "h": 228
+ },
+ "it13_vegetables": {
+  "file": "it13_vegetables.webp",
+  "w": 288,
+  "h": 225
+ },
+ "it13_pudding": {
+  "file": "it13_pudding.webp",
+  "w": 208,
+  "h": 156
+ },
+ "it13_handout": {
+  "file": "it13_handout.webp",
+  "w": 248,
+  "h": 182
+ },
+ "it13_remote": {
+  "file": "it13_remote.webp",
+  "w": 188,
+  "h": 175
+ },
+ "it13_cushion": {
+  "file": "it13_cushion.webp",
+  "w": 268,
+  "h": 199
+ },
+ "it13_speaker": {
+  "file": "it13_speaker.webp",
+  "w": 288,
+  "h": 284
+ },
+ "it13_plant": {
+  "file": "it13_plant.webp",
+  "w": 230,
+  "h": 248
+ },
+ "it13_vinyl": {
+  "file": "it13_vinyl.webp",
+  "w": 268,
+  "h": 189
+ },
+ "it13_catfood": {
+  "file": "it13_catfood.webp",
+  "w": 202,
+  "h": 248
+ },
+ "it13_catbowl": {
+  "file": "it13_catbowl.webp",
+  "w": 208,
+  "h": 155
+ },
+ "it13_cupnoodle": {
+  "file": "it13_cupnoodle.webp",
+  "w": 173,
+  "h": 208
+ },
+ "it13_bento": {
+  "file": "it13_bento.webp",
+  "w": 248,
+  "h": 183
+ },
+ "it13_can": {
+  "file": "it13_can.webp",
+  "w": 198,
+  "h": 208
+ },
+ "it13_receipt": {
+  "file": "it13_receipt.webp",
+  "w": 188,
+  "h": 152
+ },
+ "sc_s13_intro": {
+  "file": "sc_s13_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s13_ending": {
+  "file": "sc_s13_ending.webp",
+  "w": 960,
+  "h": 640
+ },
+ "it13_theorybook_spine": {
+  "file": "it13_theorybook_spine.webp",
+  "w": 122,
+  "h": 348
+ },
+ "it13_scorefile_spine": {
+  "file": "it13_scorefile_spine.webp",
+  "w": 139,
+  "h": 348
+ },
+ "it13_cafeuniform_hang": {
+  "file": "it13_cafeuniform_hang.webp",
+  "w": 253,
+  "h": 408
+ },
+ "it13_onepiece_hang": {
+  "file": "it13_onepiece_hang.webp",
+  "w": 241,
+  "h": 408
  }
 }
