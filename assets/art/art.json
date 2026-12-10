@@ -3243,5 +3243,90 @@
   "file": "it14_knit_hang.webp",
   "w": 292,
   "h": 408
+ },
+ "room_s16a": {
+  "file": "room_s16a.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "room_s16b": {
+  "file": "room_s16b.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "it16_idcard": {
+  "file": "it16_idcard.webp",
+  "w": 248,
+  "h": 247
+ },
+ "it16_suit": {
+  "file": "it16_suit.webp",
+  "w": 328,
+  "h": 261
+ },
+ "it16_pumps": {
+  "file": "it16_pumps.webp",
+  "w": 248,
+  "h": 195
+ },
+ "it16_bizbag": {
+  "file": "it16_bizbag.webp",
+  "w": 254,
+  "h": 308
+ },
+ "it16_planner": {
+  "file": "it16_planner.webp",
+  "w": 228,
+  "h": 191
+ },
+ "it16_bizbook": {
+  "file": "it16_bizbook.webp",
+  "w": 268,
+  "h": 190
+ },
+ "it16_memo": {
+  "file": "it16_memo.webp",
+  "w": 188,
+  "h": 145
+ },
+ "it16_tourflyer": {
+  "file": "it16_tourflyer.webp",
+  "w": 268,
+  "h": 185
+ },
+ "it16_bento": {
+  "file": "it16_bento.webp",
+  "w": 248,
+  "h": 231
+ },
+ "it16_conveni": {
+  "file": "it16_conveni.webp",
+  "w": 268,
+  "h": 194
+ },
+ "it16_energycan": {
+  "file": "it16_energycan.webp",
+  "w": 172,
+  "h": 208
+ },
+ "sc_s16_intro": {
+  "file": "sc_s16_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s16_ending": {
+  "file": "sc_s16_ending.webp",
+  "w": 960,
+  "h": 640
+ },
+ "it16_suit_hang": {
+  "file": "it16_suit_hang.webp",
+  "w": 316,
+  "h": 428
+ },
+ "it16_bizbook_spine": {
+  "file": "it16_bizbook_spine.webp",
+  "w": 120,
+  "h": 348
  }
 }
