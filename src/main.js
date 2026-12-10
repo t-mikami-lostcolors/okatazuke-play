@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.33.1';
+const VERSION = '0.33.2';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -101,6 +101,7 @@ class RoomScene extends Phaser.Scene {
     const RS = window.__roomState.rooms;
     (full.rooms || [full]).forEach((r, i) => { if (!RS[i]) RS[i] = { log: [], pos: {}, opened: [], before: null, remaining: (r.items || []).length }; });
     this.rs = RS[this.roomIdx];
+    VIEW.top = full.rooms ? 112 : 54; // 部屋のボタンと「全体を見る」の下から部屋を見せる
     lastStage = this.stage.id;
     setRoomSize(this.stage.room.w || 6, this.stage.room.d || 6);
     window.__scene = this; // 動作確認用
@@ -152,6 +153,28 @@ class RoomScene extends Phaser.Scene {
     }, 450);
   }
 
+  // 部屋が2つ以上あるステージのはじめに1回だけ：上のボタンで部屋を行き来できることを説明する
+  roomTutorial() {
+    if (!this.full.rooms || this.tabs == null || Save.get('tut_rooms')) return;
+    const ui = this.scene.get('ui'), st = { fontFamily: 'sans-serif', resolution: DPR };
+    this.started = false;
+    const bg = ui.add.rectangle(0, 0, W, H, 0x3a2a1c, 0.55).setOrigin(0, 0).setDepth(100).setInteractive();
+    const tabs = this.tabs.map((t) => { const d = t.depth; t.setDepth(101); return [t, d]; });
+    const arrow = ui.add.text(this.tabs[0].x + 40, 80, '▲', { ...st, fontSize: '22px', color: '#fff6e8' }).setOrigin(0.5, 0).setDepth(101);
+    const box = ui.add.text(W / 2, 128, 'ここから、部屋が2つになりました\n\n上のボタンで、' + this.full.rooms.map((r) => r.name).join('と') + 'を\nいつでも行き来できます\n\n物は、その部屋の中で片付けます\n（ほかの部屋へは持っていけません）\n\nタップしてはじめる',
+      { ...st, fontSize: '14px', color: '#5a4636', align: 'center', lineSpacing: 4, backgroundColor: '#fffaf2', padding: { x: 18, y: 16 } }).setOrigin(0.5, 0).setDepth(101);
+    const pulse = this.tweens.add({ targets: this.tabs, scale: 1.08, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: arrow, y: 88, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    bg.on('pointerup', () => {
+      Sound.play('ui_tap');
+      pulse.stop(); this.tabs.forEach((t) => t.setScale(1));
+      tabs.forEach(([t, d]) => t.setDepth(d));
+      [bg, arrow, box].forEach((o) => o.destroy());
+      Save.set('tut_rooms', true);
+      this.started = true;
+    });
+  }
+
   switchRoom(j) {
     if (!this.full.rooms || j === this.roomIdx || this.restoring) return;
     this.items.forEach((it, i) => { if (!it.done && it.c.visible) this.rs.pos[i] = [it.c.x, it.c.y, it.tx, it.ty]; });
@@ -165,7 +188,7 @@ class RoomScene extends Phaser.Scene {
     (this.tabs || []).forEach((t, i) => {
       if (!t.scene) return; // 作り直しの前の古いボタン
       const r = this.full.rooms[i], rs = window.__roomState.rooms[i], n = i === this.roomIdx ? this.remaining : rs.remaining;
-      t.setText(`${r.icon || ''}${r.name}　${n > 0 ? 'のこり ' + n : '✓'}`);
+      t.setText(`${r.name}　${n > 0 ? 'のこり ' + n : '✓'}`);
       t.setBackgroundColor(i === this.roomIdx ? '#b9906d' : '#e9dccb').setColor(i === this.roomIdx ? '#ffffff' : '#8a7462');
     });
   }
@@ -1239,12 +1262,12 @@ class RoomScene extends Phaser.Scene {
     if (this.full && this.full.rooms) {
       let x = 18;
       this.tabs = this.full.rooms.map((r, i) => {
-        const t = ui.add.text(x, 48, '', { ...st, fontSize: '12px', padding: { x: 9, y: 5 } }).setInteractive({ useHandCursor: true });
+        const t = ui.add.text(x, 48, '', { ...st, fontSize: '13px', padding: { x: 10, y: 6 } }).setInteractive({ useHandCursor: true });
         t.on('pointerup', () => { Sound.play('ui_tap'); this.switchRoom(i); });
         x += 150;
         return t;
       });
-      this.btnFit.setY(88);
+      this.btnFit.setY(98);
       this.refreshTabs();
       this.tabs.forEach((t, i) => { if (i > 0) t.setX(this.tabs[i - 1].x + this.tabs[i - 1].width + 8); });
     }
@@ -1479,7 +1502,7 @@ class RoomScene extends Phaser.Scene {
       Music.playEra(this.stage.era, this.stage.vo || null);
       Music.playAmb(this.stage.amb);
       ov.classList.remove('show');
-      this.snapRoom((img) => { this.before = img.src; if (this.rs) this.rs.before = img.src; this.startView(600); }); // 片付け前の写真は全体で撮ってから、遊ぶ倍率へ
+      this.snapRoom((img) => { this.before = img.src; if (this.rs) this.rs.before = img.src; this.startView(600); setTimeout(() => this.roomTutorial(), 700); }); // 片付け前の写真は全体で撮ってから、遊ぶ倍率へ
       this.started = true;
       Save.set('started', true);
       this.startHint();
