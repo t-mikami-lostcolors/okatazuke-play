@@ -1247,7 +1247,7 @@ const STAGES = [
             uv: [[0.38, 0.20], [0.60, 0.27], [0.38, 0.36], [0.60, 0.43]],
             slots: [[0.3, 4.5, 80], [0.3, 4.9, 80], [0.3, 4.5, 60], [0.3, 4.9, 60]] },
           { id: 'tvboard', name: 'テレビ台', art: 'f_tvboard13', x: 4.6, y: 0, w: 2.2, d: 0.6, h: 30, color: 0xffffff, mode: 'on', placeScale: 0.55,
-            uv: [[0.62, 0.36], [0.76, 0.42], [0.88, 0.47]],
+            uv: [[0.62, 0.51], [0.76, 0.55], [0.88, 0.59]],
             slots: [[5.8, 0.3, 30], [6.2, 0.3, 30], [6.6, 0.3, 30]] },
           { id: 'table', name: 'ローテーブル', kind: 'table', art: 'f_lowtable13', x: 4.4, y: 2.4, w: 1.3, d: 1.3, h: 26, color: 0xd8b888, mode: 'on', placeScale: 0.55,
             uv: [[0.35, 0.28], [0.55, 0.24], [0.62, 0.36], [0.42, 0.40]],
@@ -1307,7 +1307,7 @@ const STAGES = [
             uvSpine: [[0.22, 0.30], [0.30, 0.335], [0.38, 0.37], [0.46, 0.405]],
             slots: [[0.4, 0.7, 60], [0.4, 1.1, 60], [0.4, 0.7, 30], [0.4, 1.1, 30]] },
           { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 3.0, w: 0.85, d: 2.15, h: 110, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
-            hang: [[0.351, 0.178], [0.500, 0.217], [0.638, 0.237]],
+            hang: [[0.340, 0.176], [0.440, 0.196], [0.540, 0.217], [0.640, 0.237]],
             uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
             slots: [[0.4, 3.4, 34], [0.4, 3.7, 34], [0.4, 4.0, 34]] },
           { id: 'gstand', name: 'ギタースタンド', art: 'f_guitarstand', artScale: 1.1, x: 1.2, y: 6.6, w: 0.7, d: 0.6, h: 40, color: 0x222222, mode: 'on', placeScale: 1.05,
@@ -1350,7 +1350,7 @@ const STAGES = [
           // ギタースタンド（2）
           { e: '🎸', img: 'it10_guitar', to: 'gstand', spot: 0, size: 56 }, { e: '🎸', img: 'it10_gigbag', to: 'gstand', spot: 1, size: 48 },
           // ベッド（2）
-          { e: '🧶', img: 'it14_knit', to: 'bed', size: 40 }, { e: '🛋️', img: 'it7_cushion', to: 'bed', size: 40 },
+          { e: '🧶', img: 'it14_knit', to: 'hanger', hang: true, size: 46 }, { e: '🛋️', img: 'it7_cushion', to: 'bed', size: 40 },
           // キャットタワー（3）・洗濯かご（3）・ごみ箱（2）
           { e: '🧣', img: 'it_towel', to: 'tower', size: 38, unique: 'towel' }, { e: '🐭', img: 'it4_mousetoy', to: 'tower', size: 30 }, { e: '🔔', img: 'it4_collar', to: 'tower', size: 30 },
           { e: '👕', img: 'it13_dirtytee', to: 'basket', size: 40 }, { e: '🧦', img: 'it4_dirtysocks', to: 'basket', size: 30 }, { e: '🟨', img: 'it10_facetowel', to: 'basket', size: 34 },
@@ -1375,7 +1375,7 @@ const STAGES = [
             uv: [[0.38, 0.20], [0.60, 0.27], [0.38, 0.36], [0.60, 0.43]],
             slots: [[0.3, 4.5, 80], [0.3, 4.9, 80], [0.3, 4.5, 60], [0.3, 4.9, 60]] },
           { id: 'tvboard', name: 'テレビ台', art: 'f_tvboard13', x: 4.6, y: 0, w: 2.2, d: 0.6, h: 30, color: 0xffffff, mode: 'on', placeScale: 0.55,
-            uv: [[0.62, 0.36], [0.76, 0.42], [0.88, 0.47]],
+            uv: [[0.62, 0.51], [0.76, 0.55], [0.88, 0.59]],
             slots: [[5.8, 0.3, 30], [6.2, 0.3, 30], [6.6, 0.3, 30]] },
           { id: 'table', name: 'こたつ', kind: 'table', catRest: true, art: 'f_kotatsu13', x: 5.0, y: 2.1, w: 1.4, d: 1.4, h: 30, color: 0xd8b888, mode: 'on', placeScale: 0.55,
             uv: [[0.35, 0.28], [0.55, 0.24], [0.62, 0.36], [0.42, 0.40]],
@@ -1431,7 +1431,7 @@ const STAGES = [
             uvSpine: [[0.22, 0.30], [0.30, 0.335], [0.38, 0.37], [0.46, 0.405]],
             slots: [[0.4, 0.7, 60], [0.4, 1.1, 60], [0.4, 0.7, 30], [0.4, 1.1, 30]] },
           { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 2.6, w: 0.85, d: 2.15, h: 110, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
-            hang: [[0.351, 0.178], [0.500, 0.217], [0.638, 0.237]],
+            hang: [[0.340, 0.176], [0.440, 0.196], [0.540, 0.217], [0.640, 0.237]],
             uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
             slots: [[0.4, 3.0, 34], [0.4, 3.3, 34], [0.4, 3.6, 34]] },
           // クローゼット：思い出の箱（音楽の物）と不合格通知をしまいこむ
@@ -1468,7 +1468,7 @@ const STAGES = [
           { e: '🧥', img: 'it15_cardigan', to: 'hanger', hang: true, size: 46, box: 'mybox' }, { e: '👔', img: 'it15_hisshirt', to: 'hanger', hang: true, size: 50, lover: true, box: 'hisbox' },
           { e: '🧥', img: 'it14_coat', to: 'hanger', hang: true, size: 50 },
           // ベッド（2）：彼の枕
-          { e: '🛏️', img: 'it15_pairpillow', to: 'bed', size: 40, lover: true, box: 'hisbox' }, { e: '🧶', img: 'it14_knit', to: 'bed', size: 40 },
+          { e: '🛏️', img: 'it15_pairpillow', to: 'bed', size: 40, lover: true, box: 'hisbox' }, { e: '🧶', img: 'it14_knit', to: 'hanger', hang: true, size: 46 },
           // 机（4）
           { e: '💻', img: 'it13_laptop', to: 'desk', size: 34 }, { e: '🖼️', img: 'it14_pairphoto', to: 'desk', size: 32, lover: true },
           { e: '🧿', img: 'it9_omamori', to: 'desk', size: 26, unique: 'omamori' }, { e: '📷', img: 'it4_camera', to: 'desk', size: 32, unique: 'camera', box: 'mybox' },
@@ -1504,7 +1504,7 @@ const STAGES = [
           { id: 'dining', name: 'ダイニングテーブル', kind: 'table', art: 'f_dining15', x: 1.6, y: 3.4, w: 1.4, d: 1.2, h: 46, color: 0xd8b888, mode: 'on', placeScale: 0.55,
             uv: [[0.45, 0.30], [0.62, 0.36]], slots: [[2.0, 3.8, 46], [2.5, 3.8, 46]] },
           { id: 'tvboard', name: 'テレビ台', art: 'f_tvboard15', x: 4.3, y: 0, w: 2.8, d: 0.6, h: 30, color: 0xd8b888, mode: 'on', placeScale: 0.55,
-            uv: [[0.55, 0.36], [0.70, 0.42], [0.84, 0.48], [0.40, 0.52]],
+            uv: [[0.55, 0.49], [0.70, 0.54], [0.84, 0.59], [0.40, 0.52]],
             slots: [[5.8, 0.3, 30], [6.2, 0.3, 30], [6.6, 0.3, 30], [5.0, 0.4, 10]] },
           { id: 'table', name: 'ローテーブル', kind: 'table', art: 'f_lowtable13', artScale: 0.8, x: 5.2, y: 2.3, w: 1.1, d: 1.1, h: 22, color: 0xd8b888, mode: 'on', placeScale: 0.55,
             uv: [[0.40, 0.35], [0.60, 0.40]], slots: [[5.5, 2.6, 22], [5.9, 2.7, 22]] },
