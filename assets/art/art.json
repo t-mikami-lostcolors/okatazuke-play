@@ -3088,5 +3088,155 @@
   "file": "f_sofa14b.webp",
   "w": 688,
   "h": 597
+ },
+ "room_s15a": {
+  "file": "room_s15a.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "room_s15b": {
+  "file": "room_s15b.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_bed15": {
+  "file": "f_bed15.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_closet15": {
+  "file": "f_closet15.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_gstand15": {
+  "file": "f_gstand15.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_dresser15": {
+  "file": "f_dresser15.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_dining15": {
+  "file": "f_dining15.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_tvboard15": {
+  "file": "f_tvboard15.webp",
+  "w": 768,
+  "h": 768
+ },
+ "it15_key": {
+  "file": "it15_key.webp",
+  "w": 248,
+  "h": 241
+ },
+ "it15_bass": {
+  "file": "it15_bass.webp",
+  "w": 448,
+  "h": 353
+ },
+ "it15_game": {
+  "file": "it15_game.webp",
+  "w": 288,
+  "h": 244
+ },
+ "it15_hisshirt": {
+  "file": "it15_hisshirt.webp",
+  "w": 328,
+  "h": 281
+ },
+ "it15_pairbowl": {
+  "file": "it15_pairbowl.webp",
+  "w": 248,
+  "h": 216
+ },
+ "it15_pairpillow": {
+  "file": "it15_pairpillow.webp",
+  "w": 288,
+  "h": 199
+ },
+ "it15_manga": {
+  "file": "it15_manga.webp",
+  "w": 268,
+  "h": 253
+ },
+ "it15_jobguide": {
+  "file": "it15_jobguide.webp",
+  "w": 288,
+  "h": 228
+ },
+ "it15_cardigan": {
+  "file": "it15_cardigan.webp",
+  "w": 308,
+  "h": 235
+ },
+ "it15_soba": {
+  "file": "it15_soba.webp",
+  "w": 228,
+  "h": 164
+ },
+ "it15_cuttingboard": {
+  "file": "it15_cuttingboard.webp",
+  "w": 288,
+  "h": 207
+ },
+ "it15_pizzabox": {
+  "file": "it15_pizzabox.webp",
+  "w": 288,
+  "h": 281
+ },
+ "it15_tape": {
+  "file": "it15_tape.webp",
+  "w": 208,
+  "h": 172
+ },
+ "it15_bubblewrap": {
+  "file": "it15_bubblewrap.webp",
+  "w": 248,
+  "h": 166
+ },
+ "it15_cushion": {
+  "file": "it15_cushion.webp",
+  "w": 308,
+  "h": 228
+ },
+ "it15_photo": {
+  "file": "it15_photo.webp",
+  "w": 210,
+  "h": 248
+ },
+ "sc_s15_intro": {
+  "file": "sc_s15_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s15_ending": {
+  "file": "sc_s15_ending.webp",
+  "w": 960,
+  "h": 640
+ },
+ "it15_hisshirt_hang": {
+  "file": "it15_hisshirt_hang.webp",
+  "w": 291,
+  "h": 428
+ },
+ "it15_manga_spine": {
+  "file": "it15_manga_spine.webp",
+  "w": 116,
+  "h": 348
+ },
+ "it15_jobguide_spine": {
+  "file": "it15_jobguide_spine.webp",
+  "w": 178,
+  "h": 348
+ },
+ "it15_cardigan_hang": {
+  "file": "it15_cardigan_hang.webp",
+  "w": 297,
+  "h": 408
  }
 }
