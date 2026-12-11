@@ -3378,5 +3378,60 @@
   "file": "sc_s17_ending.webp",
   "w": 960,
   "h": 640
+ },
+ "room_s18a": {
+  "file": "room_s18a.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "room_s18b": {
+  "file": "room_s18b.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "f_packbox": {
+  "file": "f_packbox.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_trashbag": {
+  "file": "f_trashbag.webp",
+  "w": 768,
+  "h": 768
+ },
+ "it18_albumcd": {
+  "file": "it18_albumcd.webp",
+  "w": 268,
+  "h": 226
+ },
+ "it18_jacket": {
+  "file": "it18_jacket.webp",
+  "w": 512,
+  "h": 341
+ },
+ "sc_s18_intro": {
+  "file": "sc_s18_intro.webp",
+  "w": 960,
+  "h": 640
+ },
+ "sc_s18_ending": {
+  "file": "sc_s18_ending.webp",
+  "w": 960,
+  "h": 640
+ },
+ "f_packbox_half": {
+  "file": "f_packbox_half.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_packbox_full": {
+  "file": "f_packbox_full.webp",
+  "w": 768,
+  "h": 768
+ },
+ "f_packbox_closed": {
+  "file": "f_packbox_closed.webp",
+  "w": 768,
+  "h": 768
  }
 }

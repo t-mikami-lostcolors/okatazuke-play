@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.42.0';
+const VERSION = '0.43.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1327,6 +1327,12 @@ class RoomScene extends Phaser.Scene {
     // 収納先の名前：パソコンはカーソルを合わせているあいだ、スマホはタップしたときに少しのあいだ出す
     this.furnTag = this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '13px', color: '#5a4636', backgroundColor: 'rgba(255,250,242,0.92)',
       padding: { x: 8, y: 4 }, resolution: DPR * 2 }).setOrigin(0.5, 1).setAlpha(0).setDepth(9500);
+    // 段ボールの札（f.tag）：いつも出しておく小さな名札（ステージ18の荷造り）
+    for (const f of this.furniture) {
+      if (!f.tag) continue;
+      f.tagT = this.add.text(f.top.x, f.top.y - 4, f.tag, { fontFamily: 'sans-serif', fontSize: '11px', color: '#6b4a2e', backgroundColor: 'rgba(255,246,228,0.9)',
+        padding: { x: 5, y: 2 }, resolution: DPR * 2 }).setOrigin(0.5, 1).setDepth(9400);
+    }
     this.input.on('pointermove', (p) => {
       if (p.isDown || this.dragging || p.wasTouch || !this.started) return;
       const w = this.wp(p);
