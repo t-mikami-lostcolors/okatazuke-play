@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.40.0';
+const VERSION = '0.41.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -929,6 +929,8 @@ class RoomScene extends Phaser.Scene {
     item.done = true;
     if (!this.restoring && this.rs) this.rs.log.push({ i: this.items.indexOf(item), to: f.id, spot: item.spot });
     if (item.line) this.sayLine(item.line);
+    // どこに置いたかを覚えておく（endingIf でエンディングの文を変える）
+    if (item.flag && window.__roomState) (window.__roomState.flags = window.__roomState.flags || {})[item.flag] = f.id;
     this.lastF = f;
     const c = item.c;
     c.disableInteractive();
@@ -1535,7 +1537,9 @@ class RoomScene extends Phaser.Scene {
     this.snapRoom((img) => {
       $('imgBefore').src = (this.rs && this.rs.before) || this.before || '';
       $('imgAfter').src = img.src;
-      $('endStory').textContent = this.stage.ending;
+      // endingIf: { flag, to, yes, no }：その物を to に置いたら yes、ちがえば no をエンディングの文に足す
+      const ei = this.full.endingIf, fl = (window.__roomState && window.__roomState.flags) || {};
+      $('endStory').textContent = this.stage.ending + (ei ? '\n\n' + (fl[ei.flag] === ei.to ? ei.yes : ei.no) : '');
       this.sceneImg('endImg', this.stage.endingImg);
       const next = Progress.clear(this.stage.id, img);
       // 次のステージがまだ無くても、期の節目のムービーがまだなら「ムービーを見る」を出す

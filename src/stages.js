@@ -1672,6 +1672,138 @@ const STAGES = [
       },
     ],
   },
+  {
+    id: 17,
+    chapter: 'ステージ 17',
+    title: '23歳の冬　ひとりの部屋',
+    intro: '彼が、出ていった。\n\nケンカをしたわけじゃない。\nただ、すこしずつ\nすれちがっていった。\n\nスタンドの片がわが、\nぽっかりあいている。',
+    ending: '思い出の箱を、あけた。\n\n弦を張りかえて、\nひさしぶりにギターを鳴らした。\nへたくそで、少しだけ泣けた。\n\nでも、また歌いたいと思えた。',
+    // ふたりの写真を、ごみ箱かクローゼットか。選んだほうでエンディングの一言が変わる
+    endingIf: { flag: 'pairphoto', to: 'closet', yes: '写真は、箱の中にしまった。\nいつか、笑って見られる日まで。', no: '写真は、捨てた。\nありがとう、と小さく言って。' },
+    era: 'adult', vo: 's17', amb: 'amb_winter', cat: 'mike_adult',
+    introImg: 'sc_s17_intro', endingImg: 'sc_s17_ending',
+    // ステージ15と同じ部屋の冬。彼が出ていったあと。恋人の物はぜんぶごみ箱へ（写真だけはクローゼットでも正解）
+    rooms: [
+      { name: '寝室', icon: '🛏 ',
+        room: { w: 8, d: 8, floor: 0xc99a62, floorLine: 0xb4844e, wallL: 0xeee6dc, wallR: 0xf2ebe2, trim: 0xffffff,
+          bg: { key: 'room_s17a', A: [765, 400], B: [1316, 621], C: [771, 845], D: [220, 624], top: 54,
+            floor: [[765, 402], [1354, 643], [768, 911], [183, 643]] },
+          windows: [{ x0: 2.0, x1: 3.7, view: 'winter' }], rugs: [] },
+        catStart: [6.6, 4.2],
+        furniture: [
+          { id: 'cbox', name: 'カラーボックス', art: 'f_colorbox', flip: true, x: 0, y: 0.4, w: 0.6, d: 1.4, h: 90, color: 0xffffff, mode: 'books', open: true, placeScale: 0.5,
+            uv: [[0.30, 0.30], [0.50, 0.38], [0.30, 0.58], [0.50, 0.66]],
+            uvSpine: [[0.22, 0.30], [0.30, 0.335], [0.38, 0.37], [0.46, 0.405]],
+            slots: [[0.4, 0.7, 60], [0.4, 1.1, 60], [0.4, 0.7, 30], [0.4, 1.1, 30]] },
+          { id: 'hanger', name: 'ハンガーラック', kind: 'hanger', art: 'f_hanger', flip: true, x: 0.05, y: 2.6, w: 0.85, d: 2.15, h: 110, color: 0xd2b48c, mode: 'on', placeScale: 0.62,
+            hang: [[0.340, 0.176], [0.440, 0.196], [0.540, 0.217], [0.640, 0.237]],
+            uv: [[0.30, 0.62], [0.53, 0.67], [0.42, 0.64]],
+            slots: [[0.4, 3.0, 34], [0.4, 3.3, 34], [0.4, 3.6, 34]] },
+          // クローゼット：思い出の箱（音楽の物）と不合格通知をしまいこむ
+          { id: 'closet', name: 'クローゼット', art: 'f_closet15', flip: true, x: 0, y: 5.3, w: 0.8, d: 1.8, h: 120, color: 0xffffff, mode: 'inside' },
+          { id: 'gstand', name: 'ギターとベースのスタンド', art: 'f_gstand15', artScale: 1.1, x: 2.2, y: 6.8, w: 1.1, d: 0.6, h: 40, color: 0x222222, mode: 'on', placeScale: 1.05,
+            uv: [[0.30, 0.75], [0.70, 0.75]], slots: [[2.4, 7.0, 20], [2.9, 7.0, 20]] },
+          { id: 'desk', name: '机', kind: 'desk', art: 'f_desk13', x: 1.6, y: 0, w: 2.0, d: 0.8, h: 46, color: 0xffffff, mode: 'on', placeScale: 0.6,
+            uv: [[0.25, 0.30], [0.40, 0.34], [0.55, 0.38], [0.45, 0.27], [0.62, 0.31]],
+            slots: [[2.0, 0.4, 46], [2.5, 0.4, 46], [3.0, 0.4, 46], [2.3, 0.6, 46], [2.8, 0.6, 46]] },
+          { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.3, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
+            slots: [[6.55, 0.22, 91], [7.0, 0.22, 91], [7.45, 0.22, 91]] },
+          { id: 'bed', name: 'ダブルベッド', soft: true, art: 'f_bed15', x: 5.6, y: 0, w: 2.4, d: 3.2, h: 24, color: 0xffffff, mode: 'on',
+            uv: [[0.58, 0.44], [0.70, 0.48], [0.55, 0.30], [0.70, 0.36]],
+            slots: [[6.6, 0.6, 30], [7.3, 0.6, 30], [6.5, 1.5, 28], [7.3, 1.6, 28]] },
+          { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 3.9, y: 1.6, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
+          { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.9, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
+          { id: 'tower', name: 'キャットタワー', kind: 'cattower', catRest: true, art: 'f_cattower', artScale: 1.45, x: 6.9, y: 6.7, w: 1.0, d: 1.0, h: 110, color: 0xe8d8b8, mode: 'on', placeScale: 0.55,
+            uv: [[0.633, 0.125], [0.339, 0.389], [0.296, 0.822]],
+            slots: [[7.4, 7.2, 100], [7.2, 7.0, 60], [7.4, 7.3, 10]] },
+        ],
+        boxes: [],
+        decor: [],
+        items: [
+          // クローゼット（4）
+          { e: '📦', img: 'f_memorybox_closed', to: 'closet', size: 48, unique: 'musicbox', name: '思い出の箱（音楽の物）' },
+          { e: '✉️', img: 'it14_rejection', to: 'closet', size: 30, unique: 'rejection', name: 'オーディションの不合格通知' },
+          { e: '👠', img: 'it16_pumps', to: 'closet', size: 32 }, { e: '👜', img: 'it16_bizbag', to: 'closet', size: 40 },
+          // スタンド（1）：ベースの側はあいたまま
+          { e: '🎸', img: 'it10_guitar', to: 'gstand', spot: 0, size: 56 },
+          // ハンガー（4）
+          { e: '🧥', img: 'it16_suit', to: 'hanger', hang: true, size: 50 }, { e: '🧶', img: 'it14_knit', to: 'hanger', hang: true, size: 46 },
+          { e: '🧣', img: 'it17_scarf', to: 'hanger', hang: true, size: 46 }, { e: '🧥', img: 'it14_coat', to: 'hanger', hang: true, size: 50 },
+          // 机（6）：置き手紙・新しい弦。ふたりの写真は、ごみ箱かクローゼットか選べる
+          { e: '📓', img: 'it11_lyricnote', to: 'desk', size: 30, unique: 'lyrics' }, { e: '🎼', img: 'it17_strings', to: 'desk', size: 28 },
+          { e: '📄', img: 'it17_note', to: 'desk', size: 28, name: '彼の置き手紙' }, { e: '📒', img: 'it16_planner', to: 'desk', size: 28 },
+          { e: '🧿', img: 'it9_omamori', to: 'desk', size: 26, unique: 'omamori' }, { e: '📷', img: 'it4_camera', to: 'desk', size: 32, unique: 'camera' },
+          { e: '🖼️', img: 'it14_pairphoto', to: 'trash', alt: ['closet'], flag: 'pairphoto', size: 32, lover: true, line: '……どうしよう。' },
+          // カラーボックス（2）
+          { e: '📗', img: 'it16_bizbook', to: 'cbox', book: 'spine', color: 0x8a8f96 }, { e: '📕', img: 'it13_theorybook', to: 'cbox', book: 'spine', color: 0x5a3a7a },
+          // 壁の棚（3）
+          { e: '💌', img: 'it6_yosegaki', to: 'wallshelf', size: 32, unique: 'yosegaki' }, { e: '🎶', img: 'it7_flute', to: 'wallshelf', size: 40, unique: 'flute' },
+          { e: '💿', img: 'it8_cd', to: 'wallshelf', size: 30 },
+          // キャットタワー（3）・洗濯かご（2）
+          { e: '🧣', img: 'it_towel', to: 'tower', size: 38, unique: 'towel' }, { e: '🐭', img: 'it4_mousetoy', to: 'tower', size: 30 }, { e: '🔔', img: 'it4_collar', to: 'tower', size: 30 },
+          { e: '👕', img: 'it13_dirtytee', to: 'basket', size: 40 }, { e: '🧦', img: 'it4_dirtysocks', to: 'basket', size: 30 },
+          // ごみ箱（5）：彼の物
+          { e: '👔', img: 'it15_hisshirt', to: 'trash', size: 40, lover: true }, { e: '👕', img: 'it15_hissweat', to: 'trash', size: 40, lover: true },
+          { e: '📚', img: 'it15_manga', to: 'trash', size: 34, lover: true }, { e: '🤧', img: 'it14_tissue', to: 'trash', size: 26 },
+          // 思い出の品：返してくれた合鍵
+          { e: '🔑', img: 'it15_key', memory: true, unique: 'key', name: '返してくれた合鍵',
+            text: '置き手紙の上に、合鍵がひとつ。\n\nミケのキーホルダーは、\nつけたままだった。\n\n「ありがとう。がんばれ」\nそれだけ、書いてあった。' },
+        ],
+      },
+      { name: 'LDK', icon: '🍳 ',
+        room: { w: 8, d: 8, floor: 0xc99a62, floorLine: 0xb4844e, wallL: 0xeee6dc, wallR: 0xf2ebe2, trim: 0xffffff,
+          bg: { key: 'room_s17b', A: [765, 400], B: [1316, 621], C: [771, 845], D: [220, 624], top: 54,
+            floor: [[765, 402], [1354, 643], [768, 911], [183, 643]] },
+          windows: [{ x0: 2.0, x1: 3.7, view: 'winter' }], rugs: [] },
+        catStart: [3.0, 3.0],
+        furniture: [
+          { id: 'kitchen', name: 'キッチン', art: 'f_kitchen', flip: true, x: 0, y: 0.4, w: 0.9, d: 2.4, h: 60, color: 0xffffff, mode: 'on', placeScale: 0.55,
+            uv: [[0.30, 0.25], [0.62, 0.40], [0.45, 0.32]],
+            slots: [[0.4, 0.9, 60], [0.4, 1.8, 60], [0.4, 1.3, 60]] },
+          { id: 'fridge', name: '冷蔵庫', art: 'f_fridge', flip: true, x: 0, y: 3.0, w: 0.8, d: 0.9, h: 90, color: 0xffffff, mode: 'inside' },
+          { id: 'cupboard', name: '食器棚', art: 'f_cupboard', flip: true, x: 0, y: 4.2, w: 0.6, d: 1.2, h: 100, color: 0xd8b888, mode: 'on', placeScale: 0.5,
+            uv: [[0.38, 0.20], [0.60, 0.27], [0.38, 0.36], [0.60, 0.43]],
+            slots: [[0.3, 4.5, 80], [0.3, 4.9, 80], [0.3, 4.5, 60], [0.3, 4.9, 60]] },
+          { id: 'dining', name: 'ダイニングテーブル', kind: 'table', art: 'f_dining15', x: 1.6, y: 3.4, w: 1.4, d: 1.2, h: 46, color: 0xd8b888, mode: 'on', placeScale: 0.55,
+            uv: [[0.45, 0.30], [0.62, 0.36]], slots: [[2.0, 3.8, 46], [2.5, 3.8, 46]] },
+          { id: 'tvboard', name: 'テレビ台', art: 'f_tvboard15', x: 4.3, y: 0, w: 2.8, d: 0.6, h: 30, color: 0xd8b888, mode: 'on', placeScale: 0.55,
+            uv: [[0.55, 0.49], [0.70, 0.54], [0.84, 0.59], [0.40, 0.52]],
+            slots: [[5.8, 0.3, 30], [6.2, 0.3, 30], [6.6, 0.3, 30], [5.0, 0.4, 10]] },
+          { id: 'table', name: 'ローテーブル', kind: 'table', art: 'f_lowtable13', artScale: 0.8, x: 5.2, y: 2.3, w: 1.1, d: 1.1, h: 22, color: 0xd8b888, mode: 'on', placeScale: 0.55,
+            uv: [[0.40, 0.35], [0.60, 0.40]], slots: [[5.5, 2.6, 22], [5.9, 2.7, 22]] },
+          { id: 'sofa', name: 'ソファ', kind: 'sofa', soft: true, catRest: true, art: 'f_sofa14b', artScale: 1.05, x: 4.8, y: 4.15, w: 2.0, d: 0.9, h: 40, color: 0xe8c040, mode: 'on', placeScale: 0.55,
+            uv: [[0.42, 0.22], [0.62, 0.32]], slots: [[5.5, 4.35, 40], [6.1, 4.35, 40]] },
+          { id: 'catcorner', name: 'ミケのごはんコーナー', art: 'f_catcorner', x: 2.2, y: 6.6, w: 1.0, d: 0.7, h: 4, color: 0xf2c4c4, mode: 'on', placeScale: 0.6,
+            uv: [[0.35, 0.45], [0.65, 0.50]], slots: [[2.5, 6.9, 4], [2.9, 6.9, 4]] },
+          { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 1.4, y: 0.3, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
+        ],
+        boxes: [],
+        decor: [],
+        items: [
+          // キッチン（3）
+          { e: '🍱', img: 'it16_bento', to: 'kitchen', size: 32 }, { e: '🫖', img: 'it13_kettle', to: 'kitchen', size: 32 }, { e: '🔪', img: 'it15_cuttingboard', to: 'kitchen', size: 36 },
+          // 食器棚（2）
+          { e: '🍽️', img: 'it13_plates', to: 'cupboard', size: 32 }, { e: '🍵', img: 'it5_yunomi', to: 'cupboard', size: 26, name: 'おばあちゃんの湯のみ' },
+          // 冷蔵庫（2）
+          { e: '🥛', img: 'it13_milk', to: 'fridge', size: 30 }, { e: '🍮', img: 'it13_pudding', to: 'fridge', size: 30 },
+          // ダイニングテーブル（1）
+          { e: '🪴', img: 'it13_plant', to: 'dining', size: 32 },
+          // テレビ台（2）
+          { e: '🔊', img: 'it13_speaker', to: 'tvboard', size: 34 }, { e: '🖼️', img: 'it15_photo', to: 'tvboard', size: 30 },
+          // ローテーブル（1）・ソファ（2）
+          { e: '📟', img: 'it13_remote', to: 'table', size: 26 },
+          { e: '🧶', img: 'it15_cushion', to: 'sofa', size: 38, name: 'ブランケット' }, { e: '🛋️', img: 'it13_cushion', to: 'sofa', size: 36 },
+          // ミケのごはんコーナー（2）
+          { e: '🐟', img: 'it13_catfood', to: 'catcorner', size: 32 }, { e: '🥣', img: 'it13_catbowl', to: 'catcorner', size: 28 },
+          // ごみ箱（8）：おそろいの物・彼の物ぜんぶ
+          { e: '🍚', img: 'it15_pairbowl', to: 'trash', size: 32, lover: true }, { e: '☕', img: 'it14_pairmug', to: 'trash', size: 30, lover: true },
+          { e: '🎮', img: 'it15_game', to: 'trash', size: 36, lover: true }, { e: '📄', img: 'it16_tourflyer', to: 'trash', size: 30, lover: true },
+          { e: '🎸', img: 'it14_hispick', to: 'trash', size: 24, lover: true },
+          { e: '🍨', img: 'it17_icecup', to: 'trash', size: 28 }, { e: '🥫', img: 'it14_beercan', to: 'trash', size: 28 }, { e: '🍱', img: 'it16_conveni', to: 'trash', size: 34 },
+        ],
+      },
+    ],
+  },
 ];
 
 // 全18ステージの一覧（ステージ選択の画面で使う）。中身があるものは STAGES に入れる
@@ -1692,7 +1824,7 @@ const STAGE_LIST = [
   { id: 14, age: 20, title: '20歳の冬', room: '東京の1LDK' },
   { id: 15, age: 21, title: '21歳の春', room: 'ふたりの部屋' },
   { id: 16, age: 22, title: '22歳の秋', room: 'ふたりの部屋' },
-  { id: 17, age: 23, title: '23歳', room: 'ワンルーム' },
+  { id: 17, age: 23, title: '23歳の冬', room: 'ひとりの部屋' },
   { id: 18, age: 24, title: '24歳', room: 'あたらしい部屋' },
 ];
 
@@ -1764,7 +1896,7 @@ const ITEM_NAMES = {
   it14_beercan: '空き缶', it14_tissue: 'ティッシュ', it15_key: '新居の合鍵', it15_bass: '彼のベース', it15_game: '彼のゲーム機', it15_hisshirt: '彼のシャツ', it15_pairbowl: 'おそろいのお茶わん',
   it15_pairpillow: '彼の枕', it15_hissweat: '彼の部屋着', it15_manga: '彼のマンガ', it15_jobguide: '就活ガイドブック', it15_cardigan: '春のカーディガン', it15_soba: '引っ越しそば',
   it15_cuttingboard: 'まな板と包丁', it15_pizzabox: 'ピザの箱', it15_tape: 'ガムテープのごみ', it15_bubblewrap: 'プチプチ', it15_cushion: 'ブランケット', it15_photo: '引っ越しの日の写真', it16_idcard: '社員証', it16_suit: 'スーツのジャケット', it16_pumps: 'パンプス', it16_bizbag: '通勤バッグ', it16_planner: '手帳',
-  it16_bizbook: '仕事の本', it16_memo: '「先に寝ます」のメモ', it16_tourflyer: '彼のツアーのチラシ', it16_bento: 'お弁当箱', it16_conveni: 'コンビニ弁当の容器', it16_energycan: '栄養ドリンクのびん', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
+  it16_bizbook: '仕事の本', it16_memo: '「先に寝ます」のメモ', it16_tourflyer: '彼のツアーのチラシ', it16_bento: 'お弁当箱', it16_conveni: 'コンビニ弁当の容器', it16_energycan: '栄養ドリンクのびん', it17_note: '彼の置き手紙', it17_scarf: 'マフラー', it17_icecup: 'アイスの空きカップ', it17_strings: '新しいギターの弦', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
   it_book_green: '緑の絵本', it_book_red: '赤い絵本', it_bunny: 'うさぎのぬいぐるみ', it_car: 'おもちゃの車',
   it_crayons: 'クレヨン', it_dress: 'ワンピース', it1_holesocks: '穴のあいたくつ下', it_pencil: 'えんぴつ', it_socks: 'くつ下',
   it_teddy: 'くまのぬいぐるみ', it_tshirt: 'Tシャツ', it_yarn: '毛糸玉',
@@ -1814,7 +1946,7 @@ const ITEM_MAT = {
   it15_jobguide: 'paper', it15_cardigan: 'cloth', it15_soba: 'paper', it15_cuttingboard: 'wood', it15_pizzabox: 'paper', it15_tape: 'paper', it15_bubblewrap: 'soft',
   it15_cushion: 'cloth', it15_photo: 'wood', f_memorybox_closed: 'hard',
   it16_idcard: 'hard', it16_suit: 'cloth', it16_pumps: 'hard', it16_bizbag: 'soft', it16_planner: 'paper', it16_bizbook: 'paper', it16_memo: 'paper',
-  it16_tourflyer: 'paper', it16_bento: 'hard', it16_conveni: 'hard', it16_energycan: 'glass',
+  it16_tourflyer: 'paper', it16_bento: 'hard', it16_conveni: 'hard', it16_energycan: 'glass', it17_note: 'paper', it17_scarf: 'cloth', it17_icecup: 'paper', it17_strings: 'paper',
   it3_cushion_orange: 'soft', it3_cushion_green: 'soft', it3_blanket: 'cloth', it3_dolphin: 'soft', it3_cattoy: 'soft', it3_jacket: 'cloth', it3_ecobag: 'cloth', it3_strawhat: 'cloth',
   it3_bathtowel: 'cloth', it3_swimsuit: 'cloth', it3_socks: 'cloth', it3_newspaper: 'paper', it3_magazine: 'paper', it3_flyer: 'paper', it3_pamphlet: 'paper',
   it3_diary: 'paper', it3_drill: 'paper', it3_research: 'paper', it3_asagao: 'paper', it3_tissue: 'paper', it3_tissueball: 'paper', it3_boardgame: 'paper',

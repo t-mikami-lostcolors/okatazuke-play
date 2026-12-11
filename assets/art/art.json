@@ -3333,5 +3333,40 @@
   "file": "it15_hissweat.webp",
   "w": 308,
   "h": 256
+ },
+ "room_s17a": {
+  "file": "room_s17a.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "room_s17b": {
+  "file": "room_s17b.webp",
+  "w": 1536,
+  "h": 1024
+ },
+ "it17_note": {
+  "file": "it17_note.webp",
+  "w": 228,
+  "h": 211
+ },
+ "it17_scarf": {
+  "file": "it17_scarf.webp",
+  "w": 288,
+  "h": 234
+ },
+ "it17_icecup": {
+  "file": "it17_icecup.webp",
+  "w": 228,
+  "h": 200
+ },
+ "it17_strings": {
+  "file": "it17_strings.webp",
+  "w": 228,
+  "h": 199
+ },
+ "sc_s17_intro": {
+  "file": "sc_s17_intro.webp",
+  "w": 960,
+  "h": 640
  }
 }
