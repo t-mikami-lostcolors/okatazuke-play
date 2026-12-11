@@ -3368,5 +3368,15 @@
   "file": "sc_s17_intro.webp",
   "w": 960,
   "h": 640
+ },
+ "it17_scarf_hang": {
+  "file": "it17_scarf_hang.webp",
+  "w": 210,
+  "h": 408
+ },
+ "sc_s17_ending": {
+  "file": "sc_s17_ending.webp",
+  "w": 960,
+  "h": 640
  }
 }
