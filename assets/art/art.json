@@ -3406,8 +3406,8 @@
  },
  "it18_jacket": {
   "file": "it18_jacket.webp",
-  "w": 512,
-  "h": 341
+  "w": 960,
+  "h": 640
  },
  "sc_s18_intro": {
   "file": "sc_s18_intro.webp",
@@ -3433,5 +3433,35 @@
   "file": "f_packbox_closed.webp",
   "w": 768,
   "h": 768
+ },
+ "mv_sing1": {
+  "file": "mv_sing1.webp",
+  "w": 960,
+  "h": 640
+ },
+ "mv_sing2": {
+  "file": "mv_sing2.webp",
+  "w": 960,
+  "h": 640
+ },
+ "mv_sing3": {
+  "file": "mv_sing3.webp",
+  "w": 960,
+  "h": 640
+ },
+ "mv_sing4": {
+  "file": "mv_sing4.webp",
+  "w": 960,
+  "h": 640
+ },
+ "mv_live1": {
+  "file": "mv_live1.webp",
+  "w": 960,
+  "h": 640
+ },
+ "mv_live2": {
+  "file": "mv_live2.webp",
+  "w": 960,
+  "h": 640
  }
 }

@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.43.1';
+const VERSION = '0.44.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1808,12 +1808,12 @@ const Album = {
     const movieRow = (k) => { // 期の節目のムービー（前のステージをクリアしたら見られる。何度でも見返せる）
       const m = MOVIES[k], ok = Progress.isCleared(m.after) || DEV, seen = Save.get('movie_' + k);
       return `<div class="srow mrow ${ok ? 'tap' : 'lock'}" data-movie="${k}" data-can="${ok ? 1 : 0}">
-        <div class="no">🎬</div><div class="tx"><b>${ok ? 'ムービー「' + m.name + 'のおわり」' : '？？？'}</b><small>${ok ? (seen ? 'もう一度みる' : 'まだ見ていません') : 'ステージ' + m.after + 'のあとに見られます'}</small></div>${ok && !seen ? '<div class="st">NEW</div>' : ''}</div>`;
+        <div class="no">🎬</div><div class="tx"><b>${ok ? (m.row || 'ムービー「' + m.name + 'のおわり」') : '？？？'}</b><small>${ok ? (seen ? 'もう一度みる' : 'まだ見ていません') : 'ステージ' + m.after + 'のあとに見られます'}</small></div>${ok && !seen ? '<div class="st">NEW</div>' : ''}</div>`;
     };
     $('albumList').innerHTML = STAGE_LIST.map((s) => {
       const mk = Object.keys(MOVIES).find((k) => MOVIES[k].after === s.id - 1);
       return (mk ? movieRow(mk) : '') + stageRow(s);
-    }).join('');
+    }).join('') + Object.keys(MOVIES).filter((k) => MOVIES[k].after === STAGE_LIST[STAGE_LIST.length - 1].id).map(movieRow).join('');
     function stageRow(s) {
       const done = Progress.isCleared(s.id), open = Progress.unlocked(s.id), ready = Progress.playable(s.id);
       const can = open && ready;
@@ -1916,6 +1916,39 @@ const MOVIES = {
       { items: ['it11_lyricnote', 'it14_rejection', 'it10_guitar'], cap: 'くやしさも、ぜんぶ', dur: 7000 },
       { img: 'sc_era3_end', clip: 'mv_era3_end', cap: '', dur: 6500, kb: 'out' },
     ] },
+  // エンディングロール：タイトル曲「ひだまりの部屋で」に合わせて、歌う場面（Kling＋リップシンク）と、ステージ1〜18のエンディングの絵を流す
+  final: { after: 18, name: 'ひだまりの部屋で', row: 'エンディング「ひだまりの部屋で」', song: 'bgm_hidamari_vo', songAt: 0, sync: true, end: 253, title: 'ひだまりの部屋で', sub: 'ミケとわたしの、18年のおかたづけ',
+    shots: [
+      { at: 0, img: 'it18_jacket', cap: '', dur: 5000, kb: 'in' },
+      { at: 5, img: 'sc_s1_ending', cap: '7歳の春', dur: 9200, kb: 'in' },
+      { at: 14.2, img: 'sc_s2_ending', cap: '8歳の秋', dur: 9200, kb: 'left' },
+      { at: 23.4, img: 'sc_s3_ending', cap: '9歳の夏', dur: 9200, kb: 'right' },
+      { at: 32.6, img: 'sc_s4_ending', cap: '10歳の冬', dur: 9200, kb: 'in' },
+      { at: 41.8, img: 'sc_s5_ending', cap: '11歳の夏', dur: 9200, kb: 'left' },
+      { at: 51, img: 'sc_s6_ending', cap: '12歳の春', dur: 9000, kb: 'right' },
+      { at: 60, img: 'mv_sing1', clip: 'mv_end1', cap: '', dur: 10000, kb: 'in' },
+      { at: 70, img: 'sc_s7_ending', cap: '13歳の秋', dur: 8300, kb: 'left' },
+      { at: 78.3, img: 'sc_s8_ending', cap: '14歳の冬', dur: 8300, kb: 'in' },
+      { at: 86.6, img: 'sc_s9_ending', cap: '15歳の早春', dur: 8400, kb: 'right' },
+      { at: 95, img: 'mv_sing2', clip: 'mv_end2', cap: '', dur: 10000, kb: 'in' },
+      { at: 105, img: 'sc_s10_ending', cap: '16歳の夏', dur: 8500, kb: 'left' },
+      { at: 113.5, img: 'sc_s11_ending', cap: '17歳の秋', dur: 8500, kb: 'in' },
+      { at: 122, img: 'mv_sing3', clip: 'mv_end3', cap: '', dur: 10000, kb: 'in' },
+      { at: 132, img: 'sc_s12_ending', cap: '18歳の春', dur: 7500, kb: 'right' },
+      { at: 139.5, img: 'sc_s13_ending', cap: '19歳の夏', dur: 7500, kb: 'left' },
+      { at: 147, img: 'mv_sing4', clip: 'mv_end4', cap: '', dur: 10000, kb: 'in' },
+      { at: 157, img: 'sc_s14_ending', cap: '20歳の冬', dur: 10000, kb: 'in' },
+      { at: 167, img: 'sc_s15_ending', cap: '21歳の春', dur: 10000, kb: 'left' },
+      { at: 177, img: 'sc_s16_ending', cap: '22歳の秋', dur: 10000, kb: 'right' },
+      { at: 187, img: 'sc_s17_ending', cap: '23歳の冬', dur: 10000, kb: 'in' },
+      { at: 197, items: ['it_towel', 'it4_camera', 'it11_lyricnote', 'it18_albumcd'], cap: 'たいせつなもの', dur: 10000 },
+      { at: 207, img: 'mv_live1', clip: 'mv_end5', cap: '', dur: 10000, kb: 'in' },
+      { at: 217, img: 'sc_s18_ending', cap: '24歳の春', dur: 7500, kb: 'out' },
+      { at: 224.5, img: 'it18_jacket', cap: 'わたし　ミケ\nおばあちゃん\nそして、いくつもの部屋', dur: 7500, kb: 'in' },
+      { at: 232, img: 'mv_live2', clip: 'mv_end6', cap: '', dur: 10000, kb: 'in' },
+      { at: 242, img: 'it18_jacket', cap: 'アルバム「ひだまりの部屋で」\n作詞・作曲：わたし', dur: 5500, kb: 'out' },
+      { at: 247.5, img: 'sc_s1_ending', cap: '企画・制作　BARシステム開発部\n絵　OpenAI　歌　Suno　動き　Kling', dur: 5500, kb: 'out' },
+    ] },
 };
 const MovieUI = {
   playing: false,
@@ -1931,7 +1964,13 @@ const MovieUI = {
     const wait = (ms) => new Promise((r) => { const t = setTimeout(r, ms); this._skip = () => { clearTimeout(t); r(); }; });
     $('mvSkip').onclick = () => { stop = true; this._skip && this._skip(); };
     const layers = [$('mvA'), $('mvB')]; let li = 0;
-    for (const sh of shots) {
+    // sync：各ショットに at（曲の何秒から）を書き、曲の再生位置に合わせて切りかえる（長いエンディングロールでずれないように）
+    const untilSong = (sec) => new Promise((r) => {
+      const iv = setInterval(() => { const t = au ? au.currentTime : 0; if (stop || t >= sec || (au && au.ended)) { clearInterval(iv); r(); } }, 80);
+      this._skip = () => { clearInterval(iv); r(); };
+    });
+    for (let si = 0; si < shots.length; si++) {
+      const sh = shots[si];
       if (stop) break;
       const L = layers[li]; li ^= 1;
       L.innerHTML = '';
@@ -1946,13 +1985,14 @@ const MovieUI = {
         } else {
           L.innerHTML = `<img src="assets/art/${ART[sh.img].file}" alt="">`;
           const im = L.firstChild, kb = { in: ['scale(1.0)', 'scale(1.12)'], out: ['scale(1.14)', 'scale(1.0)'], left: ['scale(1.12) translateX(4%)', 'scale(1.12) translateX(-4%)'], right: ['scale(1.12) translateX(-4%)', 'scale(1.12) translateX(4%)'] }[sh.kb || 'in'];
-          im.animate([{ transform: kb[0] }, { transform: kb[1] }], { duration: sh.dur + 1500, easing: 'ease-in-out', fill: 'forwards' });
+          im.animate([{ transform: kb[0] }, { transform: kb[1] }], { duration: (sh.dur || 8000) + 1500, easing: 'ease-in-out', fill: 'forwards' });
         }
       }
       layers.forEach((x) => x.classList.toggle('on', x === L));
       $('mvCap').classList.remove('on');
       setTimeout(() => { $('mvCap').textContent = sh.cap || ''; if (sh.cap) $('mvCap').classList.add('on'); }, 500);
-      await wait(sh.dur);
+      if (mv.sync) await untilSong(si + 1 < shots.length ? shots[si + 1].at : mv.end);
+      else await wait(sh.dur);
     }
     if (!stop) { // 最後に次の期の題字
       layers.forEach((x) => x.classList.remove('on')); $('mvCap').classList.remove('on');
@@ -2004,9 +2044,17 @@ const MusicRoom = {
   list() { const r = this.reached(); return MUSIC_LIST.map((m) => ({ ...m, ok: m.from <= r })); },
   open() {
     const L = this.list(), n = L.filter((m) => m.ok).length;
-    $('musicNote').textContent = `聞ける曲 ${n} / ${L.length}　（ステージを進めると増えます）`;
+    // エンディングを見たら「おんがく」が、主人公のアルバム「ひだまりの部屋で」になる（うたの曲は、わたしが作った曲）
+    const alb = !!Save.get('movie_final');
+    $('music').classList.toggle('albmode', alb);
+    $('music').querySelector('.phead .title').textContent = alb ? 'アルバム' : 'おんがく';
+    if (alb) {
+      const jk = ART.it18_jacket ? `<img src="assets/art/${ART.it18_jacket.file}" alt="">` : '';
+      $('musicNote').innerHTML = `<div class="albhead">${jk}<div><b>ひだまりの部屋で</b><small>作詞・作曲：わたし</small><small>聞ける曲 ${n} / ${L.length}</small></div></div>`;
+    } else $('musicNote').textContent = `聞ける曲 ${n} / ${L.length}　（ステージを進めると増えます）`;
+    let tr = 0;
     $('musicList').innerHTML = L.map((m, i) => m.ok
-      ? `<div class="murow${i === this.cur ? ' on' : ''}" data-i="${i}"><div class="pl">${i === this.cur ? '♪' : '▶'}</div><div class="tx"><div class="nm">${m.name}</div><div class="sc">${m.sc}</div></div>${m.vo ? '<div class="tg">うた</div>' : ''}</div>`
+      ? `<div class="murow${i === this.cur ? ' on' : ''}" data-i="${i}"><div class="pl">${i === this.cur ? '♪' : '▶'}</div><div class="tx"><div class="nm">${alb && m.vo ? 'Tr.' + (++tr) + '　' : ''}${m.name}</div><div class="sc">${m.sc}</div></div>${m.vo ? `<div class="tg">${alb ? 'わたしの歌' : 'うた'}</div>` : ''}</div>`
       : `<div class="murow lock"><div class="pl">🔒</div><div class="tx"><div class="nm">？？？</div><div class="sc">ステージ${m.from}で聞けます</div></div></div>`).join('');
     $('musicList').querySelectorAll('.murow[data-i]').forEach((el) => { el.onclick = () => this.play(+el.dataset.i); });
     this.bar();
