@@ -141,10 +141,13 @@ const Music = (() => {
     const other = list.filter((u) => u !== last);
     return other.length ? other[0] : last;
   }
+  let gen = 0; // あとから別の曲を頼まれたら、前の頼み（ファイル確認待ち）は取りやめる
   async function playEra(e, vk) {
+    const my = ++gen;
     if (vk !== undefined) { voKey = vk; last = null; } // ステージ・タイトルに入るたびに、ボーカル曲から
     era = e;
     const url = await pickFile(e);
+    if (my !== gen) return;
     if (bgm) { bgm.pause(); bgm = null; }
     if (!url) return;
     last = url;
@@ -164,6 +167,7 @@ const Music = (() => {
   }
   // BGM鑑賞：決まった曲を流す（終わったら onEnd を呼ぶ）。ふだんのBGMは止める
   function listen(url, onEnd) {
+    gen++;
     if (bgm) { bgm.pause(); bgm = null; }
     era = null;
     if (!url) return null;
@@ -173,7 +177,7 @@ const Music = (() => {
     bgm.play().catch(() => {});
     return bgm;
   }
-  function stop() { if (bgm) { bgm.pause(); bgm = null; } era = null; }
+  function stop() { gen++; if (bgm) { bgm.pause(); bgm = null; } era = null; }
   return {
     playEra, playAmb, listen, stop, current: () => bgm,
     restart: () => era && playEra(era), // 設定を変えたとき
