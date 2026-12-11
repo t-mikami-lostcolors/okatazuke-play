@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.44.10';
+const VERSION = '0.45.0';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1550,7 +1550,7 @@ class RoomScene extends Phaser.Scene {
       const next = Progress.clear(this.stage.id, img);
       // 次のステージがまだ無くても、期の節目のムービーがまだなら「ムービーを見る」を出す
       const mvKey = Object.keys(MOVIES).find((k) => MOVIES[k].after === this.stage.id && !Save.get('movie_' + k));
-      $('btnNext').textContent = next ? 'つぎのお話へ' : 'ムービーを見る';
+      $('btnNext').textContent = next ? 'つぎのお話へ' : (mvKey === 'final' ? 'エンディングを見る' : 'ムービーを見る');
       $('btnNext').style.display = next || mvKey ? '' : 'none';
       $('nextNote').textContent = next ? '' : (this.stage.id < STAGE_LIST.length ? `ステージ${this.stage.id + 1}を作成中です。\nできあがるまで、まっててね` : '');
       this.time.delayedCall(500, () => $('ending').classList.add('show'));
@@ -1732,12 +1732,20 @@ $('btnNext').onclick = () => { // 期の節目のステージのあとは、goSt
   const mk = Object.keys(MOVIES).find((k) => MOVIES[k].after === lastStage && !Save.get('movie_' + k));
   if (mk && !Progress.playable(lastStage + 1)) { // 次のステージが作成中：ムービーだけ見て、おわりの画面にもどる
     $('ending').classList.remove('show');
-    MovieUI.play(mk, () => { $('btnNext').style.display = 'none'; $('ending').classList.add('show'); });
+    MovieUI.play(mk, () => { $('btnNext').style.display = 'none'; if (mk === 'final') showFin(); else $('ending').classList.add('show'); });
     return;
   }
   goStage(Progress.current());
 };
 $('btnToTitle').onclick = () => location.reload();
+// さいごのエンディングロールのあと：「おしまい」の画面（エンディングの曲「あたらしい窓で」を流す）
+function showFin() {
+  if (hasFile('it18_jacket')) { $('finImg').src = 'assets/art/' + ART.it18_jacket.file; $('finImg').style.display = 'block'; }
+  Music.playEra('ending', null);
+  $('fin').classList.add('show');
+}
+$('finAlbum').onclick = () => { Sound.play('ui_tap'); $('fin').classList.remove('show'); MusicRoom.open(); };
+$('finTitle').onclick = () => { Sound.play('ui_tap'); goTitle(); };
 
 // ---------- セーブ（このブラウザの中だけ） ----------
 const Save = (() => {
@@ -2104,7 +2112,7 @@ const MusicRoom = {
   },
   close() { // とじたら、タイトルの曲にもどす
     $('music').classList.remove('show');
-    this.cur = -1; Music.stop(); Music.playEra('title', null);
+    this.cur = -1; Music.stop(); Music.playEra(Save.get('movie_final') ? 'ending' : 'title', null); // クリアしたあとはエンディングの曲
   },
 };
 $('muStop').onclick = () => { Sound.play('ui_tap'); MusicRoom.cur = -1; Music.stop(); MusicRoom.open(); };
@@ -2133,7 +2141,7 @@ const Title = (() => {
     $('btnSettings').style.display = 'none';
     $('btnStageSel').style.display = 'none';
     $('btnSee').style.display = 'none';
-    Music.playEra('title', null);
+    Music.playEra(Save.get('movie_final') ? 'ending' : 'title', null); // クリアしたあとは、タイトルでエンディングの曲
   }
   function start() {
     Sound.unlock(); // 「タイトルへもどる」から来たときは、ここが最初のタップになる
