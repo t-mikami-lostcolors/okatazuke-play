@@ -144,6 +144,7 @@ const Music = (() => {
   let gen = 0; // あとから別の曲を頼まれたら、前の頼み（ファイル確認待ち）は取りやめる
   async function playEra(e, vk) {
     const my = ++gen;
+    if (window.__movieOn) { era = e; if (vk !== undefined) voKey = vk; return; } // ムービー中はBGMを流さない（終わったあとに頼まれた曲が流れる）
     if (vk !== undefined) { voKey = vk; last = null; } // ステージ・タイトルに入るたびに、ボーカル曲から
     era = e;
     const url = await pickFile(e);

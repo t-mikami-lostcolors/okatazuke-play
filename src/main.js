@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.44.7';
+const VERSION = '0.44.9';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1958,17 +1958,44 @@ const MovieUI = {
     const shots = mv.shots.filter((sh) => (sh.items ? sh.items.some(hasFile) : hasFile(sh.img)));
     $('movie').classList.add('show');
     $('mvTitle').classList.remove('on'); $('mvCap').classList.remove('on');
-    Music.stop(); Music.listen(`assets/bgm/${mv.song}.mp3`);
-    const au = Music.current && Music.current(); // さびのあたりから流す（読み込みが終わってから位置を合わせる）
+    // ムービーの曲は、ふだんのBGMとは別に持つ（再生中にタイトルなどのBGMが頼まれても、上書きされないように）
+    Music.stop(); window.__movieOn = true;
+    const au = new Audio(`assets/bgm/${mv.song}.mp3`); au.volume = Settings.get('bgmVol'); au.play().catch(() => {});
+    this.au = au; // さびのあたりから流す（読み込みが終わってから位置を合わせる）
     if (au && mv.songAt) { const seek = () => { try { au.currentTime = mv.songAt; } catch (e) { /* まだ */ } }; if (au.readyState >= 1) seek(); else au.addEventListener('loadedmetadata', seek, { once: true }); }
     const wait = (ms) => new Promise((r) => { const t = setTimeout(r, ms); this._skip = () => { clearTimeout(t); r(); }; });
     $('mvSkip').onclick = () => { stop = true; this._skip && this._skip(); };
     const layers = [$('mvA'), $('mvB')]; let li = 0;
     // sync：各ショットに at（曲の何秒から）を書き、曲の再生位置に合わせて切りかえる（長いエンディングロールでずれないように）
+    // 曲の位置。曲が止まったまま（読みこみ待ちなど）なら時計で進める（場面が止まらないように）
+    let songT = 0, wallAt = performance.now(), lastSeen = -1;
+    const songClock = () => {
+      const now = performance.now(), t = au.currentTime;
+      if (t !== lastSeen) { lastSeen = t; wallAt = now; songT = Math.max(songT, t); }
+      else if (now - wallAt > 1500) { songT += (now - wallAt) / 1000; wallAt = now; }
+      return songT;
+    };
     const untilSong = (sec) => new Promise((r) => {
-      const iv = setInterval(() => { const a = (Music.current && Music.current()) || au; const t = a ? a.currentTime : 0; if (stop || t >= sec || (a && a.ended)) { clearInterval(iv); r(); } }, 80);
+      const iv = setInterval(() => { const t = songClock(); if (stop || t >= sec || (au.ended && t >= sec - 1)) { clearInterval(iv); r(); } }, 80);
       this._skip = () => { clearInterval(iv); r(); };
     });
+    // 動画は先に順番に読みこんでおく（その場で読むと、通信が遅いと前の絵のまま止まって見える）
+    const pre = {};
+    shots.forEach((sh) => { if (sh.clip && !pre[sh.clip]) pre[sh.clip] = { url: null, done: false, wait: [] }; });
+    (async () => {
+      for (const clip of Object.keys(pre)) {
+        const st = pre[clip], sh = { clip };
+        try { const r = await fetch(`assets/movie/${sh.clip}.mp4`); if (r.ok) st.url = URL.createObjectURL(await r.blob()); } catch (e) { /* なければ静止画 */ }
+        st.done = true; st.wait.forEach((f) => f());
+        if (stop) break;
+      }
+    })();
+    const showVideo = (L, url, offset) => {
+      L.innerHTML = `<video src="${url}" muted playsinline autoplay></video>`;
+      const v = L.firstChild;
+      if (offset > 0.3) v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(offset, (v.duration || 10) - 0.5); } catch (e) { /* */ } }, { once: true });
+    };
+    const songNow = () => songClock();
     for (let si = 0; si < shots.length; si++) {
       const sh = shots[si];
       if (stop) break;
@@ -1978,11 +2005,12 @@ const MovieUI = {
         L.innerHTML = '<div class="mvitems">' + sh.items.filter(hasFile).map((k) => `<div class="it"><img src="assets/art/${ART[k].file}" alt=""><div>${ITEM_NAMES[k] || ''}</div></div>`).join('') + '</div>';
         L.querySelectorAll('.it').forEach((el, i) => setTimeout(() => el.classList.add('on'), 700 + i * 1300));
       } else {
-        const clip = sh.clip ? `assets/movie/${sh.clip}.mp4` : null;
-        const ok = clip && (await fetch(clip, { method: 'HEAD' }).then((r) => r.ok).catch(() => false));
-        if (ok) {
-          L.innerHTML = `<video src="${clip}" muted playsinline autoplay></video>`;
+        const st = sh.clip ? pre[sh.clip] : null;
+        if (st && st.done && st.url) {
+          showVideo(L, st.url, 0);
         } else {
+          // まだ読みこみ中なら、まず静止画を出し、読めたらその場で動画に切りかえる（曲の位置に合わせて途中から）
+          if (st && !st.done) { const t0 = songNow(); st.wait.push(() => { if (!stop && st.url && L.classList.contains('on')) showVideo(L, st.url, songNow() - t0); }); }
           L.innerHTML = `<img src="assets/art/${ART[sh.img].file}" alt="">`;
           const im = L.firstChild, kb = { in: ['scale(1.0)', 'scale(1.12)'], out: ['scale(1.14)', 'scale(1.0)'], left: ['scale(1.12) translateX(4%)', 'scale(1.12) translateX(-4%)'], right: ['scale(1.12) translateX(-4%)', 'scale(1.12) translateX(4%)'] }[sh.kb || 'in'];
           im.animate([{ transform: kb[0] }, { transform: kb[1] }], { duration: (sh.dur || 8000) + 1500, easing: 'ease-in-out', fill: 'forwards' });
@@ -1999,7 +2027,7 @@ const MovieUI = {
       $('mvT1').textContent = mv.title; $('mvT2').textContent = mv.sub; $('mvTitle').classList.add('on');
       await wait(4500);
     }
-    $('movie').classList.remove('show'); this.playing = false; Music.stop();
+    $('movie').classList.remove('show'); this.playing = false; au.pause(); window.__movieOn = false; Music.stop();
     Save.set('movie_' + key, true);
     done && done();
   },
