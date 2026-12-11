@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.44.2';
+const VERSION = '0.44.3';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -60,7 +60,7 @@ function artForStage(st) {
   tok.add(st.cat || 'mike_kitten');
   const need = new Set();
   Object.keys(ART).forEach((k) => {
-    if (k.startsWith('sc_')) return; // 1枚絵は画面の <img> で出すので、ここでは読まない
+    if (k.startsWith('sc_') || k.startsWith('mv_') || k.endsWith('_jacket')) return; // 1枚絵・ムービーの絵は画面の <img> で出すので、ここでは読まない
     if (!ART_STAGE_ONLY.test(k)) { need.add(k); return; }
     for (let i = k.length; i > 0; i = k.lastIndexOf('_', i - 1)) { if (tok.has(k.slice(0, i))) { need.add(k); return; } }
   });
@@ -1966,7 +1966,7 @@ const MovieUI = {
     const layers = [$('mvA'), $('mvB')]; let li = 0;
     // sync：各ショットに at（曲の何秒から）を書き、曲の再生位置に合わせて切りかえる（長いエンディングロールでずれないように）
     const untilSong = (sec) => new Promise((r) => {
-      const iv = setInterval(() => { const t = au ? au.currentTime : 0; if (stop || t >= sec || (au && au.ended)) { clearInterval(iv); r(); } }, 80);
+      const iv = setInterval(() => { const a = (Music.current && Music.current()) || au; const t = a ? a.currentTime : 0; if (stop || t >= sec || (a && a.ended)) { clearInterval(iv); r(); } }, 80);
       this._skip = () => { clearInterval(iv); r(); };
     });
     for (let si = 0; si < shots.length; si++) {
