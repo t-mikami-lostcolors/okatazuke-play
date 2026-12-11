@@ -1444,7 +1444,7 @@ const STAGES = [
           { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.3, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
             slots: [[6.55, 0.22, 91], [7.0, 0.22, 91], [7.45, 0.22, 91]] },
           { id: 'bed', name: 'ダブルベッド', soft: true, art: 'f_bed15', x: 5.6, y: 0, w: 2.4, d: 3.2, h: 24, color: 0xffffff, mode: 'on',
-            uv: [[0.55, 0.30], [0.70, 0.36], [0.45, 0.45], [0.60, 0.50]],
+            uv: [[0.58, 0.44], [0.70, 0.48], [0.55, 0.30], [0.70, 0.36]],
             slots: [[6.6, 0.6, 30], [7.3, 0.6, 30], [6.5, 1.5, 28], [7.3, 1.6, 28]] },
           { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 3.9, y: 1.6, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
           { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.9, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
@@ -1468,7 +1468,7 @@ const STAGES = [
           { e: '🧥', img: 'it15_cardigan', to: 'hanger', hang: true, size: 46, box: 'mybox' }, { e: '👔', img: 'it15_hisshirt', to: 'hanger', hang: true, size: 50, lover: true, box: 'hisbox' },
           { e: '🧥', img: 'it14_coat', to: 'hanger', hang: true, size: 50 },
           // ベッド（2）：彼の枕
-          { e: '🛏️', img: 'it15_pairpillow', to: 'bed', size: 40, lover: true, box: 'hisbox' }, { e: '🧶', img: 'it14_knit', to: 'hanger', hang: true, size: 46 },
+          { e: '👕', img: 'it15_hissweat', to: 'bed', size: 42, lover: true, box: 'hisbox' }, { e: '🧶', img: 'it14_knit', to: 'hanger', hang: true, size: 46 },
           // 机（4）
           { e: '💻', img: 'it13_laptop', to: 'desk', size: 34 }, { e: '🖼️', img: 'it14_pairphoto', to: 'desk', size: 32, lover: true },
           { e: '🧿', img: 'it9_omamori', to: 'desk', size: 26, unique: 'omamori' }, { e: '📷', img: 'it4_camera', to: 'desk', size: 32, unique: 'camera', box: 'mybox' },
@@ -1578,7 +1578,7 @@ const STAGES = [
           { id: 'wallshelf', name: '壁の棚', kind: 'wallshelf', wall: true, art: 'f_wallshelf', x: 6.3, y: 0, w: 1.4, d: 0.4, h: 92, z0: 86, color: 0xc9a27e, mode: 'on',
             slots: [[6.55, 0.22, 91], [7.0, 0.22, 91], [7.45, 0.22, 91]] },
           { id: 'bed', name: 'ダブルベッド', soft: true, art: 'f_bed15', x: 5.6, y: 0, w: 2.4, d: 3.2, h: 24, color: 0xffffff, mode: 'on',
-            uv: [[0.55, 0.30], [0.70, 0.36], [0.45, 0.45], [0.60, 0.50]],
+            uv: [[0.58, 0.44], [0.70, 0.48], [0.55, 0.30], [0.70, 0.36]],
             slots: [[6.6, 0.6, 30], [7.3, 0.6, 30], [6.5, 1.5, 28], [7.3, 1.6, 28]] },
           { id: 'trash', name: 'ごみ箱', art: 'f_trash', x: 3.9, y: 1.6, w: 0.5, d: 0.5, h: 22, color: 0xe7d9c4, mode: 'pile', placeScale: 0.45 },
           { id: 'basket', name: '洗濯かご', art: 'f_basket', x: 7.0, y: 3.9, w: 0.8, d: 0.8, h: 26, color: 0xd8c3a0, mode: 'pile', placeScale: 0.5 },
@@ -1599,7 +1599,7 @@ const STAGES = [
           { e: '🧥', img: 'it16_suit', to: 'hanger', hang: true, size: 50 }, { e: '🧶', img: 'it14_knit', to: 'hanger', hang: true, size: 46 },
           { e: '👔', img: 'it15_hisshirt', to: 'hanger', hang: true, size: 50, lover: true }, { e: '🧥', img: 'it15_cardigan', to: 'hanger', hang: true, size: 46 },
           // ベッド（1）
-          { e: '🛏️', img: 'it15_pairpillow', to: 'bed', size: 40, lover: true },
+          { e: '👕', img: 'it15_hissweat', to: 'bed', size: 42, lover: true },
           // 机（5）：歌詞ノートがもどってきた
           { e: '📓', img: 'it11_lyricnote', to: 'desk', size: 30, unique: 'lyrics' }, { e: '📒', img: 'it16_planner', to: 'desk', size: 28 },
           { e: '💻', img: 'it13_laptop', to: 'desk', size: 34 }, { e: '🖼️', img: 'it14_pairphoto', to: 'desk', size: 32, lover: true },
@@ -1762,7 +1762,7 @@ const ITEM_NAMES = {
   it13_catbowl: 'ミケのお皿', it13_cupnoodle: 'カップ麺の容器', it13_bento: 'お弁当の容器', it13_can: '空き缶', it13_receipt: 'レシート', it14_rejection: 'オーディションの不合格通知', it14_demo: 'デモCD', it14_entrypass: 'オーディションの参加証', it14_coat: '冬のコート',
   it14_hishoodie: '彼のパーカー', it14_knit: 'セーター', it14_pairphoto: 'ふたりの写真', it14_pairmug: 'おそろいのマグカップ', it14_hotpot: '土鍋', it14_hispick: '彼のピック',
   it14_beercan: '空き缶', it14_tissue: 'ティッシュ', it15_key: '新居の合鍵', it15_bass: '彼のベース', it15_game: '彼のゲーム機', it15_hisshirt: '彼のシャツ', it15_pairbowl: 'おそろいのお茶わん',
-  it15_pairpillow: '彼の枕', it15_manga: '彼のマンガ', it15_jobguide: '就活ガイドブック', it15_cardigan: '春のカーディガン', it15_soba: '引っ越しそば',
+  it15_pairpillow: '彼の枕', it15_hissweat: '彼の部屋着', it15_manga: '彼のマンガ', it15_jobguide: '就活ガイドブック', it15_cardigan: '春のカーディガン', it15_soba: '引っ越しそば',
   it15_cuttingboard: 'まな板と包丁', it15_pizzabox: 'ピザの箱', it15_tape: 'ガムテープのごみ', it15_bubblewrap: 'プチプチ', it15_cushion: 'ブランケット', it15_photo: '引っ越しの日の写真', it16_idcard: '社員証', it16_suit: 'スーツのジャケット', it16_pumps: 'パンプス', it16_bizbag: '通勤バッグ', it16_planner: '手帳',
   it16_bizbook: '仕事の本', it16_memo: '「先に寝ます」のメモ', it16_tourflyer: '彼のツアーのチラシ', it16_bento: 'お弁当箱', it16_conveni: 'コンビニ弁当の容器', it16_energycan: '栄養ドリンクのびん', it_ball: 'ボール', it_blocks: '積み木', it_book_blue: '青い絵本',
   it_book_green: '緑の絵本', it_book_red: '赤い絵本', it_bunny: 'うさぎのぬいぐるみ', it_car: 'おもちゃの車',
@@ -1810,7 +1810,7 @@ const ITEM_MAT = {
   it13_vinyl: 'paper', it13_catfood: 'paper', it13_catbowl: 'ceramic', it13_cupnoodle: 'paper', it13_bento: 'soft', it13_can: 'metal', it13_receipt: 'paper',
   it14_rejection: 'paper', it14_demo: 'hard', it14_entrypass: 'hard', it14_coat: 'cloth', it14_hishoodie: 'cloth', it14_knit: 'cloth', it14_pairphoto: 'wood',
   it14_pairmug: 'ceramic', it14_hotpot: 'ceramic', it14_hispick: 'hard', it14_beercan: 'metal', it14_tissue: 'soft',
-  it15_key: 'metal', it15_bass: 'wood', it15_game: 'hard', it15_hisshirt: 'cloth', it15_pairbowl: 'ceramic', it15_pairpillow: 'soft', it15_manga: 'paper',
+  it15_key: 'metal', it15_bass: 'wood', it15_game: 'hard', it15_hisshirt: 'cloth', it15_pairbowl: 'ceramic', it15_pairpillow: 'soft', it15_hissweat: 'cloth', it15_manga: 'paper',
   it15_jobguide: 'paper', it15_cardigan: 'cloth', it15_soba: 'paper', it15_cuttingboard: 'wood', it15_pizzabox: 'paper', it15_tape: 'paper', it15_bubblewrap: 'soft',
   it15_cushion: 'cloth', it15_photo: 'wood', f_memorybox_closed: 'hard',
   it16_idcard: 'hard', it16_suit: 'cloth', it16_pumps: 'hard', it16_bizbag: 'soft', it16_planner: 'paper', it16_bizbook: 'paper', it16_memo: 'paper',

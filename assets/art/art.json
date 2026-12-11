@@ -3328,5 +3328,10 @@
   "file": "it16_bizbook_spine.webp",
   "w": 120,
   "h": 348
+ },
+ "it15_hissweat": {
+  "file": "it15_hissweat.webp",
+  "w": 308,
+  "h": 256
  }
 }
