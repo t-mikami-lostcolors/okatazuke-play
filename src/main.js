@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.44.0';
+const VERSION = '0.44.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1947,7 +1947,7 @@ const MOVIES = {
       { at: 224.5, img: 'it18_jacket', cap: 'わたし　ミケ\nおばあちゃん\nそして、いくつもの部屋', dur: 7500, kb: 'in' },
       { at: 232, img: 'mv_live2', clip: 'mv_end6', cap: '', dur: 10000, kb: 'in' },
       { at: 242, img: 'it18_jacket', cap: 'アルバム「ひだまりの部屋で」\n作詞・作曲：わたし', dur: 5500, kb: 'out' },
-      { at: 247.5, img: 'sc_s1_ending', cap: '企画・制作　BARシステム開発部\n絵　OpenAI　歌　Suno　動き　Kling', dur: 5500, kb: 'out' },
+      { at: 247.5, img: 'sc_s1_ending', cap: '企画・制作　クソゲー開発部\n絵　OpenAI　歌　Suno　動画　Kling', dur: 5500, kb: 'out' },
     ] },
 };
 const MovieUI = {
