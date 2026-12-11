@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '0.44.6';
+const VERSION = '0.44.7';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1919,7 +1919,7 @@ const MOVIES = {
   // エンディングロール：タイトル曲「ひだまりの部屋で」に合わせて、歌う場面（Kling＋リップシンク）と、ステージ1〜18のエンディングの絵を流す
   final: { after: 18, name: 'ひだまりの部屋で', row: 'エンディング「ひだまりの部屋で」', song: 'bgm_hidamari_vo', songAt: 0, sync: true, end: 253, title: 'ひだまりの部屋で', sub: 'ミケとわたしの、18年のおかたづけ',
     shots: [
-      { at: 0, img: 'it18_jacket', cap: '', dur: 5000, kb: 'in' },
+      { at: 0, img: 'sc_s1_intro', cap: '', dur: 5000, kb: 'in' },
       { at: 5, img: 'sc_s1_ending', cap: '7歳の春', dur: 9200, kb: 'in' },
       { at: 14.2, img: 'sc_s2_ending', cap: '8歳の秋', dur: 9200, kb: 'left' },
       { at: 23.4, img: 'sc_s3_ending', cap: '9歳の夏', dur: 9200, kb: 'right' },
@@ -1944,10 +1944,10 @@ const MOVIES = {
       { at: 197, items: ['it_towel', 'it4_camera', 'it11_lyricnote', 'it18_albumcd'], cap: 'たいせつなもの', dur: 10000 },
       { at: 207, img: 'mv_live1', clip: 'mv_end5', cap: '', dur: 10000, kb: 'in' },
       { at: 217, img: 'sc_s18_ending', cap: '24歳の春', dur: 7500, kb: 'out' },
-      { at: 224.5, img: 'it18_jacket', cap: 'わたし　ミケ\nおばあちゃん\nそして、いくつもの部屋', dur: 7500, kb: 'in' },
+      { at: 224.5, img: 'sc_s18_intro', cap: 'わたし　ミケ\nおばあちゃん\nそして、いくつもの部屋', dur: 7500, kb: 'in' },
       { at: 232, img: 'mv_live2', clip: 'mv_end6', cap: '', dur: 10000, kb: 'in' },
       { at: 242, img: 'it18_jacket', cap: 'アルバム「ひだまりの部屋で」\n作詞・作曲：わたし', dur: 5500, kb: 'out' },
-      { at: 247.5, img: 'sc_s1_ending', cap: '企画・制作　クソゲー開発部\n絵　OpenAI　歌　Suno　動画　Kling', dur: 5500, kb: 'out' },
+      { at: 247.5, img: 'sc_era1_end', cap: '企画・制作　クソゲー開発部\n絵　OpenAI　歌　Suno　動画　Kling', dur: 5500, kb: 'out' },
     ] },
 };
 const MovieUI = {
