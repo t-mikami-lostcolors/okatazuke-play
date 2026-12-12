@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '1.0.6';
+const VERSION = '1.0.7';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -60,7 +60,7 @@ function artForStage(st) {
   tok.add(st.cat || 'mike_kitten');
   const need = new Set();
   Object.keys(ART).forEach((k) => {
-    if (k.startsWith('sc_') || k.startsWith('mv_') || k.endsWith('_jacket')) return; // 1枚絵・ムービーの絵は画面の <img> で出すので、ここでは読まない
+    if (k.startsWith('sc_') || k.startsWith('mv_') || k === 'it18_jacket') return; // 1枚絵・ムービーの絵は画面の <img> で出すので、ここでは読まない
     if (!ART_STAGE_ONLY.test(k)) { need.add(k); return; }
     for (let i = k.length; i > 0; i = k.lastIndexOf('_', i - 1)) { if (tok.has(k.slice(0, i))) { need.add(k); return; } }
   });
@@ -939,8 +939,8 @@ class RoomScene extends Phaser.Scene {
     if (f.isArt && item.inDrawer && this.textures.exists('art_' + f.art + '_open')) return this.placeArtInside(item, f);
     if (f.isArt && f.mode === 'pile' && this.textures.exists('art_' + ((f.fillArt && f.fillArt.full) || f.art + '_full'))) return this.placeFill(item, f);
     if (f.isArt && f.mode === 'pile') return this.placeArtPile(item, f);
-    if (f.isArt && f.hang && item.hang && (f.hangN || 0) < f.hang.length) return this.placeHang(item, f);
-    if (f.isArt && f.mode === 'books' && item.book && this.textures.exists(`art_${item.img}_${item.book}`)) return this.placeShelfBook(item, f);
+    if (f.isArt && f.hang && item.hang && item.t && item.t.setTexture && (f.hangN || 0) < f.hang.length) return this.placeHang(item, f);
+    if (f.isArt && f.mode === 'books' && item.book && item.t && item.t.setTexture && this.textures.exists(`art_${item.img}_${item.book}`)) return this.placeShelfBook(item, f);
     if (f.mode === 'books' && !f.isArt) return this.placeBook(item, f);
     if (f.mode === 'drawer') return this.placeDrawer(item, f);
     if (f.mode === 'pile') return this.placePile(item, f);
@@ -974,7 +974,7 @@ class RoomScene extends Phaser.Scene {
       }
       if (f.pegs) { // フック：物の上のはしをフックに掛けて、下にたらす
         const hk = 'art_' + item.img + '_hang';
-        if (this.textures.exists(hk)) { // 掛けた姿の絵があれば使う（上着など）。高さは今の絵の1.2倍に
+        if (this.textures.exists(hk) && item.t.setTexture) { // 掛けた姿の絵があれば使う（上着など）。高さは今の絵の1.2倍に
           const h0 = item.t.displayHeight; item.t.setTexture(hk).setAngle(0); item.t.setScale(h0 * 1.2 / item.t.height);
         }
         item.t.setOrigin(0.5, 0.08); item.shadow.setVisible(false);
