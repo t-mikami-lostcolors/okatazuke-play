@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -2143,8 +2143,9 @@ const Title = (() => {
   });
   function showTitle() {
     setTitleArt();
-    $('splash').classList.remove('show');
+    // タイトルがふわっと出きってから、はじめの画面を消す（同時に消すと、そのすきにゲーム画面が一瞬見える）
     $('title').classList.add('show');
+    setTimeout(() => $('splash').classList.remove('show'), 700);
     $('btnContinue').disabled = !Save.get('started');
     $('btnSettings').style.display = 'none';
     $('btnStageSel').style.display = 'none';
