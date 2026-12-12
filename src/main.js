@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -2192,8 +2192,8 @@ const Title = (() => {
         showTitle();
       } else if (sessionStorage.getItem('okatazuke_skip_title')) { // 「もう一度あそぶ」はタイトルを飛ばす
         sessionStorage.removeItem('okatazuke_skip_title');
-        $('splash').classList.remove('show');
-        scene.showIntro();
+        scene.showIntro(); // お話の画面を出してから、読みこみ画面を消す
+        setTimeout(() => $('splash').classList.remove('show'), 50);
         return;
       }
       readyNow = true; setTitleArt();
@@ -2263,6 +2263,18 @@ fetch('assets/art/art.json', { cache: 'no-cache' })
   .then((r) => (r.ok ? r.json() : {}))
   .catch(() => ({}))
   .then((j) => { ART = j || {}; startGame(); });
+
+// はじめの画面の絵は、読み込みを待たずにすぐ出す（あとから絵が出ると、画面が1枚多く見える）
+(() => {
+  if (sessionStorage.getItem('okatazuke_skip_title')) { // 読み直してステージへ行くとき：タイトルは出さない
+    $('splash').classList.add('quick');
+    const n = +(sessionStorage.getItem('okatazuke_play') || 0);
+    $('splashHint').textContent = n ? `ステージ ${n}` : '';
+    return;
+  }
+  const f = Save.get('movie_final') ? 'it18_jacket.webp' : 'sc_s1_intro.webp';
+  $('splashArt').style.backgroundImage = `url("assets/art/${f}")`;
+})();
 
 // 読み込みが終わる前にタップしたとき：音を使えるようにしておき、読み込みが終わったらそのまま始める
 $('splash').onclick = () => {

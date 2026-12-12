@@ -55,6 +55,9 @@
   #splash .sub { font-size: 12px; letter-spacing: .25em; color: #b09a82; margin-bottom: 12px; }
   #splash .name { font-size: 30px; letter-spacing: .12em; color: #6b5340; text-shadow: 0 2px 0 #fff, 0 0 24px rgba(255, 230, 180, .9); }
   #splash .tap, #splash .hint { position: relative; }
+  /* ステージ選択・もう一度あそぶ などで読み直すとき：タイトルではなく、お話の画面に近い静かな読みこみ画面にする */
+  #splash.quick .logo, #splash.quick .bgart, #splash.quick .dust { display: none; }
+  #splash.quick .hint { order: -1; font-size: 13px; letter-spacing: .3em; color: #a08a72; margin: 0 0 14px; }
   #title .avail { position: absolute; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: #a08a72; letter-spacing: .08em; }
   #splash .tap { font-size: 15px; letter-spacing: .2em; white-space: pre-line; text-align: center; }
   #splash .hint { font-size: 11px; color: #b09a82; margin-top: 10px; }
@@ -151,7 +154,7 @@
     <div class="name">ひだまりの部屋で</div>
   </div>
   <div class="tap" id="splashTap">よみこみ中…</div>
-  <div class="hint">音が出ます</div>
+  <div class="hint" id="splashHint">音が出ます</div>
 </div>
 
 <!-- タイトル画面 -->
@@ -280,9 +283,9 @@
 </div>
 
 <script src="lib/phaser.min.js"></script>
-<script src="src/sfxsynth.js?v=1.0.5"></script>
-<script src="src/sound.js?v=1.0.5"></script>
-<script src="src/stages.js?v=1.0.5"></script>
-<script src="src/main.js?v=1.0.5"></script>
+<script src="src/sfxsynth.js?v=1.0.6"></script>
+<script src="src/sound.js?v=1.0.6"></script>
+<script src="src/stages.js?v=1.0.6"></script>
+<script src="src/main.js?v=1.0.6"></script>
 </body>
 </html>
