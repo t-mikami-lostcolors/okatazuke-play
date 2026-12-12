@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -2155,12 +2155,16 @@ const Title = (() => {
   function start() {
     Sound.unlock(); // 「タイトルへもどる」から来たときは、ここが最初のタップになる
     Sound.play('ui_tap');
-    $('title').classList.remove('show');
     $('btnSettings').style.display = '';
     $('btnStageSel').style.display = '';
     $('btnSee').style.display = '';
     Music.fadeOut(1200);
-    setTimeout(() => scene.showIntro(), 400);
+    // お話の画面が出きってから、タイトルを消す（先に消すと、そのすきにゲーム画面が見える）
+    scene.showIntro();
+    // お話の画面（タイトルの下）が出きってから、タイトルをふわっと消す
+    const t = $('title');
+    setTimeout(() => { t.style.transition = 'opacity .6s ease'; t.style.opacity = '0'; }, 650);
+    setTimeout(() => { t.classList.remove('show'); t.style.opacity = ''; t.style.transition = ''; }, 1300);
   }
   return {
     isReady: () => readyNow,
