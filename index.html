@@ -21,6 +21,7 @@
   .title { font-size: 24px; margin-bottom: 22px; }
   .story { font-size: 15px; line-height: 2; white-space: pre-line; margin-bottom: 28px; }
   .tap { font-size: 12px; color: #b09a82; animation: blink 2s infinite; }
+  .plist .tap { animation: none; } /* 一覧の行（押せる行に tap が付く）は明滅させない */
   @keyframes blink { 50% { opacity: .3 } }
   .btn { border: none; border-radius: 999px; padding: 12px 28px; font-size: 15px; margin: 6px;
     background: #c98f6a; color: #fff; font-family: inherit; }
@@ -41,11 +42,19 @@
   .setrow input[type=range] { width: 100%; accent-color: #c98f6a; }
   .opt { display: inline-flex; align-items: center; gap: 4px; margin-right: 14px; font-size: 15px; }
   .opt input { accent-color: #c98f6a; }
-  #splash, #title { background: rgba(250, 245, 238, .78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 15; overflow: hidden; }
+  #splash, #title { background: #faf5ee; z-index: 15; overflow: hidden; } /* うしろのゲーム画面は見せない（ずれて見えるため） */
+  /* はじめの画面・タイトルの絵：上に1枚絵、下へやわらかく消える */
+  .bgart { position: absolute; left: 0; right: 0; top: 0; height: 46%; background: center 35% / cover no-repeat; opacity: .6;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); pointer-events: none; }
+  #splash .logo { position: relative; margin: 0 0 40px; text-align: center; }
+  #splash .sub { font-size: 12px; letter-spacing: .25em; color: #b09a82; margin-bottom: 12px; }
+  #splash .name { font-size: 30px; letter-spacing: .12em; color: #6b5340; text-shadow: 0 2px 0 #fff, 0 0 24px rgba(255, 230, 180, .9); }
+  #splash .tap, #splash .hint { position: relative; }
   #title .avail { position: absolute; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: #a08a72; letter-spacing: .08em; }
   #splash .tap { font-size: 15px; letter-spacing: .2em; white-space: pre-line; text-align: center; }
   #splash .hint { font-size: 11px; color: #b09a82; margin-top: 10px; }
-  #title .logo { margin: -40px 0 56px; animation: rise 1.6s ease both; }
+  #title .logo { position: relative; margin: -40px 0 56px; animation: rise 1.6s ease both; }
+  #title .menu { position: relative; }
   #title .sub { font-size: 12px; letter-spacing: .25em; color: #b09a82; margin-bottom: 12px; }
   #title .name { font-size: 34px; letter-spacing: .12em; color: #6b5340; text-shadow: 0 2px 0 #fff, 0 0 24px rgba(255, 230, 180, .9); }
   #title .menu { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: rise 1.6s .5s ease both; }
@@ -130,13 +139,19 @@
 
 <!-- タップしてはじめる（音を鳴らすには一度タップが必要） -->
 <div id="splash" class="overlay show">
+  <div class="bgart" id="splashArt"></div>
   <div class="dust" aria-hidden="true"></div>
+  <div class="logo">
+    <div class="sub">ミケとわたしの、18年のおかたづけ</div>
+    <div class="name">ひだまりの部屋で</div>
+  </div>
   <div class="tap" id="splashTap">よみこみ中…</div>
   <div class="hint">音が出ます</div>
 </div>
 
 <!-- タイトル画面 -->
 <div id="title" class="overlay">
+  <div class="bgart" id="titleArt"></div>
   <div class="dust" aria-hidden="true"></div>
   <div class="logo">
     <div class="sub">ミケとわたしの、18年のおかたづけ</div>

@@ -22,7 +22,7 @@ function shade(color, f) {
   const r = Math.min(255, ((color >> 16) & 255) * f), g = Math.min(255, ((color >> 8) & 255) * f), b = Math.min(255, (color & 255) * f);
   return (r << 16) | (g << 8) | b;
 }
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 // くっきり描くため、内部の解像度を「実際に表示される大きさ×画面の細かさ」に合わせる（座標は W×H のまま）
 // 画面いっぱいに広げたときに引き伸ばされてぼやけないよう、整数に丸めない
 const DPR = (() => {
@@ -1738,6 +1738,13 @@ $('btnNext').onclick = () => { // 期の節目のステージのあとは、goSt
   goStage(Progress.current());
 };
 $('btnToTitle').onclick = () => location.reload();
+// はじめの画面・タイトルのうしろの絵（クリア前は子猫のミケ、クリア後はアルバムのジャケット）
+function setTitleArt() {
+  const k = Save.get('movie_final') && hasFile('it18_jacket') ? 'it18_jacket' : 'sc_s1_intro';
+  if (!hasFile(k)) return;
+  const u = `url("assets/art/${ART[k].file}")`;
+  $('splashArt').style.backgroundImage = u; $('titleArt').style.backgroundImage = u;
+}
 // さいごのエンディングロールのあと：「おしまい」の画面（エンディングの曲「あたらしい窓で」を流す）
 function showFin() {
   if (hasFile('it18_jacket')) { $('finImg').src = 'assets/art/' + ART.it18_jacket.file; $('finImg').style.display = 'block'; }
@@ -2135,6 +2142,7 @@ const Title = (() => {
     }
   });
   function showTitle() {
+    setTitleArt();
     $('splash').classList.remove('show');
     $('title').classList.add('show');
     $('btnContinue').disabled = !Save.get('started');
@@ -2183,7 +2191,7 @@ const Title = (() => {
         scene.showIntro();
         return;
       }
-      readyNow = true;
+      readyNow = true; setTitleArt();
       $('splashTap').textContent = 'タップしてはじめる';
       $('splash').onclick = () => { Sound.unlock(); Sound.play('page'); showTitle(); };
       if (window.__wantStart) { Sound.play('page'); showTitle(); } // 読み込み中にタップしていたら、そのまま進む
