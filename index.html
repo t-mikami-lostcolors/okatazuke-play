@@ -15,7 +15,12 @@
   .overlay { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center;
     justify-content: center; background: rgba(250, 245, 238, .96); color: #5b4b3c; text-align: center;
     padding: 24px; box-sizing: border-box; z-index: 10; }
-  .overlay.show { display: flex; animation: fade .6s ease; }
+  /* 画面の切りかえ：背景はすぐに出して中身だけふわっと出す（背景ごと出すと、そのすきにゲーム画面が見える）
+     ゲームの上に重ねて出す画面（soft）だけは、背景ごとふわっと出す */
+  .overlay.show { display: flex; }
+  .overlay.show > * { animation: fade .6s ease; }
+  .overlay.soft.show { animation: fade .6s ease; }
+  .overlay.soft.show > * { animation: none; }
   @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
   .chapter { font-size: 13px; letter-spacing: .3em; color: #b09a82; margin-bottom: 10px; }
   .title { font-size: 24px; margin-bottom: 22px; }
@@ -180,7 +185,7 @@
   <div class="tap">タップしてはじめる</div>
 </div>
 
-<div id="memory" class="overlay">
+<div id="memory" class="overlay soft">
   <div class="icon" id="memIcon"></div>
   <div class="title" id="memName"></div>
   <div class="story" id="memText"></div>
@@ -194,7 +199,7 @@
 <button id="btnStageSel" aria-label="ステージ選択">ステージ</button>
 <button id="btnSee" aria-label="家具を透かす">透かす</button>
 
-<div id="settings" class="overlay">
+<div id="settings" class="overlay soft">
   <div class="title">設定</div>
   <div class="setrow"><div class="label">BGM</div>
     <label class="opt"><input type="radio" name="bgmMode" value="inst">インスト</label>
@@ -256,7 +261,7 @@
     <button class="btn sub" id="finTitle">タイトルへ</button>
   </div>
 </div>
-<div id="ending" class="overlay">
+<div id="ending" class="overlay soft">
   <div class="chapter">おかたづけ完了</div>
   <div class="compare">
     <div>まえ<img id="imgBefore" alt=""></div>
@@ -275,9 +280,9 @@
 </div>
 
 <script src="lib/phaser.min.js"></script>
-<script src="src/sfxsynth.js?v=1.0.3"></script>
-<script src="src/sound.js?v=1.0.3"></script>
-<script src="src/stages.js?v=1.0.3"></script>
-<script src="src/main.js?v=1.0.3"></script>
+<script src="src/sfxsynth.js?v=1.0.4"></script>
+<script src="src/sound.js?v=1.0.4"></script>
+<script src="src/stages.js?v=1.0.4"></script>
+<script src="src/main.js?v=1.0.4"></script>
 </body>
 </html>
